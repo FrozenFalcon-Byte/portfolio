@@ -1,0 +1,44 @@
+/* Ajinkya v2 tokens. Colours from laboiteaslides.fr, cast in two26.studio's roles.
+   Keep in step with tokens.json in the design system artifact. */
+:root {
+  /* colour */
+  --paper: #ffffff;        /* page ground */
+  --cream: #f4f1ff;        /* soft violet-white panels (two26's cream, in laboite's family) */
+  --tint: #eeedf2;         /* ink at 7% on white: quiet pills */
+  --paper-3: #e2dcf7;      /* pale violet: tracks, unread text */
+  --violet: #6630ff;       /* brand: hero accents, loader, talk blob, footer */
+  --violet-2: #8a5cff;     /* the second brush stroke */
+  --violet-ink: #4a1fd6;
+  --ink: #120042;          /* all text, ink pills */
+  --white: #ffffff;
+  --muted: #5f5f5f;
+  --line: #aca6bd;
+  --cyan: #01daf6;
+  --pink: #ff61f8;
+  --lime: #62f740;
+  --skin: #c98a64;
+  --skin-2: #a86a48;
+
+  /* type */
+  --font-display: "Sofia Sans Extra Condensed Variable", "Sofia Sans Extra Condensed", Impact, "Arial Narrow", sans-serif;
+  --font-cond: "Sofia Sans Condensed Variable", "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Geist Variable", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, Menlo, monospace;
+
+  /* spacing */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px; --space-10: 128px;
+  --gutter: clamp(16px, 2.2vw, 32px);
+
+  /* radius */
+  --radius-s: 12px; --radius-m: 20px; --radius-l: 32px; --radius-xl: 48px; --radius-pill: 999px;
+
+  /* shadow */
+  --shadow-lift: 0 18px 40px -12px rgba(18, 0, 66, 0.28);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swift: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 0.25s; --t-mid: 0.5s; --t-slow: 0.9s;
+}

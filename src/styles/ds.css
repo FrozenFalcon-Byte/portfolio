@@ -1,0 +1,158 @@
+/* Ajinkya v2 — component stylesheet (also the design system's bundle.css). */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 var(--font-body); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img, svg, video { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+p, h1, h2, h3, h4, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+::selection { background: var(--violet); color: var(--white); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 8px; }
+
+/* ---------- Type ---------- */
+.ds-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.8;
+  letter-spacing: 0;
+  color: var(--violet);
+  margin: 0;
+}
+.ds-display--xl { font-size: clamp(64px, 11.2vw, 196px); }
+.ds-display--l { font-size: clamp(56px, 8.9vw, 156px); }
+.ds-display--m { font-size: clamp(44px, 5.6vw, 96px); }
+.ds-display--s { font-size: clamp(32px, 3.2vw, 52px); line-height: 0.86; }
+.ds-display--ink { color: var(--ink); }
+.ds-display--duo { color: var(--ink); }
+.ds-display--duo em { font-style: normal; color: var(--violet); }
+.ds-display--paper { color: var(--white); }
+.ds-line { display: block; overflow: hidden; padding: 0.06em 0.04em 0; margin: -0.06em -0.04em 0; }
+.ds-line > span { display: inline-block; transform-origin: 0 100%; }
+
+.ds-label { font: 500 13px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+.ds-lead { font: 600 clamp(22px, 2.2vw, 32px)/1.2 var(--font-cond); letter-spacing: -0.005em; color: var(--ink); }
+.ds-body { font: 400 17px/1.55 var(--font-body); color: var(--ink); }
+
+/* ---------- Button ----------
+   A pill with a blob of fill that grows from the entry point. */
+.ds-btn {
+  --btn-bg: var(--tint);
+  --btn-fg: var(--ink);
+  --btn-fill: var(--violet);
+  --btn-fill-fg: var(--white);
+  --disc-bg: var(--ink);
+  --disc-fg: var(--white);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: 500 16px/1 var(--font-body);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  -webkit-mask-image: -webkit-radial-gradient(white, black); /* keeps the blob clipped to the pill in Safari */
+  transition: color 0.35s var(--ease-out);
+}
+.ds-btn__blob {
+  position: absolute; z-index: -1;
+  width: 0; height: 0;
+  border-radius: 50%;
+  background: var(--btn-fill);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+}
+.ds-btn__in { display: inline-flex; align-items: center; gap: 10px; }
+.ds-btn__roll { position: relative; display: inline-flex; flex-direction: column; height: 1.2em; overflow: hidden; line-height: 1.2; }
+.ds-btn__roll > span { display: block; transition: transform 0.5s var(--ease-out); }
+.ds-btn:hover .ds-btn__roll > span { transform: translateY(-100%); }
+.ds-btn:hover { color: var(--btn-fill-fg); }
+.ds-btn__disc {
+  display: grid; place-items: center;
+  width: 34px; height: 34px; margin-right: -15px;
+  border-radius: 50%;
+  background: var(--disc-bg); color: var(--disc-fg);
+  transition: background 0.35s, color 0.35s;
+}
+.ds-btn:hover .ds-btn__disc { background: var(--white); color: var(--btn-fill); }
+.ds-btn--disc { padding-right: 22px; }
+
+.ds-btn--ink { --btn-bg: var(--ink); --btn-fg: var(--white); --disc-bg: var(--violet); }
+.ds-btn--violet { --btn-bg: var(--violet); --btn-fg: var(--white); --btn-fill: var(--ink); --disc-bg: var(--white); --disc-fg: var(--violet); }
+.ds-btn--violet:hover .ds-btn__disc { color: var(--ink); }
+.ds-btn--white { --btn-bg: var(--white); --btn-fg: var(--ink); --btn-fill: var(--ink); --disc-bg: var(--violet); }
+.ds-btn--lime { --btn-bg: var(--lime); --btn-fg: var(--ink); --btn-fill: var(--ink); }
+.ds-btn--outline { --btn-bg: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+.ds-btn--outline:hover { box-shadow: inset 0 0 0 1.5px var(--btn-fill); }
+.ds-btn--lg { height: 64px; padding: 0 30px; font-size: 19px; }
+.ds-btn--lg .ds-btn__disc { width: 46px; height: 46px; margin-right: -21px; }
+.ds-btn--sm { height: 40px; padding: 0 16px; font-size: 14px; }
+.ds-btn--sm .ds-btn__disc { width: 28px; height: 28px; margin-right: -10px; }
+.ds-btn.is-current { --btn-bg: var(--ink); --btn-fg: var(--white); }
+
+/* ---------- Pill: a sticker label ---------- */
+.ds-pill {
+  display: inline-flex; align-items: center;
+  height: 1.9em; padding: 0 0.85em;
+  border-radius: var(--radius-pill);
+  font: 700 clamp(15px, 1.25vw, 20px)/1 var(--font-cond);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  transform: rotate(var(--tilt, 0deg));
+  background: var(--violet); color: var(--white);
+}
+.ds-pill > span { display: inline-block; }
+.ds-pill--ink { background: var(--ink); color: var(--white); }
+.ds-pill--lime { background: var(--lime); color: var(--ink); }
+.ds-pill--cyan { background: var(--cyan); color: var(--ink); }
+.ds-pill--pink { background: var(--pink); color: var(--ink); }
+.ds-pill--white { background: var(--white); color: var(--ink); }
+.ds-pill--outline { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.ds-pill--lg { font-size: clamp(17px, 1.6vw, 26px); }
+.ds-pill--sm { font-size: 14px; }
+
+/* ---------- Curved marquee ---------- */
+.ds-cm { position: relative; width: 100%; pointer-events: none; }
+.ds-cm svg { width: 100%; height: auto; overflow: visible; }
+.ds-cm__mask { fill: none; stroke: var(--paper); stroke-width: 220; }
+.ds-cm__band { fill: none; stroke: var(--violet); stroke-width: 154; }
+.ds-cm__text { fill: var(--white); font: 900 80px/1 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* ---------- CharScrub ---------- */
+.ds-chs { position: relative; }
+.ds-chs__text { font: 700 clamp(30px, 4.1vw, 66px)/1.08 var(--font-cond); letter-spacing: -0.005em; text-align: center; text-wrap: balance; }
+.ds-chs__w { display: inline-block; white-space: nowrap; }
+.ds-chs__c { display: inline-block; color: rgba(102, 48, 255, 0.28); }
+.ds-chs__pill { position: absolute; transform: scale(0); }
+
+/* ---------- Wiggle text ---------- */
+.ds-wig { display: inline-flex; }
+.ds-wig__c { display: inline-block; }
+
+/* ---------- Draw path ---------- */
+.ds-draw { overflow: visible; }
+.ds-draw path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ds-draw__ink { stroke: var(--violet); }
+.ds-draw__track { stroke: var(--paper-3); }
+.ds-draw--white .ds-draw__ink { stroke: var(--white); }
+.ds-draw--lime .ds-draw__ink { stroke: var(--lime); }
+
+/* ---------- Logo ---------- */
+.ds-logo { display: inline-flex; align-items: baseline; font: 900 34px/0.8 var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; color: var(--ink); }
+.ds-logo i { width: 0.2em; height: 0.2em; margin-left: 0.05em; border-radius: 50%; background: var(--violet); }
+.ds-logo--paper { color: var(--white); }
+.ds-logo--paper i { background: var(--lime); }
+
+/* ---------- Tag ---------- */
+.ds-tag { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: var(--radius-pill); background: var(--tint); font: 500 13px/1 var(--font-body); color: var(--ink); white-space: nowrap; }

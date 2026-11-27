@@ -1,162 +1,139 @@
-import React, { Suspense, useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { BrowserRouter, Route, Routes, useLocation, useNavigate, matchPath } from 'react-router-dom';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger, reduced } from './lib/motion';
-import Home from './pages/Home';
 import Nav from './components/Nav';
-import { RouteCurtain } from './components/RouteCurtain';
-import Cursor from './components/Cursor';
 import Loader from './components/Loader';
-import { Story, Lab, ExperienceDetail, Settings, preloadRoute, prefetchRoutes } from './lib/routes';
-import { getPrefs, usePrefs } from './lib/prefs';
+import Footer from './components/Footer';
+import Curtain from './components/Curtain';
+import TalkOverlay from './components/TalkOverlay';
+import Cursor from './components/Cursor';
+import Home from './pages/Home';
+import { PAGES } from './content/site';
 
-// A reload straight into a page starts fetching its chunk now, in
-// parallel with React booting, rather than once the router asks for it.
-preloadRoute(window.location.pathname).catch(() => {});
+const Work = lazy(() => import('./pages/Work'));
+const About = lazy(() => import('./pages/About'));
+const CaseSheet = lazy(() => import('./components/CaseSheet'));
 
-/* Lenis drives scroll and ScrollTrigger reads from it — one clock, so
-   pinned sections and scrubbed timelines never drift apart. */
+/* Lenis drives the scroll and ScrollTrigger reads from it, on GSAP's clock. */
 const useSmoothScroll = () => {
   useEffect(() => {
-    if (reduced()) {
-      ScrollTrigger.refresh();
-      return undefined;
-    }
-
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),
-      smoothWheel: getPrefs().smooth === 'on',
-      syncTouch: false,          // native momentum on touch stays native
-      touchMultiplier: 1.6,
-    });
-
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (reduced()) return undefined;
+    const lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)) });
     window.lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
-
-    // A reload starts at the top unless the URL actually asks otherwise.
-    if (!window.location.hash) {
-      window.scrollTo(0, 0);
-      lenis.scrollTo(0, { immediate: true });
-    }
-
-    // Pinning inserts spacers, which changes the document height. Lenis
-    // caches that height, so without this the last pinned section can
-    // refuse to scroll past itself.
-    const onRefresh = () => lenis.resize();
-    ScrollTrigger.addEventListener('refresh', onRefresh);
-
     const tick = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
-
-    ScrollTrigger.scrollerProxy(document.body, {
-      scrollTop: (value) =>
-        value !== undefined ? lenis.scrollTo(value, { immediate: true }) : lenis.scroll,
-    });
-
-    // Anything landing after first paint changes measured heights, and a
-    // scrubbed trigger measured against the old layout stays stuck
-    // part-way through its tween. Re-measure on each of them.
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
-    const onLoad = () => ScrollTrigger.refresh();
-    window.addEventListener('load', onLoad);
-    window.addEventListener('loader-complete', onLoad);
-
-    const pending = Array.from(document.images).filter((img) => !img.complete);
-    let settled = pending.length;
-    const onImage = () => {
-      settled -= 1;
-      if (settled <= 0) ScrollTrigger.refresh();
-    };
-    pending.forEach((img) => {
-      img.addEventListener('load', onImage, { once: true });
-      img.addEventListener('error', onImage, { once: true });
-    });
-
-    return () => {
-      window.removeEventListener('load', onLoad);
-      window.removeEventListener('loader-complete', onLoad);
-      pending.forEach((img) => {
-        img.removeEventListener('load', onImage);
-        img.removeEventListener('error', onImage);
-      });
-      ScrollTrigger.removeEventListener('refresh', onRefresh);
-      gsap.ticker.remove(tick);
-      lenis.destroy();
-      delete window.lenis;
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-    };
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh);
+    window.addEventListener('load', refresh);
+    return () => { gsap.ticker.remove(tick); lenis.destroy(); window.lenis = null; window.removeEventListener('load', refresh); };
   }, []);
 };
 
-/* A route change replaces every measured element on the page, so the
-   triggers that survived it are measuring a layout that no longer
-   exists. Land at the top (or the requested section) and re-measure. */
-const RouteEffects = () => {
-  const { pathname, hash } = useLocation();
+/* Which page a path belongs to. A case sheet sits over the Work page and
+   /contact over Home, so neither runs the curtain. */
+const pageOf = (path) => {
+  if (path.startsWith('/work')) return '/work';
+  if (path === '/contact') return '/';
+  return path;
+};
+const labelOf = (path) => PAGES.find((p) => p.path === pageOf(path))?.label ?? 'Lost?';
+
+const NotFound = () => (
+  <section className="pg-head nf">
+    <h1 className="ds-display ds-display--xl">Wrong turn</h1>
+    <p className="ds-lead">This page doesn’t exist. The agent that would have built it is still in review.</p>
+  </section>
+);
+
+/* The routed page, held back while the curtain covers the old one. */
+const Pages = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [shown, setShown] = useState(location);
+  const curtain = useRef(null);
+  const first = useRef(true);
+
+  // A case sheet opens over whatever page asked for it, so the page
+  // underneath stays put; only a direct visit lands on Work.
+  const live = matchPath('/work/:id', location.pathname);
+  const over = live && (location.state?.over || pageOf(shown.pathname) === '/work');
 
   useEffect(() => {
-    const target = hash ? document.querySelector(hash) : null;
+    if (first.current) { first.current = false; return; }
+    if (over) return;
+    if (pageOf(location.pathname) === pageOf(shown.pathname)) { setShown(location); return; }
+    let alive = true;
+    (async () => {
+      await curtain.current.cover(labelOf(location.pathname));
+      if (!alive) return;
+      setShown(location);
+    })();
+    return () => { alive = false; };
+  }, [location]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Once the new page is in the DOM: jump to the top, re-measure, uncover.
+  useLayoutEffect(() => {
+    if (!curtain.current) return;
+    window.lenis?.scrollTo(0, { immediate: true, force: true });
+    window.scrollTo(0, 0);
     requestAnimationFrame(() => {
       ScrollTrigger.refresh();
-      if (target) {
-        if (window.lenis) window.lenis.scrollTo(target, { offset: -20, immediate: true, force: true });
-        else target.scrollIntoView();
-        // Drop the hash once it has been honoured, so a later reload opens
-        // the top of the page rather than wherever the last link pointed.
-        window.history.replaceState(null, '', pathname);
-      } else {
-        window.scrollTo(0, 0);
-        window.lenis?.scrollTo(0, { immediate: true, force: true });
-      }
+      if (getComputedStyle(document.querySelector('.cu')).visibility === 'visible') curtain.current.reveal();
     });
-  }, [pathname, hash]);
+  }, [pageOf(shown.pathname)]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return null;
-};
-
-const Shell = () => {
-  useSmoothScroll();
-  const { cursor } = usePrefs();
-
-  // The other pages download once this one has finished arriving.
-  useEffect(() => {
-    if (window.loaderIsDone) { prefetchRoutes(); return undefined; }
-    window.addEventListener('loader-complete', prefetchRoutes, { once: true });
-    return () => window.removeEventListener('loader-complete', prefetchRoutes);
-  }, []);
-
+  const sheet = over ? live : matchPath('/work/:id', shown.pathname);
   return (
     <>
-      {cursor === 'drawn' && <Cursor />}
-      <Loader />
-      <RouteEffects />
-
-      <RouteCurtain>
-        <Nav />
-        <main className="page">
-          <Suspense fallback={null}>
-          <Routes>
+      <Curtain ref={curtain} />
+      <main id="main" key={pageOf(shown.pathname)}>
+        <Suspense fallback={<div className="pg-wait" />}>
+          <Routes location={shown}>
             <Route path="/" element={<Home />} />
-            <Route path="/experience/pmo" element={<ExperienceDetail />} />
-            <Route path="/story" element={<Story />} />
-            <Route path="/lab" element={<Lab />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="*" element={<Home />} />
+            <Route path="/contact" element={<Home />} />
+            <Route path="/work" element={<Work />} />
+            <Route path="/work/:id" element={<Work />} />
+            <Route path="/about" element={<About />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
-          </Suspense>
-        </main>
-      </RouteCurtain>
+        </Suspense>
+        <Footer />
+      </main>
+      {sheet && (
+        <Suspense fallback={null}>
+          <CaseSheet
+            key="sheet"
+            id={sheet.params.id}
+            onClose={() => navigate(matchPath('/work/:id', shown.pathname) ? '/work' : shown.pathname, { replace: !!location.state?.over })}
+            onPage={(id) => navigate(`/work/${id}`, { replace: true, state: location.state })}
+          />
+        </Suspense>
+      )}
     </>
   );
 };
 
-const App = () => (
-  <BrowserRouter>
-    <Shell />
-  </BrowserRouter>
-);
+const App = () => {
+  useSmoothScroll();
+  useEffect(() => {
+    const on = () => document.documentElement.classList.add('is-revealed');
+    window.addEventListener('site:reveal', on);
+    return () => window.removeEventListener('site:reveal', on);
+  }, []);
+  return (
+    <BrowserRouter>
+      <a className="skip" href="#main">Skip to content</a>
+      <Loader />
+      <Nav />
+      <Pages />
+      <TalkOverlay />
+      <Cursor />
+    </BrowserRouter>
+  );
+};
 
 export default App;

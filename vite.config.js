@@ -46,7 +46,7 @@ function preloadFonts() {
       order: 'post',
       handler(_html, ctx) {
         return Object.keys(ctx.bundle || {})
-          .filter((f) => /(geist|bricolage-grotesque)-latin-wght-normal-[\w-]+\.woff2$/.test(f))
+          .filter((f) => /(geist-latin-wght|sofia-sans-extra-condensed-latin-wght|sofia-sans-condensed-latin-wght)-normal-[\w-]+\.woff2$/.test(f))
           .map((f) => ({
             tag: 'link',
             attrs: { rel: 'preload', href: `/${f}`, as: 'font', type: 'font/woff2', crossorigin: '' },
@@ -61,6 +61,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
     plugins: [react(), assistantApi(env), preloadFonts()],
+    // One pre-bundle pass for GSAP and its plugins, so they share one core.
+    optimizeDeps: { include: ['gsap', 'gsap/ScrollTrigger', 'lenis', 'react', 'react-dom', 'react-router-dom'] },
+    resolve: { dedupe: ['gsap', 'react', 'react-dom'] },
     build: {
       target: 'es2020',
       rollupOptions: {

@@ -1,10 +1,10 @@
-/* The work, newest first. Kept out of the component because three
-   different surfaces read it now: the reel, the detail panel and the
-   expanded splash. */
+/* The work, newest first. Cards, the showcase strip and the case sheet
+   all read from here, so adding a project is one entry. `acc` is the
+   card's hover-wipe colour: violet, lime, cyan, pink or ink. */
 export const PROJECTS = [
   {
     id: 'finmcp',
-    acc: 'pink',
+    acc: 'violet',
     n: '01',
     title: 'FinMCP',
     kind: 'Model Context Protocol platform',
@@ -28,7 +28,7 @@ export const PROJECTS = [
   },
   {
     id: 'trailhead',
-    acc: 'blue',
+    acc: 'cyan',
     n: '02',
     title: 'Trailhead',
     kind: 'AI codebase onboarding',
@@ -80,7 +80,7 @@ export const PROJECTS = [
   },
   {
     id: 'risk',
-    acc: 'yellow',
+    acc: 'pink',
     n: '04',
     title: 'Construction Risk Predictor',
     kind: 'Retrieval-augmented generation',
@@ -101,7 +101,7 @@ export const PROJECTS = [
   },
   {
     id: 'billing',
-    acc: 'violet',
+    acc: 'ink',
     n: '05',
     title: 'Business Billing',
     kind: 'Full-stack platform',
@@ -121,7 +121,7 @@ export const PROJECTS = [
   },
   {
     id: 'imageproc',
-    acc: 'teal',
+    acc: 'cyan',
     n: '06',
     title: 'Image Processor',
     kind: 'Computer vision + multimodal',
@@ -141,7 +141,7 @@ export const PROJECTS = [
   },
   {
     id: 'nature',
-    acc: 'pink',
+    acc: 'violet',
     n: '07',
     title: 'Nature Scene Classifier',
     kind: 'Deep learning',
