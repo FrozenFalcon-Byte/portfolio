@@ -21,7 +21,7 @@ const INK = '#120042';
 const OUT = 5;
 
 /* The shared boil + grain filter. Each drawing gets its own id. */
-export const useBoil = (fps = 9) => {
+export const useBoil = (fps = 9, grain = true) => {
   const id = useId().replace(/:/g, '');
   const turb = useRef(null);
   useEffect(() => {
@@ -34,11 +34,13 @@ export const useBoil = (fps = 9) => {
     <defs>
       <filter id={`b${id}`} x="-10%" y="-10%" width="120%" height="120%">
         <feTurbulence ref={turb} type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="1" result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale={grain ? 5 : 3} xChannelSelector="R" yChannelSelector="G" result="d" />
+        {grain && <>
         <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="7" result="g" />
         <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.07  0 0 0 0 0  0 0 0 0 0.26  0 0 0 -5 2.15" result="gs" />
         <feComposite in="gs" in2="d" operator="in" result="gm" />
         <feComposite in="gm" in2="d" operator="over" />
+        </>}
       </filter>
     </defs>
   );
@@ -165,15 +167,14 @@ const Body = () => (
 /* ---------- Character ----------
    two26's walkers: tall, long-legged figures in profile, a thin even
    ink line, flat fills of one accent plus white, small heads, a board
-   carried under the arm, long strides in chunky sneakers. Ours is
-   Ajinkya in that style: round glasses, short beard, hair pushed up,
-   a violet jacket over white trousers. He walks on the spot.
+   carried under the arm, long strides in chunky sneakers. Ours is a
+   plain figure in that style: a violet jacket over white trousers. He walks on the spot.
    pose: 'sign' (board under the arm) or 'walk' (both arms swinging). */
 const LINE = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' };
 const Tube2 = ({ r, w, color }) => (
   <>
-    <path ref={r[0]} fill="none" stroke={INK} strokeWidth={w + 6} strokeLinecap="round" strokeLinejoin="round" />
-    <path ref={r[1]} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
+    <path ref={r[0]} fill="none" stroke={INK} strokeWidth={w + 5} strokeLinecap="butt" strokeLinejoin="round" />
+    <path ref={r[1]} fill="none" stroke={color} strokeWidth={w} strokeLinecap="butt" strokeLinejoin="round" />
   </>
 );
 const Sneaker = React.forwardRef((_p, ref) => (
@@ -186,44 +187,47 @@ const Sneaker = React.forwardRef((_p, ref) => (
 const Palm = React.forwardRef(({ watch }, ref) => (
   <g ref={ref}>
     {watch && <rect x="-10" y="-22" width="20" height="9" rx="3" fill="#fff" {...LINE} />}
-    <path d="M-9 -10 q -2 14 6 18 q 10 2 12 -8 q 2 -8 -4 -12 z" fill="var(--skin)" {...LINE} />
+    <path d="M-9 -10 q -2 14 6 18 q 10 2 12 -8 q 2 -8 -4 -12 z" fill="#fff" {...LINE} />
+    <path d="M-2 0 q 4 2 8 0" fill="none" {...LINE} strokeWidth={2} />
   </g>
 ));
+/* Line-art like the reference: white fills, one thin ink line, only
+   the jacket in colour. The head is a clean profile with a tall
+   outlined quiff, an ear, a straight nose and a smile. */
+const W = '#fff';
 const ProfileHead = () => (
   <g>
-    <path d="M202 198 h 24 v 56 h -24 z" fill="var(--skin)" {...LINE} />
-    {/* skull, brow, nose, lips, chin */}
-    <path d="M190 205 C 178 190, 176 150, 196 136 C 214 124, 244 128, 251 148 L 253 164 L 264 180 L 254 184 L 256 196 C 254 208, 242 216, 228 216 C 212 216, 198 212, 190 205 Z" fill="var(--skin)" {...LINE} />
-    {/* short beard along the jaw and chin */}
-    <path d="M194 182 C 200 204, 216 216, 232 216 C 246 216, 256 206, 256 196 L 250 194 C 244 199, 236 198, 232 194 C 222 200, 206 196, 196 176 Z" fill={BEARD} {...LINE} strokeWidth={2} />
-    <path d="M238 189 q 8 -3 16 0" stroke={BEARD} strokeWidth={4} strokeLinecap="round" />
-    <path d="M242 196 q 6 4 12 0" fill="#fff" {...LINE} strokeWidth={2} />
+    {/* neck */}
+    <path d="M206 196 C 206 214, 205 230, 203 246 L 229 246 C 226 232, 225 214, 226 200" fill={W} {...LINE} />
+    {/* face: back of the head, brow, nose, lips, chin, jaw */}
+    <path d="M194 196 C 182 180, 182 150, 196 138 C 212 126, 240 128, 248 146 C 250 152, 250 158, 251 162 L 260 178 C 261 181, 258 183, 254 183 L 254 190 C 255 193, 253 194, 251 195 C 253 198, 252 202, 249 204 C 247 208, 243 212, 236 214 C 226 216, 214 214, 206 208 C 200 204, 196 200, 194 196 Z" fill={W} {...LINE} />
+    {/* tall quiff, white with strand lines */}
+    <path d="M190 172 C 180 150, 184 124, 200 112 C 206 96, 226 88, 244 94 C 258 98, 264 112, 256 124 C 252 132, 246 136, 240 138 C 228 136, 218 140, 212 148 C 206 156, 202 164, 198 176 Z" fill={W} {...LINE} />
+    <path d="M204 118 C 214 104, 232 98, 248 104 M200 132 C 210 120, 228 114, 244 118 M212 146 C 220 136, 232 132, 244 132" fill="none" {...LINE} strokeWidth={2} />
     {/* ear */}
-    <ellipse cx="206" cy="174" rx="7" ry="10" fill="var(--skin)" {...LINE} />
-    <path d="M206 170 q 3 4 0 8" fill="none" {...LINE} strokeWidth={2} />
-    {/* hair: short at the back, pushed up and forward at the front */}
-    <path d="M188 176 C 176 144, 190 118, 214 114 C 226 100, 252 106, 256 128 C 250 126, 244 130, 242 138 C 232 132, 220 138, 214 146 C 206 152, 200 160, 196 176 Z" fill={HAIR} {...LINE} />
-    <path d="M220 116 q 10 -8 22 -4 M232 112 q 10 -2 16 6" fill="none" stroke="#fff" strokeWidth={1.6} strokeLinecap="round" opacity="0.6" />
-    {/* brow, eye, round glasses with the temple to the ear */}
-    <path d="M236 150 l 16 2" {...LINE} strokeWidth={3.5} />
-    <circle cx="246" cy="166" r="2.6" fill={INK} />
-    <circle cx="244" cy="165" r="11" fill="rgba(255,255,255,0.25)" {...LINE} />
-    <path d="M233 164 L 211 168" {...LINE} strokeWidth={2.5} />
+    <path d="M210 166 C 200 162, 198 178, 204 184 C 208 188, 214 186, 214 182" fill={W} {...LINE} />
+    <path d="M207 172 q 3 3 1 7" fill="none" {...LINE} strokeWidth={2} />
+    {/* eye and brow */}
+    <path d="M241 163 q 5 -4 10 0" fill="none" {...LINE} strokeWidth={2.5} />
+    <path d="M236 148 l 15 3" {...LINE} />
+    {/* smile */}
+    <path d="M240 198 q 6 4 11 -1" fill="none" {...LINE} strokeWidth={2.5} />
   </g>
 );
-const Jacket = ({ sign }) => (
+const Jacket = () => (
   <g>
-    <path d="M192 238 C 214 228, 244 236, 250 256 L 258 428 C 236 444, 192 446, 170 432 L 174 270 C 174 254, 180 244, 192 238 Z" fill="var(--violet)" {...LINE} />
-    <path d="M208 236 l 14 24 l 12 -22" fill="#fff" {...LINE} />
-    <path d="M236 262 L 244 426" {...LINE} strokeWidth={2} />
-    <path d="M180 300 q -6 60 -2 120" fill="none" stroke="var(--violet-ink)" strokeWidth={3} strokeLinecap="round" />
-    <path d="M190 330 q 20 4 30 -2" fill="none" {...LINE} strokeWidth={2} />
-    {!sign && <circle cx="236" cy="320" r="2.4" fill={INK} />}
+    {/* body of the jacket, a little boxy, hem at the hips */}
+    <path d="M188 246 C 206 236, 236 238, 248 252 C 256 262, 258 300, 260 340 L 264 430 C 240 444, 196 446, 172 434 L 174 300 C 174 270, 178 254, 188 246 Z" fill="var(--violet)" {...LINE} />
+    {/* high funnel collar */}
+    <path d="M196 252 C 196 236, 200 228, 206 226 L 232 228 C 238 232, 240 240, 238 254 C 226 262, 206 262, 196 252 Z" fill="var(--violet)" {...LINE} />
+    <path d="M206 234 C 214 240, 226 240, 232 234" fill="none" {...LINE} strokeWidth={2} />
+    {/* zip and a seam */}
+    <path d="M240 262 L 248 428" {...LINE} strokeWidth={2} />
+    <path d="M176 410 C 200 418, 236 418, 262 410" fill="none" {...LINE} strokeWidth={2} />
   </g>
 );
-
 const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, label = 'Ajinkya, illustrated, walking', speedRef, onClick }) => {
-  const { defs, filter } = useBoil(8);
+  const { defs, filter } = useBoil(8, false);
   const R = () => [useRef(null), useRef(null)];
   const refs = { bl: R(), fl: R(), ba: R(), fa: R() };
   const bs = useRef(null); const fs = useRef(null);
@@ -273,9 +277,9 @@ const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, 
       {defs}
       <g filter={filter}>
         <g ref={upper}><Tube2 r={refs.ba} w={30} color="var(--violet-ink)" /><Palm ref={bh} /></g>
-        <Tube2 r={refs.bl} w={44} color="#ece9f6" />
+        <Tube2 r={refs.bl} w={50} color="#fff" />
         <Sneaker ref={bs} />
-        <Tube2 r={refs.fl} w={44} color="#fff" />
+        <Tube2 r={refs.fl} w={50} color="#fff" />
         <Sneaker ref={fs} />
         <UpperBody gRef={upper2} holding={holding} sign={sign} refs={refs} fh={fh} />
       </g>
@@ -286,7 +290,7 @@ const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, 
 /* The torso and everything above it, sharing the bob. */
 const UpperBody = ({ gRef, holding, sign, refs, fh }) => (
   <g ref={gRef}>
-    <Jacket sign={holding} />
+    <Jacket />
     <ProfileHead />
     {holding && (
       <g transform="rotate(-3 210 400)">
