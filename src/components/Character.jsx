@@ -235,6 +235,24 @@ const ProfileHead = () => (
     <path d="M246 195 q 5 3 9 0" fill="none" {...LINE} strokeWidth={2.5} />
   </g>
 );
+/* The second walker: long wavy hair falling past the shoulders, no
+   shades, eye and lashes, a soft mouth. Same profile and construction. */
+const ProfileHeadB = () => (
+  <g transform="translate(216 246) scale(0.84) translate(-216 -246)">
+    {/* hair behind the head and down the back */}
+    <path d="M200 120 C 170 130, 160 170, 168 206 C 172 228, 160 246, 168 266 C 180 276, 200 270, 206 254 C 214 236, 208 214, 214 196 Z" fill="var(--g-hair, #fff)" {...LINE} />
+    <path d="M176 180 q -6 20 2 40 M186 210 q -6 20 0 40" fill="none" {...LINE} strokeWidth={2} />
+    <path d="M200 196 C 201 214, 199 232, 196 248 L 236 248 C 231 232, 228 218, 230 206" fill={W} {...LINE} />
+    <path d="M198 206 C 184 192, 180 152, 196 132 C 210 116, 240 118, 248 136 C 251 144, 252 152, 252 158 C 255 161, 255 164, 254 166 L 262 180 C 264 184, 260 186, 256 186 C 257 189, 258 191, 255 193 C 252 194, 252 195, 255 197 C 257 201, 255 206, 251 209 C 246 213, 238 214, 230 212 C 222 210, 216 207, 212 203 C 206 208, 202 209, 198 206 Z" fill={W} {...LINE} />
+    {/* top of the hair: waves off the forehead, swept back */}
+    <path d="M196 170 C 184 150, 186 122, 202 110 C 216 98, 238 98, 250 108 C 262 114, 264 128, 256 138 C 248 132, 238 134, 230 142 C 222 136, 212 140, 208 150 C 204 158, 202 166, 196 170 Z" fill="var(--g-hair, #fff)" {...LINE} />
+    <path d="M214 112 q 10 -6 20 0 M234 116 q 8 -4 16 2 M204 130 q 8 -8 18 -4" fill="none" {...LINE} strokeWidth={2} />
+    <path d="M241 160 q 5 -3 10 0" fill="none" {...LINE} strokeWidth={2.6} />
+    <path d="M248 158 l 3 -4 M244 157 l 1 -4" fill="none" {...LINE} strokeWidth={1.8} />
+    <path d="M238 150 C 243 147, 249 148, 253 151" fill="none" {...LINE} strokeWidth={2.6} />
+    <path d="M247 196 q 4 2 8 0" fill="none" {...LINE} strokeWidth={2.6} />
+  </g>
+);
 const Jacket = () => (
   <g>
     {/* body of the jacket, a little boxy, hem at the hips */}
@@ -247,7 +265,7 @@ const Jacket = () => (
     <path d="M156 452 C 192 464, 246 464, 282 452" fill="none" {...LINE} strokeWidth={2} />
   </g>
 );
-const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, label = 'Ajinkya, illustrated, walking', speedRef, onClick }) => {
+const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], variant = 'a', className, style, label = 'An illustrated figure walking', speedRef, onClick }) => {
   const { defs, filter } = useBoil(8, false);
   const R = () => [useRef(null), useRef(null)];
   const refs = { bl: R(), fl: R(), ba: R(), fa: R() };
@@ -258,7 +276,7 @@ const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, 
   const holding = pose === 'sign';
 
   useEffect(() => {
-    let phase = 0;
+    let phase = variant === 'b' ? 1.7 : 0;
     let acc = 0;
     const draw = () => {
       const p = phase;
@@ -292,14 +310,15 @@ const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, 
     gsap.ticker.add(tick);
     // Every ~1.2s the drawing changes style, like the reference's walker.
     const LOOKS = ['line', 'color', 'sketch', 'tint'];
-    let li = 0;
+    let li = variant === 'b' ? 2 : 0;
     const svgEl = upper.current?.ownerSVGElement;
+    svgEl?.setAttribute('data-look', LOOKS[li]);
     const lt = setInterval(() => { li = (li + 1) % LOOKS.length; svgEl?.setAttribute('data-look', LOOKS[li]); }, 1200);
     return () => { gsap.ticker.remove(tick); clearInterval(lt); };
-  }, [pose, speedRef]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pose, speedRef, variant]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <svg className={`guy ${className || ''}`} data-look="line" style={style} viewBox="40 96 330 720" role="img" aria-label={label} onClick={onClick}>
+    <svg className={`guy guy--${variant} ${className || ''}`} data-look="line" style={style} viewBox="40 96 330 720" role="img" aria-label={label} onClick={onClick}>
       {defs}
       <g filter={filter}>
         <g ref={upper}><Tube2 r={refs.ba} w={42} color="var(--g-jacket2, var(--violet-ink))" /><Palm ref={bh} /></g>
@@ -307,21 +326,21 @@ const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, 
         <Sneaker ref={bs} />
         <Tube2 r={refs.fl} w={64} color="var(--g-pants, #fff)" />
         <Sneaker ref={fs} />
-        <UpperBody gRef={upper2} holding={holding} sign={sign} refs={refs} fh={fh} />
+        <UpperBody gRef={upper2} holding={holding} sign={sign} refs={refs} fh={fh} variant={variant} />
       </g>
     </svg>
   );
 };
 
 /* The torso and everything above it, sharing the bob. */
-const UpperBody = ({ gRef, holding, sign, refs, fh }) => (
+const UpperBody = ({ gRef, holding, sign, refs, fh, variant }) => (
   <g ref={gRef}>
     <Jacket />
-    <ProfileHead />
+    {variant === 'b' ? <ProfileHeadB /> : <ProfileHead />}
     {holding && (
-      <g transform="rotate(-3 210 400)">
+      <g transform={variant === 'b' ? 'translate(14 -64) rotate(4 210 400)' : 'rotate(-3 210 400)'}>
         <rect x="92" y="336" width="240" height="150" rx="4" fill="var(--g-board, #fff)" {...LINE} />
-        <text x="200" y="474" textAnchor="middle" fill="var(--g-sign, var(--violet))" style={{ font: '900 70px var(--font-display)', textTransform: 'uppercase' }}>{sign[0]}</text>
+        <text x={variant === 'b' ? 160 : 200} y="474" textAnchor="middle" fill="var(--g-sign, var(--violet))" style={{ font: '900 70px var(--font-display)', textTransform: 'uppercase' }}>{sign[0]}</text>
       </g>
     )}
     <Tube2 r={refs.fa} w={42} color="var(--g-jacket, var(--violet))" />
@@ -380,22 +399,33 @@ export const Napper = ({ className }) => {
     return () => tl.kill();
   }, []);
   return (
-    <svg className={className} viewBox="0 0 420 380" role="img" aria-label="Ajinkya asleep on his laptop">
+    <svg className={className} viewBox="0 0 420 380" role="img" aria-label="Someone asleep on a laptop">
       {defs}
       <g filter={filter}>
-        <ellipse cx="210" cy="352" rx="180" ry="14" fill={INK} opacity="0.1" />
-        {/* laptop */}
-        <path d="M60 340 h 300 l -24 -18 h -252 z" fill="var(--paper-3)" {...S} />
-        <path d="M96 322 l 26 -130 h 196 l -26 130 z" fill="var(--ink)" {...S} />
-        <circle cx="212" cy="256" r="12" fill="var(--violet)" />
-        {/* arms folded on the laptop */}
-        <path d="M118 318 q 40 -38 120 -24 q 36 8 40 26 z" fill={SHIRT} {...S} />
-        <ellipse cx="248" cy="314" rx="16" ry="10" fill="var(--skin)" {...S} />
-        {/* head down on arms */}
-        <g transform="translate(70 168) rotate(-14 100 60) scale(0.92)">
-          <Head sleepy />
+        <ellipse cx="210" cy="352" rx="180" ry="14" fill={INK} opacity="0.08" />
+        {/* laptop: screen behind, base in front */}
+        <path d="M110 324 l 22 -124 h 190 l -22 124 z" fill="var(--ink)" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+        <circle cx="216" cy="262" r="11" fill="var(--violet)" />
+        <path d="M60 340 h 300 l -24 -18 h -252 z" fill="#fff" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+        {/* shoulders and back, in the violet jacket */}
+        <path d="M126 326 C 128 262, 196 236, 262 246 C 312 254, 330 290, 326 326 Z" fill="var(--violet)" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+        <path d="M196 252 C 214 268, 240 270, 262 258" fill="none" stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
+        {/* head down, cheek on the folded arms: plain line-art face,
+            eyes shut, mouth a little open, wavy quiff */}
+        <g transform="translate(104 196) rotate(-16 60 62)">
+          <path d="M12 64 C 10 30, 34 12, 62 12 C 92 12, 112 32, 110 64 C 108 94, 90 112, 62 112 C 34 112, 14 96, 12 64 Z" fill="#fff" stroke={INK} strokeWidth={3.5} />
+          <path d="M108 60 q 14 -2 13 12 q -1 12 -14 10" fill="#fff" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+          <path d="M8 58 C 4 30, 22 4, 50 0 C 58 -10, 74 -10, 80 -2 C 92 -8, 108 0, 108 12 C 120 18, 120 34, 112 44 C 104 34, 96 30, 86 32 C 74 22, 58 24, 48 32 C 34 30, 20 40, 14 58 Z" fill="#fff" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+          <path d="M40 14 q 10 -8 20 -2 M66 10 q 10 -8 22 -1 M28 30 q 10 -8 20 -4" fill="none" stroke={INK} strokeWidth={2.2} strokeLinecap="round" />
+          <path d="M36 66 q 8 6 16 0 M70 66 q 8 6 16 0" fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" />
+          <path d="M34 54 q 8 -4 16 -1 M70 53 q 8 -3 16 1" fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" />
+          <path d="M60 70 q -4 10 2 14" fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
+          <ellipse cx="62" cy="96" rx="5" ry="4" fill={INK} />
         </g>
-        <path d="M270 330 q 40 -60 70 -96 q 20 18 26 106 z" fill={SHIRT} {...S} />
+        {/* folded arms on the laptop, hand peeking out */}
+        <path d="M104 334 C 98 304, 132 292, 168 296 L 292 302 C 326 304, 334 330, 314 336 Z" fill="var(--violet)" stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+        <path d="M170 300 C 176 314, 176 326, 170 334" fill="none" stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
+        <ellipse cx="292" cy="320" rx="15" ry="10" fill="#fff" stroke={INK} strokeWidth={3.5} />
       </g>
       <g ref={zz} fill="var(--violet)" style={{ font: '900 46px var(--font-display)' }}>
         <text x="300" y="150">Z</text><text x="330" y="110" style={{ fontSize: 36 }}>Z</text><text x="356" y="76" style={{ fontSize: 28 }}>Z</text>

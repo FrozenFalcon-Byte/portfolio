@@ -23,7 +23,6 @@ const LOOP_R = 'M380 30 C 200 50, 130 200, 220 270 C 300 330, 370 230, 300 190 C
 const Hero = () => {
   const ref = useRef(null);
   const speed = useRef(1);
-  const [hi, setHi] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -68,12 +67,6 @@ const Hero = () => {
     return () => { tl.kill(); st.scrollTrigger?.kill(); gsap.ticker.remove(tick); window.lenis?.off('scroll', onScroll); window.removeEventListener('site:reveal', play); };
   }, []);
 
-  useEffect(() => {
-    if (reduced()) return;
-    const b = ref.current.querySelector('.hero-bubble');
-    if (hi) gsap.fromTo(b, { scale: 0, rotate: -10 }, { scale: 1, rotate: -4, duration: 0.6, ease: 'back.out(2.5)' });
-    else gsap.to(b, { scale: 0, duration: 0.25, ease: 'power2.in' });
-  }, [hi]);
 
   return (
     <section ref={ref} className="hero" aria-label="Introduction">
@@ -94,9 +87,10 @@ const Hero = () => {
         <span>B.Tech AI &amp; ML, class of ’27</span>
       </div>
 
-      <div className="hero-guy" onPointerEnter={() => setHi(true)} onPointerLeave={() => setHi(false)} onClick={() => setHi((v) => !v)} data-cursor="Hi!">
-        <span className="hero-bubble" aria-hidden={!hi}>hi, I’m Ajinkya</span>
-        <Character pose="sign" sign={HERO.sign} speedRef={speed} />
+      {/* The walker under the title, like the reference's hero, drawn by
+          us; his board says AI/ML. */}
+      <div className="hero-guy hero-walkers" aria-hidden="true">
+        <Character pose="sign" sign={HERO.sign} speedRef={speed} className="hero-w" />
       </div>
     </section>
   );

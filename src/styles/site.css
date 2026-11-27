@@ -90,15 +90,9 @@ html.is-loading .nav-logo { visibility: hidden; }
 .hero-loop--l { left: -2vw; }
 .hero-loop--r { right: -2vw; top: 30%; }
 .hero-loop--r path { stroke: var(--paper-3); }
-.hero-guy { position: absolute; z-index: 2; left: 50%; bottom: 7vw; width: clamp(200px, 20vw, 300px); margin-left: calc(clamp(200px, 20vw, 300px) / -2); }
-.hero-guy svg { width: 100%; height: auto; overflow: visible; }
-.hero-bubble {
-  position: absolute; z-index: 2; left: 78%; top: 24%;
-  padding: 12px 18px; border-radius: 22px 22px 22px 6px;
-  background: var(--ink); color: var(--white);
-  font: 700 20px/1 var(--font-cond); white-space: nowrap;
-  transform: scale(0); transform-origin: 0 100%;
-}
+.hero-walkers { position: absolute; z-index: 2; left: 0; right: 0; bottom: 6vw; display: flex; justify-content: center; gap: clamp(60px, 9vw, 160px); pointer-events: none; }
+.hero-w { width: clamp(190px, 17vw, 270px); height: auto; overflow: visible; }
+.hero-w--b { margin-top: 2vw; }
 .hero-meta { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); top: max(62svh, 480px); display: flex; justify-content: space-between; font: 500 13px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; overflow: hidden; }
 .hero-meta > * { display: inline-block; }
 .home-cm { position: relative; z-index: 4; margin-top: -13vw; margin-bottom: -6vw; }
@@ -506,3 +500,9 @@ html.is-talking { overflow: hidden; }
   .sk-canvas { display: none; }
   .sk-col ul { flex-direction: row; flex-wrap: wrap; }
 }
+
+/* The second walker's outfit: a white top and wide violet trousers. */
+.guy.guy--b[data-look] { --g-jacket: #fff; --g-jacket2: #f4f1ff; --g-pants: var(--violet); --g-pants2: var(--violet-ink); }
+.guy.guy--b[data-look="color"] { --g-hair: #5a3420; --g-jacket: #fff; --g-jacket2: #ece6ff; }
+.guy.guy--b[data-look="sketch"] { --g-pants: var(--violet-2); --g-pants2: var(--violet); }
+.guy.guy--b[data-look="tint"] { --g-jacket: #fff; --g-jacket2: #f4f1ff; --g-pants: var(--violet-2); --g-pants2: #a98bff; }
