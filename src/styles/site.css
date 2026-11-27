@@ -91,7 +91,7 @@ html.is-loading { overflow: hidden; }
 .hero-loop--l { left: -2vw; }
 .hero-loop--r { right: -2vw; top: 30%; }
 .hero-loop--r path { stroke: var(--paper-3); }
-.hero-guy { position: absolute; z-index: 2; left: 50%; bottom: 7vw; width: clamp(220px, 21vw, 340px); margin-left: calc(clamp(220px, 21vw, 340px) / -2); }
+.hero-guy { position: absolute; z-index: 2; left: 50%; bottom: 7vw; width: clamp(200px, 20vw, 300px); margin-left: calc(clamp(200px, 20vw, 300px) / -2); }
 .hero-guy svg { width: 100%; height: auto; overflow: visible; }
 .hero-bubble {
   position: absolute; z-index: 2; left: 78%; top: 24%;
@@ -234,9 +234,9 @@ html.is-loading { overflow: hidden; }
 .jr-ink { stroke: var(--violet); stroke-width: 6; }
 .jr-rider { position: absolute; left: 0; top: 0; z-index: 2; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px var(--ink); }
 .jr-rider svg { width: 46px; height: 46px; }
-.jr-stop { position: absolute; width: min(46%, 620px); transform: translateY(-50%); }
-.jr-stop--r { right: 0; }
-.jr-stop--l { left: 0; }
+.jr-stop { position: absolute; width: min(42%, 600px); transform: translateY(-50%); }
+.jr-stop--r { right: clamp(24px, 5vw, 96px); }
+.jr-stop--l { left: clamp(24px, 5vw, 96px); }
 .jr-n { display: inline-grid; grid-auto-flow: column; place-items: center; margin-bottom: 14px; padding: 8px 12px; border-radius: 99px; background: var(--paper-3); font: 600 14px/1 var(--font-mono); transition: background 0.4s, color 0.4s; }
 .jr-n em { font-style: normal; opacity: 0.5; }
 .jr-stop.is-passed .jr-n { background: var(--violet); color: var(--white); }
@@ -420,7 +420,7 @@ html.is-talking { overflow: hidden; }
   .hero-loop { opacity: 0.6; }
   .jr-field { aspect-ratio: auto; }
   .jr-line, .jr-rider { display: none; }
-  .jr-stop { position: relative; top: auto !important; width: 100%; transform: none; margin-bottom: 64px; }
+  .jr-stop { position: relative; top: auto !important; left: 0; right: 0; width: 100%; transform: none; margin-bottom: 64px; }
   .recs-panel { grid-template-columns: 1fr; min-height: 0; }
   .recs-ticks { display: none; }
   .recs-stage { height: 460px; }
@@ -444,3 +444,4 @@ html.is-talking { overflow: hidden; }
   .ft-base { flex-direction: column; }
   .faq-a { max-width: 100%; }
 }
+.ab-path .ds-draw__ink, .pg-loop .ds-draw__ink { stroke: var(--paper-3); }

@@ -36,7 +36,7 @@ export const useBoil = (fps = 9) => {
         <feTurbulence ref={turb} type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="1" result="n" />
         <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d" />
         <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="7" result="g" />
-        <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.07  0 0 0 0 0  0 0 0 0 0.26  0 0 0 -4 1.75" result="gs" />
+        <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.07  0 0 0 0 0  0 0 0 0 0.26  0 0 0 -5 2.15" result="gs" />
         <feComposite in="gs" in2="d" operator="in" result="gm" />
         <feComposite in="gm" in2="d" operator="over" />
       </filter>
@@ -82,55 +82,60 @@ const Hand = React.forwardRef(({ watch }, ref) => (
 /* Drawn from Ajinkya's photos: round thin-rim glasses, short dark hair
    pushed up at the front, a trimmed beard and moustache, a big grin
    with teeth, warm brown skin. */
-const HAIR = '#1b1220';
-const BEARD = '#2a1c26';
-const RIM = '#3b2a22';
+const HAIR = '#1c1416';
+const BEARD = '#2b1f1c';
+const RIM = '#2b1d18';
+const GOLD = '#b8925a';
+const FACE = 'M62 34 C 62 4, 82 -4, 102 -4 C 122 -4, 142 4, 142 34 C 142 64, 138 86, 124 100 C 116 108, 108 112, 102 112 C 96 112, 88 108, 80 100 C 66 86, 62 64, 62 34 Z';
 const Head = ({ blink, sleepy }) => (
   <g>
-    <rect x="89" y="94" width="26" height="30" rx="8" fill="var(--skin-2)" {...S} />
+    <rect x="88" y="98" width="28" height="26" rx="8" fill="var(--skin-2)" {...S} />
     {/* ears */}
-    <path d="M60 54 q -14 -4 -13 12 q 1 14 14 13" fill="var(--skin)" {...S} />
-    <path d="M144 54 q 14 -4 13 12 q -1 14 -14 13" fill="var(--skin)" {...S} />
-    {/* face: a little fuller at the jaw */}
-    <path d="M58 46 q 0 -44 44 -46 q 44 2 44 46 q 0 34 -12 48 q -12 14 -32 15 q -20 -1 -32 -15 q -12 -14 -12 -48 z" fill="var(--skin)" {...S} />
-    {/* beard: short and trimmed along the jaw and chin, cheeks bare */}
-    <path d="M62 60 q 2 28 14 40 q 12 12 26 12 q 14 0 26 -12 q 12 -12 14 -40 q -4 16 -12 22 q -8 -6 -28 -6 q -20 0 -28 6 q -8 -6 -12 -22 z" fill={BEARD} opacity="0.72" />
-    <path d="M66 74 l 2 5 M72 88 l 3 4 M84 100 l 2 4 M102 104 v 4 M120 100 l -2 4 M132 88 l -3 4 M138 74 l -2 5" stroke={BEARD} strokeWidth={3} strokeLinecap="round" />
-    {/* hair: short sides, a modest messy lift at the front */}
-    <path d="M58 50 q -6 -34 18 -48 q 14 -10 32 -8 q 22 -2 34 12 q 12 14 6 44 q -4 -14 -12 -22 q -14 -6 -34 -4 q -18 0 -30 10 q -8 6 -14 16 z" fill={HAIR} {...S} />
-    <path d="M86 -4 q 6 -14 20 -12 M104 -6 q 10 -12 22 -4 M122 -2 q 10 -6 16 4" fill="none" stroke={HAIR} strokeWidth={6} strokeLinecap="round" />
-    {/* brows */}
-    <path d="M72 34 q 10 -6 22 -2 M110 32 q 12 -4 22 2" fill="none" stroke={HAIR} strokeWidth={6} strokeLinecap="round" />
-    {/* eyes */}
+    <path d="M64 40 q -13 -3 -12 12 q 1 13 13 12" fill="var(--skin)" {...S} strokeWidth={4} />
+    <path d="M140 40 q 13 -3 12 12 q -1 13 -13 12" fill="var(--skin)" {...S} strokeWidth={4} />
+    {/* an oval face, longer than it is wide */}
+    <path d={FACE} fill="var(--skin)" {...S} />
+    {/* short boxed beard: sideburns down the jaw to the chin, cheeks bare */}
+    <path d="M64 42 C 64 70, 69 88, 80 100 C 88 108, 96 112, 102 112 C 108 112, 116 108, 124 100 C 135 88, 140 70, 140 42 L 135 46 C 133 62, 129 71, 121 76 C 114 92, 90 92, 83 76 C 75 71, 71 62, 69 46 Z" fill={BEARD} opacity="0.62" />
+    <path d="M70 60 l 2 4 M74 76 l 3 4 M84 94 l 2 4 M96 100 l 1 4 M108 100 l -1 4 M120 94 l -2 4 M130 76 l -3 4 M134 60 l -2 4" stroke={BEARD} strokeWidth={2.5} strokeLinecap="round" />
+    <path d={FACE} fill="none" {...S} />
+    {/* hair: short sides, volume pushed up at the front in messy tufts */}
+    <path d="M62 40 C 57 14, 64 -6, 80 -14 C 78 -24, 92 -30, 100 -22 C 104 -32, 122 -32, 124 -20 C 136 -24, 148 -12, 142 -2 C 150 10, 147 28, 142 40 C 140 26, 134 16, 124 12 C 114 6, 100 14, 90 8 C 80 14, 70 24, 64 40 Z" fill={HAIR} {...S} />
+    <path d="M88 -6 q 6 -10 16 -8 M108 -10 q 8 -8 18 -2 M80 4 q 8 -8 18 -4" fill="none" stroke="#3d2f38" strokeWidth={2.5} strokeLinecap="round" />
+    {/* thick, nearly straight brows */}
+    <path d="M71 31 Q 82 25 95 29 M109 29 Q 122 25 133 31" fill="none" stroke={HAIR} strokeWidth={6} strokeLinecap="round" />
+    {/* eyes, narrowed by the smile */}
     {sleepy ? (
-      <path d="M77 50 q 6 5 12 0 M115 50 q 6 5 12 0" fill="none" {...S} strokeWidth={4} />
+      <path d="M78 49 q 6 4 12 0 M114 49 q 6 4 12 0" fill="none" {...S} strokeWidth={3.5} />
     ) : (
-      <g ref={blink} style={{ transformOrigin: '102px 49px', transformBox: 'view-box' }}>
-        <ellipse cx="83" cy="49" rx="4.4" ry="5" fill={INK} />
-        <ellipse cx="121" cy="49" rx="4.4" ry="5" fill={INK} />
-        <circle cx="84.5" cy="47.5" r="1.4" fill="#fff" /><circle cx="122.5" cy="47.5" r="1.4" fill="#fff" />
+      <g ref={blink} style={{ transformOrigin: '102px 48px', transformBox: 'view-box' }}>
+        <ellipse cx="84" cy="48.5" rx="4.2" ry="3.8" fill="#2a1712" />
+        <ellipse cx="120" cy="48.5" rx="4.2" ry="3.8" fill="#2a1712" />
+        <circle cx="85.3" cy="47.3" r="1.2" fill="#fff" /><circle cx="121.3" cy="47.3" r="1.2" fill="#fff" />
+        <path d="M77 46 q 7 -5 14 0 M113 46 q 7 -5 14 0" fill="none" stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
       </g>
     )}
-    {/* glasses: round, thin metal rims, a bridge and temples to the ears */}
-    <circle cx="83" cy="49" r="15" fill="rgba(255,255,255,0.18)" stroke={RIM} strokeWidth={3.5} />
-    <circle cx="121" cy="49" r="15" fill="rgba(255,255,255,0.18)" stroke={RIM} strokeWidth={3.5} />
-    <path d="M98 47 q 4 -4 8 0 M68 46 l -10 -2 M136 46 l 10 -2" fill="none" stroke={RIM} strokeWidth={3} strokeLinecap="round" />
-    <path d="M74 42 l 5 -4 M112 42 l 5 -4" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" opacity="0.8" />
+    <path d="M76 56 q 8 4 16 0 M112 56 q 8 4 16 0" fill="none" stroke="var(--skin-2)" strokeWidth={2.2} strokeLinecap="round" />
+    {/* glasses: big round thin dark rims, a gold bridge, temples to the ears */}
+    <circle cx="84" cy="48" r="15" fill="rgba(255,255,255,0.14)" stroke={RIM} strokeWidth={2.8} />
+    <circle cx="120" cy="48" r="15" fill="rgba(255,255,255,0.14)" stroke={RIM} strokeWidth={2.8} />
+    <path d="M98.5 45 q 3.5 -4 7 0" fill="none" stroke={GOLD} strokeWidth={2.5} strokeLinecap="round" />
+    <path d="M69 45 L 63 43 M135 45 L 141 43" stroke={RIM} strokeWidth={2.5} strokeLinecap="round" />
+    <path d="M75 41 l 4 -3 M111 41 l 4 -3" stroke="#fff" strokeWidth={2} strokeLinecap="round" opacity="0.85" />
     {/* nose */}
-    <path d="M102 54 q -3 10 -6 14 q 6 4 12 0" fill="none" stroke="var(--skin-2)" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
-    {/* moustache + the big toothy grin */}
-    <path d="M82 76 q 20 -8 40 0" fill="none" stroke={BEARD} strokeWidth={5} strokeLinecap="round" />
+    <path d="M101 52 Q 99 62 94 66 Q 101 71 109 66" fill="none" stroke="var(--skin-2)" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+    {/* sparse moustache and the wide grin, upper teeth showing */}
+    <path d="M84 74 Q 102 68 120 74" fill="none" stroke={BEARD} strokeWidth={3} strokeLinecap="round" opacity="0.8" />
     {sleepy ? (
-      <ellipse cx="102" cy="86" rx="6" ry="4" fill={INK} />
+      <ellipse cx="102" cy="83" rx="5" ry="3.5" fill={INK} />
     ) : (
       <g>
-        <path d="M80 79 q 22 22 44 0 q -22 5 -44 0 z" fill="#fff" {...S} strokeWidth={3.5} />
-        <path d="M84 81 q 18 4 36 0" fill="none" stroke="#e6dcd2" strokeWidth={2} />
-        <path d="M92 80 v 6 M102 81 v 7 M112 80 v 6" stroke="#d9cfc6" strokeWidth={1.8} strokeLinecap="round" />
+        <path d="M80 77 Q 102 102 124 77 Q 102 82 80 77 Z" fill="#fff" {...S} strokeWidth={3} />
+        <path d="M86 81 Q 102 86 118 81" fill="none" stroke="#e2d6cb" strokeWidth={1.6} />
+        <path d="M94 80.5 v 5 M102 81 v 6 M110 80.5 v 5" stroke="#d6c9bd" strokeWidth={1.5} strokeLinecap="round" />
       </g>
     )}
-    <ellipse cx="70" cy="66" rx="6" ry="3.5" fill="var(--pink)" opacity="0.3" />
-    <ellipse cx="134" cy="66" rx="6" ry="3.5" fill="var(--pink)" opacity="0.3" />
+    <path d="M78 74 q -4 4 -2 9 M126 74 q 4 4 2 9" fill="none" stroke="var(--skin-2)" strokeWidth={2.5} strokeLinecap="round" />
   </g>
 );
 
@@ -158,68 +163,104 @@ const Body = () => (
 );
 
 /* ---------- Character ----------
-   pose: 'walk' (walking in place, arms swinging), 'sign' (walking in
-   place holding a sign overhead, two26's hero), 'wave'. */
-const Character = ({ pose = 'sign', sign = ['Will ship', 'agents'], className, style, label = 'Ajinkya, illustrated', speedRef, onClick }) => {
-  const { defs, filter } = useBoil();
-  const refs = {
-    la: [useRef(null), useRef(null)], ra: [useRef(null), useRef(null)],
-    ll: [useRef(null), useRef(null)], rl: [useRef(null), useRef(null)],
-  };
-  const lh = useRef(null); const rh = useRef(null);
-  const lf = useRef(null); const rf = useRef(null);
-  const body = useRef(null); const head = useRef(null); const blink = useRef(null);
-  const signRef = useRef(null);
+   two26's walkers: tall, long-legged figures in profile, a thin even
+   ink line, flat fills of one accent plus white, small heads, a board
+   carried under the arm, long strides in chunky sneakers. Ours is
+   Ajinkya in that style: round glasses, short beard, hair pushed up,
+   a violet jacket over white trousers. He walks on the spot.
+   pose: 'sign' (board under the arm) or 'walk' (both arms swinging). */
+const LINE = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' };
+const Tube2 = ({ r, w, color }) => (
+  <>
+    <path ref={r[0]} fill="none" stroke={INK} strokeWidth={w + 6} strokeLinecap="round" strokeLinejoin="round" />
+    <path ref={r[1]} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
+  </>
+);
+const Sneaker = React.forwardRef((_p, ref) => (
+  <g ref={ref}>
+    <path d="M-20 -14 q 4 -10 18 -8 l 10 4 q 24 4 30 16 v 8 h -58 z" fill={INK} {...LINE} />
+    <path d="M-20 6 h 58" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
+    <path d="M-4 -12 l 6 6 M4 -10 l 6 6" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
+  </g>
+));
+const Palm = React.forwardRef(({ watch }, ref) => (
+  <g ref={ref}>
+    {watch && <rect x="-10" y="-22" width="20" height="9" rx="3" fill="#fff" {...LINE} />}
+    <path d="M-9 -10 q -2 14 6 18 q 10 2 12 -8 q 2 -8 -4 -12 z" fill="var(--skin)" {...LINE} />
+  </g>
+));
+const ProfileHead = () => (
+  <g>
+    <path d="M202 198 h 24 v 56 h -24 z" fill="var(--skin)" {...LINE} />
+    {/* skull, brow, nose, lips, chin */}
+    <path d="M190 205 C 178 190, 176 150, 196 136 C 214 124, 244 128, 251 148 L 253 164 L 264 180 L 254 184 L 256 196 C 254 208, 242 216, 228 216 C 212 216, 198 212, 190 205 Z" fill="var(--skin)" {...LINE} />
+    {/* short beard along the jaw and chin */}
+    <path d="M194 182 C 200 204, 216 216, 232 216 C 246 216, 256 206, 256 196 L 250 194 C 244 199, 236 198, 232 194 C 222 200, 206 196, 196 176 Z" fill={BEARD} {...LINE} strokeWidth={2} />
+    <path d="M238 189 q 8 -3 16 0" stroke={BEARD} strokeWidth={4} strokeLinecap="round" />
+    <path d="M242 196 q 6 4 12 0" fill="#fff" {...LINE} strokeWidth={2} />
+    {/* ear */}
+    <ellipse cx="206" cy="174" rx="7" ry="10" fill="var(--skin)" {...LINE} />
+    <path d="M206 170 q 3 4 0 8" fill="none" {...LINE} strokeWidth={2} />
+    {/* hair: short at the back, pushed up and forward at the front */}
+    <path d="M188 176 C 176 144, 190 118, 214 114 C 226 100, 252 106, 256 128 C 250 126, 244 130, 242 138 C 232 132, 220 138, 214 146 C 206 152, 200 160, 196 176 Z" fill={HAIR} {...LINE} />
+    <path d="M220 116 q 10 -8 22 -4 M232 112 q 10 -2 16 6" fill="none" stroke="#fff" strokeWidth={1.6} strokeLinecap="round" opacity="0.6" />
+    {/* brow, eye, round glasses with the temple to the ear */}
+    <path d="M236 150 l 16 2" {...LINE} strokeWidth={3.5} />
+    <circle cx="246" cy="166" r="2.6" fill={INK} />
+    <circle cx="244" cy="165" r="11" fill="rgba(255,255,255,0.25)" {...LINE} />
+    <path d="M233 164 L 211 168" {...LINE} strokeWidth={2.5} />
+  </g>
+);
+const Jacket = ({ sign }) => (
+  <g>
+    <path d="M192 238 C 214 228, 244 236, 250 256 L 258 428 C 236 444, 192 446, 170 432 L 174 270 C 174 254, 180 244, 192 238 Z" fill="var(--violet)" {...LINE} />
+    <path d="M208 236 l 14 24 l 12 -22" fill="#fff" {...LINE} />
+    <path d="M236 262 L 244 426" {...LINE} strokeWidth={2} />
+    <path d="M180 300 q -6 60 -2 120" fill="none" stroke="var(--violet-ink)" strokeWidth={3} strokeLinecap="round" />
+    <path d="M190 330 q 20 4 30 -2" fill="none" {...LINE} strokeWidth={2} />
+    {!sign && <circle cx="236" cy="320" r="2.4" fill={INK} />}
+  </g>
+);
+
+const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, label = 'Ajinkya, illustrated, walking', speedRef, onClick }) => {
+  const { defs, filter } = useBoil(8);
+  const R = () => [useRef(null), useRef(null)];
+  const refs = { bl: R(), fl: R(), ba: R(), fa: R() };
+  const bs = useRef(null); const fs = useRef(null);
+  const bh = useRef(null); const fh = useRef(null);
+  const upper = useRef(null);
+  const upper2 = useRef(null);
+  const holding = pose === 'sign';
 
   useEffect(() => {
-    const still = reduced();
     let phase = 0;
-    let t = 0;
     let acc = 0;
     const draw = () => {
       const p = phase;
-      const walking = pose !== 'wave';
-      const amp = walking ? 1 : 0;
-      const bob = walking ? -7 * Math.abs(Math.cos(p)) : 0;
-      // legs
-      const L = limb(88, 248 + bob, 24 * amp * Math.sin(p), 74, -40 * amp * Math.max(0, Math.sin(p - 1.2)), 70);
-      const R = limb(114, 248 + bob, 24 * amp * Math.sin(p + Math.PI), 74, -40 * amp * Math.max(0, Math.sin(p + Math.PI - 1.2)), 70);
-      // feet stay on the ground line when planted: offset the body by the bob
-      [[refs.ll, L, lf], [refs.rl, R, rf]].forEach(([r, k, f]) => {
+      const bob = -9 * Math.abs(Math.cos(p));
+      const leg = (ph) => limb(210, 424 + bob, 30 * Math.sin(ph), 172, -52 * Math.max(0, Math.sin(ph - 0.9)), 168);
+      const B = leg(p + Math.PI);
+      const F = leg(p);
+      [[refs.bl, B, bs], [refs.fl, F, fs]].forEach(([r, k, f]) => {
         r[0].current?.setAttribute('d', k.d); r[1].current?.setAttribute('d', k.d);
-        f.current?.setAttribute('transform', `translate(${k.hx.toFixed(1)} ${(k.hy + 4).toFixed(1)})`);
+        // the sneaker stays level on the ground, toes forward, tipping a little with the shin
+        const tip = Math.max(-18, Math.min(18, (Math.atan2(k.hx - k.ex, k.hy - k.ey) * 57.3) * 0.5));
+        f.current?.setAttribute('transform', `translate(${(k.hx + 6).toFixed(1)} ${(k.hy + 8).toFixed(1)}) rotate(${(-tip).toFixed(1)})`);
       });
-      // arms
-      let A; let B;
-      if (pose === 'sign') {
-        const sway = 4 * Math.sin(p * 2);
-        A = limb(66, 142, -150 + sway, 54, -20, 52);
-        B = limb(134, 142, 150 + sway, 54, 20, 52);
-        if (signRef.current) signRef.current.setAttribute('transform', `translate(${(sway * 0.8).toFixed(1)} ${(bob * 0.4).toFixed(1)}) rotate(${(sway * 0.5).toFixed(2)} 100 -80)`);
-      } else if (pose === 'wave') {
-        A = limb(66, 142, 10 + 2 * Math.sin(t * 2), 54, -12, 50);
-        B = limb(134, 142, 150, 54, -20 - 28 * Math.sin(t * 9), 50);
-      } else {
-        A = limb(66, 142, 22 * Math.sin(p + Math.PI) + 8, 54, 26, 50);
-        B = limb(134, 142, 22 * Math.sin(p) - 8, 54, 26, 50);
-      }
-      [[refs.la, A, lh], [refs.ra, B, rh]].forEach(([r, k, h]) => {
+      const BA = limb(204, 262, -26 * Math.sin(p), 96, -20, 88);
+      const FA = holding ? limb(216, 262, -10, 100, 72, 96) : limb(216, 262, 26 * Math.sin(p), 96, -24, 88);
+      [[refs.ba, BA, bh], [refs.fa, FA, fh]].forEach(([r, k, h]) => {
         r[0].current?.setAttribute('d', k.d); r[1].current?.setAttribute('d', k.d);
         h.current?.setAttribute('transform', `translate(${k.hx.toFixed(1)} ${k.hy.toFixed(1)})`);
       });
-      body.current?.setAttribute('transform', `translate(0 ${bob.toFixed(1)})`);
-      head.current?.setAttribute('transform', `rotate(${(walking ? 3 * Math.sin(p * 2) : 4 * Math.sin(t * 4)).toFixed(2)} 100 118)`);
-      if (blink.current) blink.current.style.transform = `scaleY(${(t % 3.4) < 0.14 ? 0.1 : 1})`;
+      [upper, upper2].forEach((u) => u.current?.setAttribute('transform', `translate(0 ${bob.toFixed(1)})`));
     };
     draw();
-    if (still) return undefined;
-    // On twos: advance the clock smoothly, but redraw only 12 times a second.
-    const tick = (_time, dt) => {
-      const s = speedRef?.current ?? 1;
-      t += dt / 1000;
+    if (reduced()) return undefined;
+    const tick = (_t, dt) => {
       acc += dt;
       if (acc < 1000 / 12) return;
-      phase += (acc / 1000) * 6.4 * s;
+      phase += (acc / 1000) * 5.2 * (speedRef?.current ?? 1);
       acc = 0;
       draw();
     };
@@ -228,36 +269,35 @@ const Character = ({ pose = 'sign', sign = ['Will ship', 'agents'], className, s
   }, [pose, speedRef]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <svg className={className} style={style} viewBox="-60 -190 320 610" role="img" aria-label={label} onClick={onClick}>
+    <svg className={className} style={style} viewBox="40 96 330 720" role="img" aria-label={label} onClick={onClick}>
       {defs}
       <g filter={filter}>
-        <ellipse cx="102" cy="404" rx="86" ry="12" fill={INK} opacity="0.12" />
-        <g>
-          <Tube r={refs.ll} w={30} color="#1d0a5c" />
-          <Tube r={refs.rl} w={30} color={INK} />
-          <Shoe ref={lf} /><Shoe ref={rf} />
-        </g>
-        <g ref={body}>
-          <Body />
-          <g ref={head}><Head blink={blink} /></g>
-          {pose === 'sign' && (
-            <g ref={signRef}>
-              <path d="M28 -40 v 80 M172 -40 v 80" {...S} strokeWidth={10} />
-              <path d="M28 -40 v 80 M172 -40 v 80" stroke="#d8b08a" strokeWidth={4} strokeLinecap="round" />
-              <rect x="-34" y="-176" width="268" height="140" rx="18" fill="#fff" {...S} />
-              <path d="M-20 -60 l 10 -8 M-20 -48 l 18 -14" stroke="var(--paper-3)" strokeWidth={4} strokeLinecap="round" />
-              <text x="100" y="-114" textAnchor="middle" fill="var(--violet)" style={{ font: '900 52px var(--font-display)', textTransform: 'uppercase' }}>{sign[0]}</text>
-              <text x="100" y="-62" textAnchor="middle" fill={INK} style={{ font: '900 52px var(--font-display)', textTransform: 'uppercase' }}>{sign[1]}</text>
-            </g>
-          )}
-          <Tube r={refs.la} w={26} color={SHIRT} />
-          <Tube r={refs.ra} w={26} color={SHIRT} />
-          <Hand ref={lh} watch /><Hand ref={rh} />
-        </g>
+        <g ref={upper}><Tube2 r={refs.ba} w={30} color="var(--violet-ink)" /><Palm ref={bh} /></g>
+        <Tube2 r={refs.bl} w={44} color="#ece9f6" />
+        <Sneaker ref={bs} />
+        <Tube2 r={refs.fl} w={44} color="#fff" />
+        <Sneaker ref={fs} />
+        <UpperBody gRef={upper2} holding={holding} sign={sign} refs={refs} fh={fh} />
       </g>
     </svg>
   );
 };
+
+/* The torso and everything above it, sharing the bob. */
+const UpperBody = ({ gRef, holding, sign, refs, fh }) => (
+  <g ref={gRef}>
+    <Jacket sign={holding} />
+    <ProfileHead />
+    {holding && (
+      <g transform="rotate(-3 210 400)">
+        <rect x="92" y="336" width="240" height="150" rx="4" fill="#fff" {...LINE} />
+        <text x="200" y="474" textAnchor="middle" fill="var(--violet)" style={{ font: '900 70px var(--font-display)', textTransform: 'uppercase' }}>{sign[0]}</text>
+      </g>
+    )}
+    <Tube2 r={refs.fa} w={30} color="var(--violet)" />
+    <Palm ref={fh} watch />
+  </g>
+);
 
 /* ---------- HandSign: two26's Let's Talk hand, as ours ----------
    A forearm in the violet hoodie comes up from the bottom edge holding

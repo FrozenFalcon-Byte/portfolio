@@ -34,10 +34,10 @@ export const HERO = {
     { text: 'Agents in production', tone: 'ink', tilt: 4, x: '71%', y: '14%' },
     { text: 'No demo-ware', tone: 'lime', tilt: 7, x: '76%', y: '47%' },
   ],
-  sign: ['Will ship', 'agents'],
+  sign: ['AI/ML'],
 };
 
-export const MARQUEE = ['Agents that actually ship', 'Good looks included', 'Make it make sense', 'Evals before vibes'];
+export const MARQUEE = ['Agents that actually work', 'Good looks included', 'Make it make sense', 'Evals before vibes'];
 
 export const ABOUT = {
   label: 'A bit about me',
@@ -71,9 +71,9 @@ export const SERVICES = [
     pills: ['React', 'TypeScript', 'FastAPI', 'Postgres'],
   },
   {
-    a: 'Shipping', b: 'it', glyph: 'rocket', tone: 'pink',
-    what: 'Containers, CI and the cloud, so the thing on my laptop is the thing people use.',
-    proof: 'Live on Azure, Vercel and Render',
+    a: 'Cloud', b: '& DevOps', glyph: 'rocket', tone: 'pink',
+    what: 'Containers, CI pipelines and cloud deploys, so what runs on my laptop runs the same everywhere else.',
+    proof: 'Azure at Emerson, Docker and GitHub Actions',
     pills: ['Azure', 'Docker', 'CI/CD', 'Vercel + Render'],
   },
 ];
@@ -102,7 +102,7 @@ export const RECORDS = [
   {
     kicker: 'AIMSS Club · 2024 – 2026',
     title: 'Tech Lead',
-    body: 'Runs the club’s AI/ML workshops, mentors the juniors and ships the club’s own ML projects.',
+    body: 'Runs the club’s AI/ML workshops, mentors the juniors and builds the club’s own ML projects.',
     tone: 'ink',
   },
 ];
@@ -128,7 +128,7 @@ export const ABOUT_PAGE = {
   stickers: [
     { text: 'Based in Pune', tone: 'ink', tilt: -5 },
     { text: 'Class of ’27', tone: 'lime', tilt: 6 },
-    { text: 'Ships on Fridays', tone: 'violet', tilt: -3 },
+    { text: 'Evals before vibes', tone: 'violet', tilt: -3 },
   ],
   story: [
     {
@@ -144,11 +144,11 @@ export const ABOUT_PAGE = {
     {
       kicker: 'On the side',
       title: 'Research and too many side projects',
-      body: 'I co-authored an IEEE paper on reading an LLM’s uncertainty before it answers, lead the tech side of the AIMSS club, and ship side projects like FinMCP and Swarm to see where agents break.',
+      body: 'I co-authored an IEEE paper on reading an LLM’s uncertainty before it answers, lead the tech side of the AIMSS club, and build side projects like FinMCP and Swarm to see where agents break.',
     },
   ],
   rules: [
-    { t: 'Ship the boring version first', d: 'A working pipeline beats a clever diagram.' },
+    { t: 'Build the boring version first', d: 'A working pipeline beats a clever diagram.' },
     { t: 'Every answer shows its working', d: 'Citations, traces, the SQL. If it can’t be checked, it isn’t done.' },
     { t: 'Humans merge', d: 'Agents propose; people approve anything that matters.' },
     { t: 'Evals before vibes', d: 'If I can’t measure it got better, it didn’t.' },
@@ -158,9 +158,9 @@ export const ABOUT_PAGE = {
 
 export const WORK_PAGE = {
   title: ['A few projects', 'to brag about'],
-  intro: 'Agent platforms, retrieval systems, full-stack apps and a couple of classic ML builds. Each one shipped, most of them are live, and every case says what I actually built.',
+  intro: 'Agent platforms, retrieval systems, full-stack apps and a couple of classic ML builds. Each case says what the problem was and exactly what I built.',
   stickers: [
-    { text: 'All shipped', tone: 'lime', tilt: -6 },
-    { text: 'Mostly live', tone: 'ink', tilt: 5 },
+    { text: 'Built end to end', tone: 'lime', tilt: -6 },
+    { text: 'Code on GitHub', tone: 'ink', tilt: 5 },
   ],
 };

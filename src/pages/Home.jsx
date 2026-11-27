@@ -167,7 +167,7 @@ const Selected = () => (
   <section className="sel" aria-labelledby="sel-h">
     <div className="sec-head">
       <span className="ds-label sec-cap">Selected work · {PROJECTS.length} builds</span>
-      <Display id="sel-h" size="l" duo lines={['Built and', 'shipped']} />
+      <Display id="sel-h" size="l" duo lines={['Things I’ve', 'built']} />
     </div>
     <ProjectSelector />
     <div className="keep">
