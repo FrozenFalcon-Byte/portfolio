@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Button, Logo, LinkedIn, GitHub, Doc, useMagnet } from '../ds';
+import { Button, SignMark, LinkedIn, GitHub, Doc, useMagnet } from '../ds';
 import { PAGES, PERSON, SOCIALS } from '../content/site';
 import { ui, useUI } from '../lib/ui';
 import { gsap, reduced } from '../lib/motion';
@@ -57,8 +57,8 @@ const Nav = () => {
           </span>
         ))}
       </nav>
-      <Link to="/" className="nav-logo nav-in" aria-label={`${PERSON.first} ${PERSON.last}, home`} data-cursor="Home">
-        <Logo />
+      <Link to="/" className="nav-logo" aria-label={`${PERSON.first} ${PERSON.last}, home`} data-cursor="Home">
+        <SignMark />
       </Link>
       <div className="nav-r">
         {SOCIALS.filter((x) => x.label !== 'Résumé').map((x) => (

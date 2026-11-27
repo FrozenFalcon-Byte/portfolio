@@ -4,7 +4,6 @@ import { gsap, ScrollTrigger, reduced } from '../lib/motion';
 import { PROJECTS } from '../content/projects';
 import { ArrowUR, Plus, Button } from '../ds';
 
-const N = PROJECTS.length;
 const blurOK = () => !/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
 /* ------------------------------------------------------------------
@@ -19,7 +18,8 @@ const blurOK = () => !/^((?!chrome|android).)*safari/i.test(navigator.userAgent)
    one on the line sits flat and whole, the leaving one lifts away with
    motion blur while the next rises into its place.
    ------------------------------------------------------------------ */
-export const Reel = () => {
+export const Reel = ({ list = PROJECTS }) => {
+  const N = list.length;
   const navigate = useNavigate();
   const sceneRef = useRef(null);
   const trackRef = useRef(null);
@@ -102,7 +102,7 @@ export const Reel = () => {
     else window.scrollTo({ top: y, behavior: 'smooth' });
   };
 
-  const p = PROJECTS[active];
+  const p = list[active];
   return (
     <div className="wk-pinwrap">
       <div className="wk-scene" ref={sceneRef} data-acc={p.acc}>
@@ -110,7 +110,7 @@ export const Reel = () => {
           <div className="wk-col">
             <div className="wk-reel">
               <ol className="wk-track" ref={trackRef}>
-                {PROJECTS.map((x, i) => (
+                {list.map((x, i) => (
                   <li key={x.id} className={`wk-pill${i === active ? ' is-on' : ''}`} data-acc={x.acc}>
                     <button onClick={() => (i === active ? open(x) : jump(i))} data-cursor={i === active ? 'Open case' : 'Go'}>
                       <span className="wk-pill-n">{x.n}</span>
@@ -121,7 +121,7 @@ export const Reel = () => {
               </ol>
             </div>
             <div className="wk-dots">
-              {PROJECTS.map((x, i) => (
+              {list.map((x, i) => (
                 <button key={x.id} className={`wk-dot${i === active ? ' is-on' : ''}`} data-acc={x.acc} onClick={() => jump(i)} aria-label={`${x.n}: ${x.title}`} data-cursor={x.title}>
                   <span>{x.n}</span>
                 </button>
@@ -132,7 +132,7 @@ export const Reel = () => {
           <article className="wk-panel">
             <div className="wk-film" ref={filmRef} data-cursor="Open case" onClick={() => open(p)}>
               <div className="wk-strip">
-                {PROJECTS.map((x, i) => (
+                {list.map((x, i) => (
                   <div key={x.id} className="wk-frame" data-acc={x.acc}>
                     <div className="wk-chrome" aria-hidden="true">
                       <i /><i /><i />
@@ -161,11 +161,11 @@ export const Reel = () => {
 };
 
 /* Below the reel's breakpoint the same projects are a column of cards. */
-export const Cards = () => {
+export const Cards = ({ list = PROJECTS }) => {
   const navigate = useNavigate();
   return (
     <ul className="wk-cards">
-      {PROJECTS.map((p) => (
+      {list.map((p) => (
         <li key={p.id} className="wk-card" data-acc={p.acc}>
           <button onClick={() => navigate(`/work/${p.id}`, { state: { over: true } })}>
             <div className="wk-card-media"><img src={p.img} alt="" loading="lazy" decoding="async" /></div>
@@ -180,7 +180,8 @@ export const Cards = () => {
 };
 
 /* Picks the reel on wide screens with motion, the cards otherwise. */
-export const ProjectSelector = () => {
+export const ProjectSelector = ({ limit }) => {
+  const list = limit ? PROJECTS.slice(0, limit) : PROJECTS;
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 961px)').matches && !reduced());
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 961px)');
@@ -188,5 +189,5 @@ export const ProjectSelector = () => {
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
-  return wide ? <Reel /> : <Cards />;
+  return wide ? <Reel list={list} /> : <Cards list={list} />;
 };

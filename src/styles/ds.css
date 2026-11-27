@@ -156,3 +156,7 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- Tag ---------- */
 .ds-tag { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: var(--radius-pill); background: var(--tint); font: 500 13px/1 var(--font-body); color: var(--ink); white-space: nowrap; }
+
+.ds-sign { display: block; overflow: visible; color: var(--violet); }
+.ds-sign path { fill: none; stroke: currentColor; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.ds-sign circle { fill: currentColor; }

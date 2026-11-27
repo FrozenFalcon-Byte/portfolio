@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { gsap, ScrollTrigger, reduced, scoped } from '../lib/motion';
-import { ABOUT, FAQ, HERO, MARQUEE, RECORDS, SERVICES } from '../content/site';
+import { ABOUT, FAQ, HERO, MARQUEE, RECORDS, STACK } from '../content/site';
 import { PROJECTS } from '../content/projects';
 import { Button, Check, CharScrub, CurvedMarquee, Display, Pill } from '../ds';
 import Character, { Napper } from '../components/Character';
@@ -166,10 +166,10 @@ const Showcase = () => {
 const Selected = () => (
   <section className="sel" aria-labelledby="sel-h">
     <div className="sec-head">
-      <span className="ds-label sec-cap">Selected work · {PROJECTS.length} builds</span>
+      <span className="ds-label sec-cap">Selected work · 3 of {PROJECTS.length}</span>
       <Display id="sel-h" size="l" duo lines={['Things I’ve', 'built']} />
     </div>
-    <ProjectSelector />
+    <ProjectSelector limit={3} />
     <div className="keep">
       <Display size="m" lines={['I could keep going,', 'there’s a page for that']} duo />
       <div className="keep-row">
@@ -181,78 +181,191 @@ const Selected = () => (
   </section>
 );
 
-/* ---------- The journey: what I do, along one winding line ----------
-   two26's services: a thin line winds down the section over a pale
-   track and is drawn by the scroll, with a little rider at its tip.
-   At each bend a stop: the title split by its icon, which grows open
-   between the words; what the work is; the proof; and the tools as
-   outline pills that tip in. */
-const PATH = 'M500 0 C 500 90, 150 90, 150 200 C 150 330, 850 300, 850 450 C 850 600, 150 570, 150 720 C 150 870, 850 840, 850 990 C 850 1110, 500 1110, 500 1200';
-const STOPS = [200, 450, 720, 990];
+/* ---------- What I work with: the stack as a neural network ----------
+   The skills are laid out as a small network, the way they actually get
+   used: languages feed the GenAI and ML layer, which feeds the web
+   layer, then cloud, then tooling, and everything ends in one output
+   node. Each skill is a node; the canvas behind draws every connection
+   between neighbouring layers, each with its own weight (thickness).
+
+   The section is tall with a sticky stage, and the scroll runs a forward pass: signals leave
+   the input layer, travel each connection as a bright pulse and switch
+   on the next layer's nodes (they pop and fill) as they arrive, until
+   the output lights up. After that the net stays alive: pulses keep
+   firing along random connections. Hovering a skill lights up all its
+   connections. Phones get the layers as stacked groups, no canvas. */
 const Journey = () => {
   const ref = useRef(null);
-  const svg = useRef(null);
-  const rider = useRef(null);
   useEffect(() => {
     const el = ref.current;
-    const ink = svg.current.querySelector('.jr-ink');
-    const len = ink.getTotalLength();
-    const stops = el.querySelectorAll('.jr-stop');
-    if (reduced()) { ink.style.strokeDashoffset = '0'; return undefined; }
-    return scoped(el, () => {
-      ScrollTrigger.create({
-        trigger: svg.current,
-        start: 'top 70%',
-        end: 'bottom 70%',
-        scrub: 1.2,
-        onUpdate: (self) => {
-          const pr = self.progress;
-          ink.style.strokeDashoffset = String(1 - pr);
-          const a = ink.getPointAtLength(pr * len);
-          const b = ink.getPointAtLength(Math.min(len, pr * len + 2));
-          const box = svg.current.getBoundingClientRect();
-          const sx = box.width / 1000;
-          const sy = box.height / 1200;
-          const ang = Math.atan2((b.y - a.y) * sy, (b.x - a.x) * sx) * 57.3;
-          rider.current.style.transform = `translate(${a.x * sx}px, ${a.y * sy}px) translate(-50%, -50%) rotate(${(ang - 90) * 0.25}deg)`;
-          stops.forEach((s, i) => s.classList.toggle('is-passed', pr * 1200 >= STOPS[i] - 10));
+    const stage = el.querySelector('.sk-stage');
+    const cv = el.querySelector('.sk-canvas');
+    const ctx = cv.getContext('2d');
+    const cols = Array.from(el.querySelectorAll('.sk-col'));
+    const nodeEls = cols.map((c) => Array.from(c.querySelectorAll('.sk-node')));
+    const wide = () => window.matchMedia('(min-width: 961px)').matches;
+    if (reduced()) { el.classList.add('is-static'); return undefined; }
+    const css = getComputedStyle(document.documentElement);
+    const VIOLET = css.getPropertyValue('--violet').trim() || '#6630ff';
+    const LIME = css.getPropertyValue('--lime').trim() || '#62f740';
+
+    let W = 0; let H = 0; let dpr = 1;
+    let nodes = []; let edges = [];
+    const pass = { p: 0 };
+    let hover = null;
+    let live = false;
+    const sparks = [];
+    let st; let tl; const solo = [];
+    const L = cols.length;
+
+    const kill = () => { tl?.scrollTrigger?.kill(); tl?.kill(); st?.kill(); solo.forEach((t) => { t.scrollTrigger?.kill(); t.kill(); }); solo.length = 0; };
+    const rnd = (i) => { const v = Math.sin(i * 91.17) * 10000; return v - Math.floor(v); };
+
+    const measure = () => {
+      const B = stage.getBoundingClientRect();
+      W = B.width; H = B.height;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      nodes = nodeEls.map((list, li) => list.map((n) => {
+        const r = n.getBoundingClientRect();
+        return { el: n, li, x: r.left - B.left, r: r.right - B.left, y: r.top + r.height / 2 - B.top };
+      }));
+      edges = [];
+      let k = 0;
+      for (let li = 0; li < L - 1; li++) {
+        nodes[li].forEach((a) => nodes[li + 1].forEach((b) => {
+          k += 1;
+          edges.push({ a, b, li, w: 0.6 + rnd(k) * 2.4, phase: rnd(k * 3) });
+        }));
+      }
+    };
+
+    const curve = (e, t) => {
+      // a horizontal S from a's right edge to b's left edge
+      const x0 = e.a.r + 4; const y0 = e.a.y; const x3 = e.b.x - 4; const y3 = e.b.y;
+      const mx = (x0 + x3) / 2;
+      if (t == null) { ctx.moveTo(x0, y0); ctx.bezierCurveTo(mx, y0, mx, y3, x3, y3); return null; }
+      const u = 1 - t;
+      return {
+        x: u * u * u * x0 + 3 * u * u * t * mx + 3 * u * t * t * mx + t * t * t * x3,
+        y: u * u * u * y0 + 3 * u * u * t * y0 + 3 * u * t * t * y3 + t * t * t * y3,
+      };
+    };
+
+    const paint = (time) => {
+      if (!W) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = 'round';
+      const f = pass.p * (L - 1); // how far the pass has got, in layers
+      edges.forEach((e) => {
+        const lit = hover && (e.a.el === hover || e.b.el === hover);
+        const done = f >= e.li + 1;
+        ctx.beginPath(); curve(e);
+        ctx.lineWidth = lit ? e.w + 1.5 : e.w;
+        ctx.strokeStyle = lit ? VIOLET : done ? 'rgba(102, 48, 255, 0.28)' : 'rgba(102, 48, 255, 0.09)';
+        ctx.stroke();
+        // the pass's pulse on this connection
+        const t = f - e.li;
+        if (t > 0 && t < 1) {
+          const q = curve(e, Math.min(1, t * (0.85 + e.phase * 0.3)));
+          ctx.fillStyle = VIOLET;
+          ctx.beginPath(); ctx.arc(q.x, q.y, 2.2 + e.w * 0.6, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      // after the pass, the net keeps firing
+      if (pass.p >= 0.999) {
+        if (sparks.length < 14 && Math.random() < 0.18) {
+          const e = edges[Math.floor(Math.random() * edges.length)];
+          sparks.push({ e, t0: time, d: 700 + Math.random() * 600 });
+        }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i]; const t = (time - sp.t0) / sp.d;
+        if (t >= 1) { sparks.splice(i, 1); continue; }
+        const q = curve(sp.e, t);
+        ctx.fillStyle = LIME; ctx.strokeStyle = VIOLET; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    };
+
+    const setOn = () => {
+      const f = pass.p * (L - 1);
+      nodes.forEach((list, li) => list.forEach((n) => {
+        const on = f >= li - 0.02;
+        if (on !== n.on) {
+          n.on = on;
+          n.el.classList.toggle('is-on', on);
+          if (on) gsap.fromTo(n.el, { scale: 0.7 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
+        }
+      }));
+    };
+
+    const build = () => {
+      kill();
+      nodes.flat().forEach((n) => { n.on = undefined; });
+      if (!wide()) {
+        cv.width = cv.height = 0; W = 0;
+        nodeEls.flat().forEach((n) => n.classList.add('is-on'));
+        cols.forEach((c) => solo.push(gsap.fromTo(c.querySelectorAll('.sk-node'), { scale: 0 }, {
+          scale: 1, duration: 0.5, stagger: 0.04, ease: 'back.out(2.5)',
+          scrollTrigger: { trigger: c, start: 'top 85%', toggleActions: 'play none none reverse' },
+        })));
+        return;
+      }
+      measure();
+      tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: el, start: 'top top', end: 'bottom bottom', scrub: 1,
+          onUpdate: () => { setOn(); },
         },
       });
-      stops.forEach((s) => {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: s, start: 'top 72%', toggleActions: 'play none none reverse' } });
-        tl.fromTo(s.querySelectorAll('.jr-word > span'), { yPercent: 115 }, { yPercent: 0, duration: 0.8, stagger: 0.1, ease: 'back.out(1.4)' }, 0)
-          .fromTo(s.querySelector('.jr-icon'), { width: 0, scale: 0 }, { width: 'auto', scale: 1, duration: 0.8, ease: 'back.out(3.5)' }, 0.15)
-          .fromTo(s.querySelectorAll('.jr-what, .jr-proof'), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.08, ease: 'back.out(1.6)' }, 0.3)
-          .fromTo(s.querySelectorAll('.jr-pill'), { scale: 0, rotate: 0 }, { scale: 1, rotate: -5, duration: 0.6, stagger: 0.06, ease: 'back.out(2.5)' }, 0.4)
-          .fromTo(s.querySelector('.jr-n'), { scale: 0 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' }, 0.2);
-      });
-    });
+      tl.to(pass, { p: 1, ease: 'none', duration: 1 });
+      setOn();
+      paint(0);
+    };
+
+    const tick = (time) => { if (live) paint(time * 1000); };
+    gsap.ticker.add(tick);
+    st = null;
+    const vis = ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: (self) => { live = self.isActive; } });
+
+    const over = (e) => { const n = e.target.closest?.('.sk-node'); hover = n || null; };
+    stage.addEventListener('pointerover', over);
+    stage.addEventListener('pointerleave', () => { hover = null; });
+
+    let raf = 0;
+    const rebuild = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { build(); ScrollTrigger.refresh(); }); };
+    (document.fonts?.ready ?? Promise.resolve()).then(rebuild);
+    window.addEventListener('resize', rebuild);
+    return () => {
+      window.removeEventListener('resize', rebuild); cancelAnimationFrame(raf);
+      kill(); vis.kill(); gsap.ticker.remove(tick); stage.removeEventListener('pointerover', over);
+    };
   }, []);
+
+  const layers = [...STACK, { title: 'Output', items: ['Agents that actually work'], out: true }];
   return (
-    <section ref={ref} className="jr" aria-labelledby="jr-h">
-      <div className="sec-head sec-head--c">
-        <span className="ds-label sec-cap">What I do</span>
-        <Display id="jr-h" size="l" duo lines={['This is', 'my thing']} />
+    <section ref={ref} className="sk" aria-labelledby="sk-h">
+      <div className="sk-sticky">
+      <div className="sk-head">
+        <span className="ds-label">What I work with</span>
+        <h2 id="sk-h" className="ds-display sk-h">This is<br />my stack</h2>
+        <p className="sk-note">Read it like a network: each layer feeds the next. Scroll to run it; hover a skill to see what it connects to.</p>
       </div>
-      <div className="jr-field">
-        <svg ref={svg} className="jr-line" viewBox="0 0 1000 1200" aria-hidden="true">
-          <path className="jr-track" d={PATH} />
-          <path className="jr-ink" d={PATH} pathLength="1" style={{ strokeDasharray: '1 1', strokeDashoffset: 1 }} />
-        </svg>
-        <span ref={rider} className="jr-rider" aria-hidden="true"><Glyph kind="face" /></span>
-        {SERVICES.map((s, i) => (
-          <article key={s.a} className={`jr-stop jr-stop--${i % 2 ? 'l' : 'r'}`} style={{ top: `${(STOPS[i] / 1200) * 100}%` }}>
-            <span className="jr-n">{String(i + 1).padStart(2, '0')}<em>/{String(SERVICES.length).padStart(2, '0')}</em></span>
-            <h3 className="ds-display ds-display--m jr-title" aria-label={`${s.a} ${s.b}`}>
-              <span className="jr-word" aria-hidden="true"><span>{s.a}</span></span>
-              <span className={`jr-icon jr-icon--${s.tone}`} aria-hidden="true"><Glyph kind={s.glyph} /></span>
-              <span className="jr-word" aria-hidden="true"><span>{s.b}</span></span>
-            </h3>
-            <p className="jr-what">{s.what}</p>
-            <p className="jr-proof"><Check size={18} />{s.proof}</p>
-            <div className="jr-pills">{s.pills.map((p) => <span className="ds-pill ds-pill--outline ds-pill--sm jr-pill" key={p}><span>{p}</span></span>)}</div>
-          </article>
+      <div className="sk-stage">
+        <canvas className="sk-canvas" aria-hidden="true" />
+        {layers.map((l) => (
+          <div key={l.title} className={`sk-col${l.out ? ' sk-col--out' : ''}`}>
+            <span className="sk-layer">{l.title}</span>
+            <ul>
+              {l.items.map((it) => (
+                <li key={it}><span className="sk-node" data-cursor={l.out ? 'That’s the goal' : l.title}>{it}</span></li>
+              ))}
+            </ul>
+          </div>
         ))}
+      </div>
       </div>
     </section>
   );

@@ -170,60 +170,81 @@ const Body = () => (
    carried under the arm, long strides in chunky sneakers. Ours is a
    plain figure in that style: a violet jacket over white trousers. He walks on the spot.
    pose: 'sign' (board under the arm) or 'walk' (both arms swinging). */
-const LINE = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' };
+/* The walker's colours and line are CSS variables, so the drawing can
+   change style mid-walk the way the reference does (see .guy looks in
+   site.css): line-art, full colour, sketch and a flat pale tint. */
+const GL = 'var(--g-line, #120042)';
+const LINE = { stroke: GL, strokeWidth: 'var(--g-lw, 3)', strokeLinejoin: 'round', strokeLinecap: 'round' };
 const Tube2 = ({ r, w, color }) => (
   <>
-    <path ref={r[0]} fill="none" stroke={INK} strokeWidth={w + 5} strokeLinecap="butt" strokeLinejoin="round" />
+    <path ref={r[0]} fill="none" stroke={GL} strokeWidth={w + 5} strokeLinecap="butt" strokeLinejoin="round" />
     <path ref={r[1]} fill="none" stroke={color} strokeWidth={w} strokeLinecap="butt" strokeLinejoin="round" />
   </>
 );
 const Sneaker = React.forwardRef((_p, ref) => (
   <g ref={ref}>
-    <path d="M-20 -14 q 4 -10 18 -8 l 10 4 q 24 4 30 16 v 8 h -58 z" fill={INK} {...LINE} />
+    <path d="M-20 -14 q 4 -10 18 -8 l 10 4 q 24 4 30 16 v 8 h -58 z" fill="var(--g-shoe, #120042)" {...LINE} />
     <path d="M-20 6 h 58" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
     <path d="M-4 -12 l 6 6 M4 -10 l 6 6" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
   </g>
 ));
 const Palm = React.forwardRef(({ watch }, ref) => (
-  <g ref={ref}>
+  <g ref={ref}><g transform="scale(1.35)">
     {watch && <rect x="-10" y="-22" width="20" height="9" rx="3" fill="#fff" {...LINE} />}
-    <path d="M-9 -10 q -2 14 6 18 q 10 2 12 -8 q 2 -8 -4 -12 z" fill="#fff" {...LINE} />
+    <path d="M-9 -10 q -2 14 6 18 q 10 2 12 -8 q 2 -8 -4 -12 z" fill={W} {...LINE} />
     <path d="M-2 0 q 4 2 8 0" fill="none" {...LINE} strokeWidth={2} />
-  </g>
+  </g></g>
 ));
 /* Line-art like the reference: white fills, one thin ink line, only
    the jacket in colour. The head is a clean profile with a tall
    outlined quiff, an ear, a straight nose and a smile. */
-const W = '#fff';
+const W = 'var(--g-skin, #fff)';
+const HAIRF = 'var(--g-hair, #fff)';
 const ProfileHead = () => (
-  <g>
-    {/* neck */}
-    <path d="M206 196 C 206 214, 205 230, 203 246 L 229 246 C 226 232, 225 214, 226 200" fill={W} {...LINE} />
-    {/* face: back of the head, brow, nose, lips, chin, jaw */}
-    <path d="M194 196 C 182 180, 182 150, 196 138 C 212 126, 240 128, 248 146 C 250 152, 250 158, 251 162 L 260 178 C 261 181, 258 183, 254 183 L 254 190 C 255 193, 253 194, 251 195 C 253 198, 252 202, 249 204 C 247 208, 243 212, 236 214 C 226 216, 214 214, 206 208 C 200 204, 196 200, 194 196 Z" fill={W} {...LINE} />
-    {/* tall quiff, white with strand lines */}
-    <path d="M190 172 C 180 150, 184 124, 200 112 C 206 96, 226 88, 244 94 C 258 98, 264 112, 256 124 C 252 132, 246 136, 240 138 C 228 136, 218 140, 212 148 C 206 156, 202 164, 198 176 Z" fill={W} {...LINE} />
-    <path d="M204 118 C 214 104, 232 98, 248 104 M200 132 C 210 120, 228 114, 244 118 M212 146 C 220 136, 232 132, 244 132" fill="none" {...LINE} strokeWidth={2} />
+  <g transform="translate(216 246) scale(0.84) translate(-216 -246)">
+    {/* neck: thick, from under the jaw and the nape down into the collar */}
+    <path d="M200 196 C 201 214, 199 232, 196 248 L 236 248 C 231 232, 228 218, 230 206" fill={W} {...LINE} />
+    {/* head in profile: round skull, sloped forehead, brow ridge, a
+        proper nose, lips, a firm chin and a jaw that turns back to the ear */}
+    <path d="M198 206 C 184 192, 180 152, 196 132 C 210 116, 240 118, 248 136 C 251 144, 252 152, 252 158 C 255 161, 255 164, 254 166 L 263 181 C 265 185, 261 187, 256 187 C 257 189, 258 191, 255 193 C 252 194, 252 195, 255 197 C 258 200, 256 206, 252 210 C 248 214, 240 216, 232 214 C 224 212, 218 209, 214 205 C 208 210, 202 210, 198 206 Z" fill={W} {...LINE} />
+    {/* jaw line under the cheek */}
+    <path d="M214 205 C 216 196, 220 190, 226 188" fill="none" {...LINE} strokeWidth={2} />
+    {/* hair: a short wavy quiff, pushed up and a little forward, waves
+        on top, sides kept short */}
+    <path d="M192 176 C 182 158, 182 132, 194 120 C 202 112, 210 108, 218 108 C 222 100, 232 98, 238 104 C 244 96, 256 98, 258 106 C 268 106, 272 116, 264 124 C 258 128, 252 130, 248 136 C 238 132, 224 136, 216 148 L 217 166 C 208 165, 200 170, 197 178 Z" fill={HAIRF} {...LINE} />
+    <path d="M224 114 q 8 -5 15 1 M241 113 q 8 -5 15 1 M204 124 q 10 -7 19 -1 M198 140 q 6 -6 14 -6" fill="none" {...LINE} strokeWidth={2} />
+    {/* faded side: a few short strokes above the ear */}
+    <path d="M204 156 l 6 -4 M202 164 l 7 -4 M207 150 l 5 -3" fill="none" {...LINE} strokeWidth={1.8} />
     {/* ear */}
-    <path d="M210 166 C 200 162, 198 178, 204 184 C 208 188, 214 186, 214 182" fill={W} {...LINE} />
-    <path d="M207 172 q 3 3 1 7" fill="none" {...LINE} strokeWidth={2} />
-    {/* eye and brow */}
-    <path d="M241 163 q 5 -4 10 0" fill="none" {...LINE} strokeWidth={2.5} />
-    <path d="M236 148 l 15 3" {...LINE} />
-    {/* smile */}
-    <path d="M240 198 q 6 4 11 -1" fill="none" {...LINE} strokeWidth={2.5} />
+    <path d="M214 168 C 204 164, 202 182, 208 188 C 212 192, 218 189, 218 184" fill={W} {...LINE} />
+    <path d="M211 174 q 3 3 1 7" fill="none" {...LINE} strokeWidth={2} />
+    {/* shades: dark wayfarers, the front lens squared off, the arm
+        running back to the ear */}
+    {/* the eye, only seen when the shades slide down */}
+    <path d="M243 159 q 5 -4 10 0" fill="none" {...LINE} strokeWidth={2.6} />
+    <circle cx="249" cy="160" r="2.4" fill={INK} />
+    <g className="guy-shades">
+      <path d="M216 163 L 238 159" fill="none" {...LINE} strokeWidth={3.5} />
+      <path d="M235 156 L 261 154 L 259 167 C 254 171, 244 171, 239 168 Z" fill={INK} {...LINE} />
+      <path className="guy-glint" d="M243 160 l 9 -1" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" />
+    </g>
+    {/* brow */}
+    <path className="guy-brow" d="M238 153 C 244 150, 250 151, 254 154" fill="none" {...LINE} strokeWidth={3.5} />
+    {/* nostril and a small smile */}
+    <path d="M256 183 q -3 -2 -5 0" fill="none" {...LINE} strokeWidth={2} />
+    <path d="M246 195 q 5 3 9 0" fill="none" {...LINE} strokeWidth={2.5} />
   </g>
 );
 const Jacket = () => (
   <g>
     {/* body of the jacket, a little boxy, hem at the hips */}
-    <path d="M188 246 C 206 236, 236 238, 248 252 C 256 262, 258 300, 260 340 L 264 430 C 240 444, 196 446, 172 434 L 174 300 C 174 270, 178 254, 188 246 Z" fill="var(--violet)" {...LINE} />
+    <path d="M180 244 C 204 230, 242 232, 258 250 C 270 262, 274 300, 276 340 L 284 474 C 254 490, 186 492, 152 478 L 160 300 C 160 268, 168 252, 180 244 Z" fill="var(--g-jacket, var(--violet))" {...LINE} />
     {/* high funnel collar */}
-    <path d="M196 252 C 196 236, 200 228, 206 226 L 232 228 C 238 232, 240 240, 238 254 C 226 262, 206 262, 196 252 Z" fill="var(--violet)" {...LINE} />
-    <path d="M206 234 C 214 240, 226 240, 232 234" fill="none" {...LINE} strokeWidth={2} />
+    <path d="M190 254 C 190 236, 196 226, 204 224 L 236 226 C 244 230, 246 240, 244 256 C 230 266, 204 266, 190 254 Z" fill="var(--g-jacket, var(--violet))" {...LINE} />
+    <path d="M202 234 C 212 242, 228 242, 236 234" fill="none" {...LINE} strokeWidth={2} />
     {/* zip and a seam */}
-    <path d="M240 262 L 248 428" {...LINE} strokeWidth={2} />
-    <path d="M176 410 C 200 418, 236 418, 262 410" fill="none" {...LINE} strokeWidth={2} />
+    <path d="M252 266 L 262 476" {...LINE} strokeWidth={2} />
+    <path d="M156 452 C 192 464, 246 464, 282 452" fill="none" {...LINE} strokeWidth={2} />
   </g>
 );
 const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, label = 'Ajinkya, illustrated, walking', speedRef, onClick }) => {
@@ -242,7 +263,7 @@ const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, 
     const draw = () => {
       const p = phase;
       const bob = -9 * Math.abs(Math.cos(p));
-      const leg = (ph) => limb(210, 424 + bob, 30 * Math.sin(ph), 172, -52 * Math.max(0, Math.sin(ph - 0.9)), 168);
+      const leg = (ph) => limb(214, 420 + bob, 30 * Math.sin(ph), 172, -52 * Math.max(0, Math.sin(ph - 0.9)), 168);
       const B = leg(p + Math.PI);
       const F = leg(p);
       [[refs.bl, B, bs], [refs.fl, F, fs]].forEach(([r, k, f]) => {
@@ -251,8 +272,8 @@ const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, 
         const tip = Math.max(-18, Math.min(18, (Math.atan2(k.hx - k.ex, k.hy - k.ey) * 57.3) * 0.5));
         f.current?.setAttribute('transform', `translate(${(k.hx + 6).toFixed(1)} ${(k.hy + 8).toFixed(1)}) rotate(${(-tip).toFixed(1)})`);
       });
-      const BA = limb(204, 262, -26 * Math.sin(p), 96, -20, 88);
-      const FA = holding ? limb(216, 262, -10, 100, 72, 96) : limb(216, 262, 26 * Math.sin(p), 96, -24, 88);
+      const BA = limb(198, 266, -26 * Math.sin(p), 96, -20, 88);
+      const FA = holding ? limb(222, 266, -10, 100, 72, 96) : limb(222, 266, 26 * Math.sin(p), 96, -24, 88);
       [[refs.ba, BA, bh], [refs.fa, FA, fh]].forEach(([r, k, h]) => {
         r[0].current?.setAttribute('d', k.d); r[1].current?.setAttribute('d', k.d);
         h.current?.setAttribute('transform', `translate(${k.hx.toFixed(1)} ${k.hy.toFixed(1)})`);
@@ -269,17 +290,22 @@ const Character = ({ pose = 'sign', sign = ['AI/ML', 'eng.'], className, style, 
       draw();
     };
     gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
+    // Every ~1.2s the drawing changes style, like the reference's walker.
+    const LOOKS = ['line', 'color', 'sketch', 'tint'];
+    let li = 0;
+    const svgEl = upper.current?.ownerSVGElement;
+    const lt = setInterval(() => { li = (li + 1) % LOOKS.length; svgEl?.setAttribute('data-look', LOOKS[li]); }, 1200);
+    return () => { gsap.ticker.remove(tick); clearInterval(lt); };
   }, [pose, speedRef]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <svg className={className} style={style} viewBox="40 96 330 720" role="img" aria-label={label} onClick={onClick}>
+    <svg className={`guy ${className || ''}`} data-look="line" style={style} viewBox="40 96 330 720" role="img" aria-label={label} onClick={onClick}>
       {defs}
       <g filter={filter}>
-        <g ref={upper}><Tube2 r={refs.ba} w={30} color="var(--violet-ink)" /><Palm ref={bh} /></g>
-        <Tube2 r={refs.bl} w={50} color="#fff" />
+        <g ref={upper}><Tube2 r={refs.ba} w={42} color="var(--g-jacket2, var(--violet-ink))" /><Palm ref={bh} /></g>
+        <Tube2 r={refs.bl} w={64} color="var(--g-pants2, #fff)" />
         <Sneaker ref={bs} />
-        <Tube2 r={refs.fl} w={50} color="#fff" />
+        <Tube2 r={refs.fl} w={64} color="var(--g-pants, #fff)" />
         <Sneaker ref={fs} />
         <UpperBody gRef={upper2} holding={holding} sign={sign} refs={refs} fh={fh} />
       </g>
@@ -294,11 +320,11 @@ const UpperBody = ({ gRef, holding, sign, refs, fh }) => (
     <ProfileHead />
     {holding && (
       <g transform="rotate(-3 210 400)">
-        <rect x="92" y="336" width="240" height="150" rx="4" fill="#fff" {...LINE} />
-        <text x="200" y="474" textAnchor="middle" fill="var(--violet)" style={{ font: '900 70px var(--font-display)', textTransform: 'uppercase' }}>{sign[0]}</text>
+        <rect x="92" y="336" width="240" height="150" rx="4" fill="var(--g-board, #fff)" {...LINE} />
+        <text x="200" y="474" textAnchor="middle" fill="var(--g-sign, var(--violet))" style={{ font: '900 70px var(--font-display)', textTransform: 'uppercase' }}>{sign[0]}</text>
       </g>
     )}
-    <Tube2 r={refs.fa} w={30} color="var(--violet)" />
+    <Tube2 r={refs.fa} w={42} color="var(--g-jacket, var(--violet))" />
     <Palm ref={fh} watch />
   </g>
 );

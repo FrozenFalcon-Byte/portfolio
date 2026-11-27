@@ -28,20 +28,16 @@ export const PAGES = [
 ];
 
 export const HERO = {
-  lines: ['Suspiciously', 'production ready'],
-  pills: [
-    { text: 'AI/ML engineer', tone: 'violet', tilt: -6, x: '13%', y: '23%' },
-    { text: 'Agents in production', tone: 'ink', tilt: 4, x: '71%', y: '14%' },
-    { text: 'No demo-ware', tone: 'lime', tilt: 7, x: '76%', y: '47%' },
-  ],
+  lines: ['Making AI', 'make sense'],
+  pills: [],
   sign: ['AI/ML'],
 };
 
-export const MARQUEE = ['Agents that actually work', 'Good looks included', 'Make it make sense', 'Evals before vibes'];
+export const MARQUEE = ['Agents that actually work', 'Good looks included', 'Built end to end', 'Evals before vibes'];
 
 export const ABOUT = {
   label: 'A bit about me',
-  text: 'I build production-grade generative AI: multi-agent LangGraph pipelines, retrieval systems, MCP and A2A services, and carry them all the way to a full-stack app on FastAPI and React, deployed on Azure. Right now I do that at Emerson, while finishing a B.Tech in AI and ML.',
+  text: 'I build generative AI systems: multi-agent LangGraph pipelines, retrieval systems, MCP and A2A services, and carry them all the way to a full-stack app on FastAPI and React, running on Azure. Right now I do that at Emerson, while finishing a B.Tech in AI and ML.',
   pills: [
     { text: 'Professional overthinker', tone: 'violet', tilt: -8, x: '2%', y: '-14%', at: 30 },
     { text: 'Nerding out on agents', tone: 'ink', tilt: 6, x: '68%', y: '42%', at: 64 },
@@ -52,30 +48,18 @@ export const ABOUT = {
 /* The journey: what I do, one stop per bend of the line. Each stop says
    what the work is, the proof that I have done it, and the tools. */
 export const SERVICES = [
-  {
-    a: 'Agent', b: 'systems', glyph: 'graph', tone: 'violet',
-    what: 'LangGraph graphs where extraction, SQL and validation agents check each other and retry inside the run instead of throwing.',
-    proof: 'Two agent systems in production at Emerson',
-    pills: ['LangGraph', 'Multi-agent', 'MCP + A2A', 'Guardrails'],
-  },
-  {
-    a: 'Retrieval', b: '& RAG', glyph: 'search', tone: 'lime',
-    what: 'Hybrid search that answers with citations, so every claim points back at the line it came from.',
-    proof: 'Trailhead and the Construction Risk Predictor',
-    pills: ['Hybrid search', 'Cited answers', 'Evals', 'Azure OpenAI'],
-  },
-  {
-    a: 'Full-stack', b: 'apps', glyph: 'window', tone: 'cyan',
-    what: 'React and TypeScript fronts on FastAPI and Postgres, with real auth, row-level security and tests.',
-    proof: 'FinMCP: 34 MCP tools behind 220+ tests',
-    pills: ['React', 'TypeScript', 'FastAPI', 'Postgres'],
-  },
-  {
-    a: 'Cloud', b: '& DevOps', glyph: 'rocket', tone: 'pink',
-    what: 'Containers, CI pipelines and cloud deploys, so what runs on my laptop runs the same everywhere else.',
-    proof: 'Azure at Emerson, Docker and GitHub Actions',
-    pills: ['Azure', 'Docker', 'CI/CD', 'Vercel + Render'],
-  },
+  { a: 'Agent', b: 'systems', glyph: 'graph', tone: 'violet', x: 0.60,
+    what: 'LangGraph agents that check each other and retry inside the run.' },
+  { a: 'Retrieval', b: '& RAG', glyph: 'search', tone: 'lime', x: 0.06,
+    what: 'Hybrid search that answers with citations, every claim traced back.' },
+  { a: 'MCP', b: 'servers', glyph: 'plug', tone: 'cyan', x: 0.30,
+    what: 'Tools an agent can call safely: typed, tested and permissioned.' },
+  { a: 'Full-stack', b: 'apps', glyph: 'window', tone: 'pink', x: 0.62,
+    what: 'React on FastAPI and Postgres, with real auth and real tests.' },
+  { a: 'Cloud', b: '& DevOps', glyph: 'rocket', tone: 'violet', x: 0.12,
+    what: 'Containers, CI and cloud deploys, so it runs the same everywhere.' },
+  { a: 'ML', b: 'research', glyph: 'paper', tone: 'lime', x: 0.40,
+    what: 'Uncertainty in LLMs, published at IEEE ICICIS 2026.' },
 ];
 
 /* In place of testimonials: the people and places that have put their
@@ -84,7 +68,7 @@ export const RECORDS = [
   {
     kicker: 'Emerson · Dec 2025 – now',
     title: 'PMO AI/ML Intern',
-    body: 'Two agent systems in production: a PMO command centre that replaced two drifting reporting codebases with one LangGraph graph, and an S&OP agent that turns planners’ plain questions into validated SQL.',
+    body: 'Two agent systems built at Emerson: a PMO command centre that replaced two drifting reporting codebases with one LangGraph graph, and an S&OP agent that turns planners’ plain questions into validated SQL.',
     tone: 'paper',
   },
   {
@@ -110,7 +94,7 @@ export const RECORDS = [
 export const FAQ = [
   { q: 'Are you open to full-time roles?', a: 'Yes. I graduate in 2027 and I’m looking for AI/ML engineering roles where agents meet real users. Internships and freelance builds are welcome too.' },
   { q: 'What do you actually build?', a: 'Agent graphs, retrieval pipelines and the full-stack apps they live in. I like owning the whole path, from the prompt to the deploy.' },
-  { q: 'Do your agents run in production?', a: 'Two of them do, at Emerson: one serves PMO reporting and one answers S&OP planning questions with validated SQL.' },
+  { q: 'What do you build at Emerson?', a: 'Two agent systems: one for PMO reporting and one that answers S&OP planning questions with validated SQL.' },
   { q: 'Can I see the code?', a: 'Most of it is on GitHub, and the live projects are linked from each case on the Work page.' },
   { q: 'What’s the fastest way to reach you?', a: 'Email. Hit “Let’s talk” anywhere on the site and the address is right there.' },
 ];
@@ -138,8 +122,8 @@ export const ABOUT_PAGE = {
     },
     {
       kicker: 'Now',
-      title: 'Agents in production at Emerson',
-      body: 'At Emerson I build agent graphs that people use every day: extraction, SQL and validation agents that retry inside the run instead of throwing, with config-loaded modules so new reports plug in without touching shared code.',
+      title: 'Building agents at Emerson',
+      body: 'At Emerson I build agent graphs for the PMO and S&OP teams: extraction, SQL and validation agents that retry inside the run instead of throwing, with config-loaded modules so new reports plug in without touching shared code.',
     },
     {
       kicker: 'On the side',

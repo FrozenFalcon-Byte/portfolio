@@ -185,42 +185,52 @@ export const Display = ({ as: Tag = 'h2', size = 'l', duo, tone, lines, classNam
    draws itself on when it reaches the screen. Scrolling pushes the
    words faster and in the scroll's direction. */
 const CURVE = 'M-43.0867 292.81C179.631 174.299 464.078 116.458 712.699 90.6403C934.59 67.5984 1166.5 74.6231 1436.89 105.117 L 5000 507';
-export const CurvedMarquee = ({ items, className, id = 'cm' }) => {
+export const CurvedMarquee = ({ items, className, id = 'cm', intro = 'scroll' }) => {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
     const text = el.querySelector('textPath');
     const unit = el.querySelector('.ds-cm__unit');
     const strokes = el.querySelectorAll('.ds-cm__band, .ds-cm__mask');
+    const words = el.querySelector('.ds-cm__text');
     const unitLen = unit.getComputedTextLength() || 1200;
     if (reduced()) return undefined;
-    let off = 0;
-    let boost = 0;
+    // Speed is a smoothed value chasing a target, so a flick of the wheel
+    // or a change of direction eases in and out instead of jumping.
+    let off = -unitLen / 2;
+    let v = -75;
+    let target = -75;
     let dir = -1;
     const onScroll = (e) => {
-      const v = e?.velocity ?? 0;
-      if (Math.abs(v) > 0.3) dir = v > 0 ? -1 : 1;
-      boost = Math.min(10, Math.abs(v) * 0.5);
+      const vel = e?.velocity ?? 0;
+      if (Math.abs(vel) > 1) dir = vel > 0 ? -1 : 1;
+      target = dir * (75 + Math.min(420, Math.abs(vel) * 22));
     };
     window.lenis?.on('scroll', onScroll);
-    const tick = (_t, dt) => {
-      off += dir * (75 + boost * 60) * (dt / 1000);
-      boost *= 0.92;
-      if (off <= -unitLen) off += unitLen;
-      if (off > 0) off -= unitLen;
-      text.setAttribute('startOffset', off.toFixed(1));
+    const tick = (_t, dtMs) => {
+      const dt = Math.min(dtMs, 50) / 1000;
+      target += (dir * 75 - target) * Math.min(1, dt * 2.2);
+      v += (target - v) * Math.min(1, dt * 6);
+      off += v * dt;
+      off = ((off % unitLen) - unitLen) % unitLen; // keep in (-unitLen, 0]
+      text.setAttribute('startOffset', off.toFixed(2));
     };
     gsap.ticker.add(tick);
     const ctx = gsap.context(() => {
       gsap.set(strokes, { strokeDasharray: '1 1', strokeDashoffset: -1 });
-      gsap.to(strokes, {
-        strokeDashoffset: 0, duration: 1.3, ease: 'power2.out',
-        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-      });
-      gsap.fromTo(el.querySelector('.ds-cm__text'), { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.5, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+      gsap.set(words, { opacity: 0 });
+      const draw = (delay = 0) => gsap.timeline({ delay })
+        .to(strokes, { strokeDashoffset: 0, duration: 1.5, ease: 'power3.inOut', stagger: 0.06 }, 0)
+        .to(words, { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0.7);
+      if (intro === 'reveal') {
+        if (document.documentElement.classList.contains('is-revealed')) draw(0.2);
+        else window.addEventListener('site:reveal', () => draw(0.55), { once: true });
+      } else {
+        ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => draw() });
+      }
     }, el);
     return () => { gsap.ticker.remove(tick); window.lenis?.off('scroll', onScroll); ctx.revert(); };
-  }, []);
+  }, [intro]);
   const run = items.join('  ✦  ') + '  ✦  ';
   return (
     <div ref={ref} className={cx('ds-cm', className)} role="marquee" aria-label={items.join(', ')}>
@@ -348,6 +358,17 @@ export const Logo = React.forwardRef(({ tone, className, ...rest }, ref) => (
   <span ref={ref} className={cx('ds-logo', tone && `ds-logo--${tone}`, className)} {...rest}>
     Ajinkya<i aria-hidden="true" />
   </span>
+));
+
+/* ---------- SignMark: the hand-written "aj", the site's mark ----------
+   The loader draws this same path big in the middle of the screen and
+   then flies it into the nav, where it stays as the logo. */
+export const SIGN = 'M24 132 C 58 66, 122 58, 112 110 C 104 150, 52 152, 62 116 C 72 84, 122 90, 126 122 C 129 142, 146 142, 156 112 L 174 58 M174 58 C 178 104, 184 150, 178 182 C 172 210, 128 204, 140 176 C 152 150, 222 142, 286 96';
+export const SignMark = React.forwardRef(({ className, ...rest }, ref) => (
+  <svg ref={ref} className={cx('ds-sign', className)} viewBox="0 0 300 220" aria-hidden="true" {...rest}>
+    <path d={SIGN} />
+    <circle cx="186" cy="30" r="9" />
+  </svg>
 ));
 
 export { ScrollTrigger };

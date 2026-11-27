@@ -45,6 +45,22 @@ const ART = {
       <path d="M19 36 q 5 10 10 0" fill="var(--lime)" {...S} />
     </>
   ),
+  plug: (
+    <>
+      <path d="M16 6 v 9 M32 6 v 9" {...S} strokeWidth={4} />
+      <path d="M9 15 h 30 v 7 q 0 12 -15 12 q -15 0 -15 -12 z" fill="var(--lime)" {...S} />
+      <path d="M24 34 v 6 q 0 4 6 4 h 8" fill="none" {...S} />
+      <path d="M21 21 l -3 6 h 6 l -3 6" fill="none" {...S} strokeWidth={2.6} />
+    </>
+  ),
+  paper: (
+    <>
+      <path d="M11 5 h 19 l 9 9 v 29 h -28 z" fill="var(--white)" {...S} />
+      <path d="M30 5 v 9 h 9" fill="none" {...S} />
+      <path d="M17 22 h 15 M17 28 h 15 M17 34 h 9" {...S} strokeWidth={3} />
+      <circle cx="34" cy="36" r="5" fill="var(--pink)" {...S} strokeWidth={3} />
+    </>
+  ),
 };
 
 const Glyph = ({ kind, className }) => (
