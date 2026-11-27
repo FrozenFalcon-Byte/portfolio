@@ -4,4 +4,3 @@ dist
 .env.*
 .DS_Store
 !.env.example
-node_modules.nosync
