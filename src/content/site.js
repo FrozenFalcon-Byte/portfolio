@@ -67,32 +67,24 @@ export const SERVICES = [
    name next to mine. Real records only. */
 export const RECORDS = [
   {
-    kicker: 'Emerson · Dec 2025 – now',
-    title: 'PMO AI/ML Intern',
-    body: 'Two agent systems built at Emerson: a PMO command centre that replaced two drifting reporting codebases with one LangGraph graph, and an S&OP agent that turns planners’ plain questions into validated SQL.',
-    tone: 'paper',
-    stat: '2', statLabel: 'agent systems built',
+    head: 'Two agent systems, built inside Emerson’s PMO.',
+    mark: 'EM', org: 'Emerson', role: 'PMO AI/ML Intern · Dec 2025 – now', tone: 'violet',
+    body: 'A PMO command centre that replaced two drifting reporting codebases with one LangGraph graph, and an S&OP agent that turns planners’ plain questions into validated SQL.',
   },
   {
-    kicker: 'IEEE · ICICIS 2026',
-    title: 'Co-author, published paper',
+    head: 'A published paper on knowing when a model doesn’t know.',
+    mark: 'IEEE', org: 'IEEE · ICICIS 2026', role: 'Co-author, published paper', tone: 'ink',
     body: 'Intrinsic Uncertainty Modeling for Pre-Output Truthfulness Control in Large Language Models. It reads a model’s own uncertainty before it commits to an answer.',
-    tone: 'lime',
-    stat: 'IEEE', statLabel: 'published, ICICIS 2026',
   },
   {
-    kicker: 'VIIT Pune · 2023 – 2027',
-    title: '9.55 CGPA',
-    body: 'B.Tech in Computer Science & Engineering, specialising in AI and ML, at Vishwakarma Institute of Information Technology.',
-    tone: 'cyan',
-    stat: '9.55', statLabel: 'CGPA so far',
+    head: 'A 9.55 CGPA, studying the thing I build with.',
+    mark: '9.55', org: 'VIIT Pune', role: 'B.Tech CSE (AI & ML) · 2023 – 2027', tone: 'lime',
+    body: 'Computer Science & Engineering, specialising in AI and ML, at Vishwakarma Institute of Information Technology.',
   },
   {
-    kicker: 'AIMSS Club · 2024 – 2026',
-    title: 'Tech Lead',
+    head: 'Two years of running the club’s tech side.',
+    mark: 'AI', org: 'AIMSS Club', role: 'Tech Lead · 2024 – 2026', tone: 'cyan',
     body: 'Runs the club’s AI/ML workshops, mentors the juniors and builds the club’s own ML projects.',
-    tone: 'ink',
-    stat: '2 yrs', statLabel: 'leading the tech side',
   },
 ];
 

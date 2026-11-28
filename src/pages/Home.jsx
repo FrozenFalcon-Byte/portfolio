@@ -88,62 +88,6 @@ const About = () => (
   </section>
 );
 
-/* ---------- Run: v1's word marquee, in v2's colours ----------
-   Two rows of what I work with, running opposite ways with a dot
-   between words. Each row holds two identical runs wrapped with a
-   modulus, so there is no seam. Scroll velocity is added to the drift,
-   so the rows feel dragged along by the page; they idle off screen. */
-const RUN_A = ['LangGraph', 'RAG', 'MCP', 'A2A', 'Azure OpenAI', 'FastAPI', 'React', 'PostgreSQL'];
-const RUN_B = ['Python', 'TypeScript', 'Docker', 'Azure', 'Supabase', 'TensorFlow', 'GitHub Actions', 'Hugging Face'];
-const Run = () => {
-  const ref = useRef(null);
-  useEffect(() => {
-    const rows = Array.from(ref.current.querySelectorAll('.run-track'));
-    if (reduced()) return undefined;
-    const st = rows.map((el, i) => ({ el, x: 0, half: el.scrollWidth / 2, dir: i % 2 ? 1 : -1 }));
-    let boost = 0;
-    const measure = () => st.forEach((r) => { r.half = r.el.scrollWidth / 2; });
-    const onScroll = (e) => { boost = gsap.utils.clamp(-40, 40, (e?.velocity || 0) * 3); };
-    const tick = (_t, dt) => {
-      boost *= 0.92;
-      st.forEach((r) => {
-        r.x += (r.dir * 60 + r.dir * Math.abs(boost) * 1.4) * (dt / 1000);
-        if (r.half > 0) r.x = ((r.x % r.half) + r.half) % r.half - r.half;
-        r.el.style.transform = `translate3d(${r.x.toFixed(1)}px,0,0)`;
-      });
-    };
-    let on = false;
-    const seen = ScrollTrigger.create({
-      trigger: ref.current, start: 'top bottom', end: 'bottom top',
-      onToggle: (self) => { if (self.isActive === on) return; on = self.isActive; if (on) gsap.ticker.add(tick); else gsap.ticker.remove(tick); },
-    });
-    const tilt = gsap.fromTo(ref.current.querySelector('.run-in'), { rotate: -4 }, { rotate: 2, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: true } });
-    window.addEventListener('resize', measure);
-    window.lenis?.on('scroll', onScroll);
-    const raf = requestAnimationFrame(measure);
-    return () => { cancelAnimationFrame(raf); seen.kill(); tilt.scrollTrigger?.kill(); tilt.kill(); gsap.ticker.remove(tick); window.removeEventListener('resize', measure); window.lenis?.off('scroll', onScroll); };
-  }, []);
-  const row = (words, cls) => (
-    <div className={`run-row ${cls}`}>
-      <div className="run-track">
-        {[0, 1].map((k) => (
-          <span className="run-set" key={k} aria-hidden={k === 1}>
-            {words.map((w) => <span key={w} className="run-w">{w}<i /></span>)}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-  return (
-    <section ref={ref} className="run" aria-label="What I work with">
-      <div className="run-in">
-        {row(RUN_A, 'run-row--a')}
-        {row(RUN_B, 'run-row--b')}
-      </div>
-    </section>
-  );
-};
-
 /* ---------- Selected work: v1's reel, kept ---------- */
 const Selected = () => (
   <section className="sel" aria-labelledby="sel-h">
@@ -163,118 +107,92 @@ const Selected = () => (
   </section>
 );
 
-/* ---------- Records: a pinned stack in depth ----------
-   The section pins and the scroll drives a camera through a stack of
-   record cards. The next card rises from the back of the pile, lands
-   in front of you, then flies past over your shoulder as the one after
-   comes forward. The stage leans toward the pointer and a glare slides
-   over the front card; a huge index number tracks progress.
-   Back and Next scroll to the neighbouring card. */
+/* ---------- Records: a pinned pile of paper ----------
+   After two26's testimonials. A violet panel pins, and the records
+   lie on it as a loose pile of cream cards, each knocked a few degrees
+   off square. Scrolling lifts the top card up and off the panel, and
+   the one beneath straightens as it comes to the top. The dashes on
+   the right show where you are; click one to go there. */
 const Records = () => {
   const ref = useRef(null);
   const st = useRef(null);
   const [top, setTop] = useState(0);
   const n = RECORDS.length;
+  const TILT = [-1, 4.5, -3.5, 2.5, -5];
 
   useEffect(() => {
     const el = ref.current;
     const cards = Array.from(el.querySelectorAll('.rc-card'));
-    const scene = el.querySelector('.rc-scene');
-    const glare = el.querySelector('.rc-glare');
-    const big = el.querySelector('.rc-big');
     const place = (p) => {
+      const lift = window.innerHeight * 1.1;
       cards.forEach((c, i) => {
-        const d = i - p; // 0 front, >0 waiting behind, <0 gone past
-        let tf; let op = 1;
+        const d = i - p; // 0 on top, >0 underneath, <0 lifted away
+        let tf;
         if (d >= 0) {
-          const k = Math.min(d, 3.2);
-          tf = `perspective(1400px) translate3d(${k * 46}px, ${-k * 54}px, ${-k * 260}px) rotateX(${k * 6}deg) rotateY(${-k * 9}deg) rotateZ(${(i % 2 ? 1 : -1) * (2 + k * 3)}deg)`;
-          op = d > 3 ? Math.max(0, 4 - d) : 1;
+          const k = Math.min(d, 1);
+          const s = 1 - Math.min(d, 3) * 0.025;
+          tf = `translate3d(0, ${(Math.min(d, 3) * 10).toFixed(1)}px, 0) rotate(${(TILT[i % TILT.length] * k).toFixed(2)}deg) scale(${s.toFixed(3)})`;
         } else {
           const k = -d;
-          tf = `perspective(1400px) translate3d(${k * 260}px, ${-k * 620}px, ${k * 120}px) rotateX(${k * 24}deg) rotateZ(${k * 22}deg)`;
-          op = Math.max(0, 1 - k * 2.6);
+          tf = `translate3d(${(k * 40).toFixed(1)}px, ${(-k * lift).toFixed(1)}px, 0) rotate(${(-k * 9).toFixed(2)}deg)`;
         }
         c.style.transform = tf;
-        c.style.opacity = op.toFixed(3);
-        c.style.zIndex = String(100 - Math.round(Math.abs(d) * 10) + (d < 0 ? 50 : 0));
-        c.style.filter = d > 0.05 ? `brightness(${(1 - Math.min(d, 3) * 0.12).toFixed(2)})` : 'none';
+        c.style.zIndex = String(100 - i);
+        c.style.visibility = d < -1.05 || d > 3.5 ? 'hidden' : 'visible';
       });
-      const idx = Math.max(0, Math.min(n - 1, Math.round(p)));
-      big.textContent = String(idx + 1).padStart(2, '0');
-      setTop(idx);
+      setTop(Math.max(0, Math.min(n - 1, Math.round(p))));
     };
     place(0);
     if (reduced()) return undefined;
 
     const trig = ScrollTrigger.create({
-      trigger: el, start: 'top top', end: `+=${(n - 1) * 90 + 60}%`, pin: el.querySelector('.rc-pin'), scrub: 0.7,
+      trigger: el, start: 'top top', end: `+=${(n - 1) * 100 + 40}%`, pin: el.querySelector('.rc-pin'), scrub: 0.6,
       onUpdate: (s) => place(Math.min(n - 1, s.progress * (n - 1) * 1.08)),
     });
     st.current = trig;
 
-    // the panel slides up and opens out as it arrives
-    const intro = gsap.fromTo(el.querySelector('.rc-panel'), { scale: 0.9, borderRadius: 120, y: 80 }, {
-      scale: 1, borderRadius: 40, y: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true },
+    // the panel opens out as it arrives
+    const panel = gsap.fromTo(el.querySelector('.rc-panel'), { scale: 0.92, borderRadius: 80 }, {
+      scale: 1, borderRadius: 32, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true },
     });
-
-    // lean toward the pointer, glare follows
-    const rx = gsap.quickTo(scene, 'rotationX', { duration: 0.8, ease: 'power3' });
-    const ry = gsap.quickTo(scene, 'rotationY', { duration: 0.8, ease: 'power3' });
-    const move = (e) => {
-      const r = scene.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      rx(-y * 10); ry(x * 14);
-      glare.style.setProperty('--gx', `${((x + 0.5) * 100).toFixed(1)}%`);
-      glare.style.setProperty('--gy', `${((y + 0.5) * 100).toFixed(1)}%`);
-    };
-    const leave = () => { rx(0); ry(0); };
-    const stage = el.querySelector('.rc-stage');
-    stage.addEventListener('pointermove', move);
-    stage.addEventListener('pointerleave', leave);
-    return () => { trig.kill(); intro.scrollTrigger?.kill(); intro.kill(); stage.removeEventListener('pointermove', move); stage.removeEventListener('pointerleave', leave); };
+    return () => { trig.kill(); panel.scrollTrigger?.kill(); panel.kill(); };
   }, [n]);
 
-  const go = (dir) => {
+  const go = (k) => {
     const t = st.current;
     if (!t) return;
-    const target = Math.max(0, Math.min(n - 1, top + dir));
-    const y = t.start + (t.end - t.start) * (target / ((n - 1) * 1.08)) + 2;
+    const y = t.start + (t.end - t.start) * (k / ((n - 1) * 1.08)) + 2;
     window.lenis ? window.lenis.scrollTo(y, { duration: 1.1 }) : window.scrollTo({ top: y, behavior: 'smooth' });
   };
 
   return (
     <section ref={ref} className="rc" aria-labelledby="rec-h">
       <div className="rc-pin">
-        <div className="rc-panel on-dark">
-          <span className="rc-big" aria-hidden="true">01</span>
-          <div className="rc-copy">
+        <div className="rc-panel">
+          <div className="rc-head">
             <span className="ds-label sec-cap sec-cap--paper">On the record</span>
-            <Display id="rec-h" size="l" tone="paper" lines={['Apparently,', 'they trust me']} />
-            <p className="recs-note">No made-up testimonials. Just the places that put their name next to mine.</p>
-            <div className="recs-btns">
-              <Button variant="white" size="sm" onClick={() => go(-1)} aria-label="Previous record">Back</Button>
-              <Button variant="ink" size="sm" arrow onClick={() => go(1)}>Next</Button>
-            </div>
+            <h2 id="rec-h" className="rc-h">Apparently, they trust me</h2>
           </div>
-          <div className="rc-stage" role="list" aria-live="polite">
-            <div className="rc-scene">
-              {RECORDS.map((r, i) => (
-                <article key={r.title} role="listitem" className={`rc-card rc-card--${r.tone}`} aria-hidden={i !== top}>
-                  <div className="rc-card__top">
-                    <span className="ds-label">{r.kicker}</span>
-                    <span className="rc-count">{String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span>
+          <div className="rc-pile" role="list" aria-live="polite">
+            {RECORDS.map((r, i) => (
+              <article key={r.org} role="listitem" className="rc-card" aria-hidden={i !== top}>
+                <h3 className="rc-quote">{r.head}</h3>
+                <div className="rc-foot">
+                  <div className="rc-who">
+                    <span className={`rc-mark rc-mark--${r.tone}`} aria-hidden="true">{r.mark}</span>
+                    <b>{r.org}</b>
+                    <span>{r.role}</span>
                   </div>
-                  <div className="rc-stat"><b>{r.stat}</b><span>{r.statLabel}</span></div>
-                  <h3 className="ds-display ds-display--s">{r.title}</h3>
-                  <p>{r.body}</p>
-                  <span className="rc-stamp" aria-hidden="true">On record</span>
-                </article>
-              ))}
-              <span className="rc-glare" aria-hidden="true" />
-            </div>
+                  <p className="rc-body">{r.body}</p>
+                </div>
+              </article>
+            ))}
           </div>
+          <nav className="rc-dash" aria-label="Records">
+            {RECORDS.map((r, i) => (
+              <button key={r.org} type="button" className={i === top ? 'is-on' : ''} onClick={() => go(i)} aria-label={`${r.org}`} aria-current={i === top} data-cursor={r.org} />
+            ))}
+          </nav>
         </div>
       </div>
     </section>
@@ -327,7 +245,6 @@ const Home = () => {
     <Hero />
     <CurvedMarquee items={MARQUEE} className="home-cm" intro="reveal" />
     <About />
-    <Run />
     <Selected />
     <StackShelf />
     <Records />
