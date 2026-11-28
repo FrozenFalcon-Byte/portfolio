@@ -4,11 +4,9 @@ import { gsap, ScrollTrigger, reduced, scoped } from '../lib/motion';
 import { ABOUT, FAQ, HERO, MARQUEE, RECORDS } from '../content/site';
 import { PROJECTS } from '../content/projects';
 import { Button, Check, CharScrub, CurvedMarquee, Display, Pill } from '../ds';
-import { Napper } from '../components/Character';
-import Walker from '../components/Walker';
 import Glyph from '../components/Glyph';
 import { ProjectSelector } from '../components/Reel';
-import SkillPit from '../components/SkillPit';
+import StackShelf from '../components/StackShelf';
 
 /* ------------------------------------------------------------------
    Hero, on two26's timeline. Nothing is on the page until the loader's
@@ -24,21 +22,17 @@ const LOOP_R = 'M380 30 C 200 50, 130 200, 220 270 C 300 330, 370 230, 300 190 C
 
 const Hero = () => {
   const ref = useRef(null);
-  const speed = useRef(1);
-
   useEffect(() => {
     const el = ref.current;
     const lines = el.querySelectorAll('.hero-title .ds-line > span');
     const pills = el.querySelectorAll('.hero-pill');
     const loops = el.querySelectorAll('.hero-loop path');
-    const guy = el.querySelector('.hero-guy');
     const meta = el.querySelectorAll('.hero-meta > *, .hero-tag > span');
     if (reduced()) return undefined;
 
     gsap.set(lines, { yPercent: 115, opacity: 0 });
     gsap.set(pills, { scale: 0.4, opacity: 0, y: 20 });
     gsap.set(loops, { strokeDasharray: '1 1', strokeDashoffset: 1, strokeWidth: 0 });
-    gsap.set(guy, { yPercent: 40, opacity: 0 });
     gsap.set(meta, { yPercent: 100, opacity: 0 });
 
     const linesTime = 0.85 + 0.12 * (lines.length - 1);
@@ -51,22 +45,15 @@ const Hero = () => {
     loops.forEach((l, i) => {
       tl.to(l, { strokeDashoffset: 0, strokeWidth: 28, duration: 1.6, ease: 'power2.inOut' }, linesTime * 0.4 + i * 0.15);
     });
-    tl.to(guy, { yPercent: 0, opacity: 1, duration: 1.1, ease: 'back.out(1.2)' }, 0.35)
-      .to(meta, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'back.out(1.6)' }, linesTime);
+    tl.to(meta, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'back.out(1.6)' }, linesTime);
 
     const play = () => tl.play();
     if (document.documentElement.classList.contains('is-revealed')) tl.progress(1);
     else window.addEventListener('site:reveal', play, { once: true });
 
-    // Scroll speeds up the walk; it settles back to a stroll.
-    let boost = 0;
-    const onScroll = (e) => { boost = Math.min(3, Math.abs(e.velocity || 0) * 0.15); };
-    const tick = () => { boost *= 0.94; speed.current = 1 + boost; };
-    window.lenis?.on('scroll', onScroll);
-    gsap.ticker.add(tick);
     // The headline eases away under the marquee as you leave the hero.
     const st = gsap.to(el.querySelector('.hero-title'), { yPercent: -18, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
-    return () => { tl.kill(); st.scrollTrigger?.kill(); gsap.ticker.remove(tick); window.lenis?.off('scroll', onScroll); window.removeEventListener('site:reveal', play); };
+    return () => { tl.kill(); st.scrollTrigger?.kill(); window.removeEventListener('site:reveal', play); };
   }, []);
 
 
@@ -88,12 +75,6 @@ const Hero = () => {
       <div className="hero-meta">
         <span>AI/ML intern at Emerson</span>
         <span>B.Tech AI &amp; ML, class of ’27</span>
-      </div>
-
-      {/* The walker under the title, like the reference's hero, drawn by
-          us; his board says AI/ML. */}
-      <div className="hero-guy hero-walkers" aria-hidden="true">
-        <Walker sign={HERO.sign} speedRef={speed} className="hero-w" />
       </div>
     </section>
   );
@@ -319,10 +300,6 @@ const Faq = () => {
     <section className="faq" aria-labelledby="faq-h">
       <div className="faq-side">
         <Display id="faq-h" size="l" duo lines={['Things you', 'might ask']} />
-        <div className="faq-nap">
-          <Napper />
-          <span className="faq-note">answered these,<br />then took a nap</span>
-        </div>
       </div>
       <div ref={ref} className="faq-chat">
         {FAQ.map((f, i) => (
@@ -343,17 +320,19 @@ const Faq = () => {
   );
 };
 
-const Home = () => (
+const Home = () => {
+  return (
   <>
     <Hero />
     <CurvedMarquee items={MARQUEE} className="home-cm" intro="reveal" />
     <About />
     <Showcase />
     <Selected />
-    <SkillPit />
+    <StackShelf />
     <Records />
     <Faq />
   </>
-);
+  );
+};
 
 export default Home;
