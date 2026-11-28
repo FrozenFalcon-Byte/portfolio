@@ -189,12 +189,12 @@ const Records = () => {
         let tf; let op = 1;
         if (d >= 0) {
           const k = Math.min(d, 3.2);
-          tf = `translate3d(${k * 46}px, ${-k * 54}px, ${-k * 260}px) rotateX(${k * 6}deg) rotateY(${-k * 9}deg) rotateZ(${(i % 2 ? 1 : -1) * (2 + k * 3)}deg)`;
+          tf = `perspective(1400px) translate3d(${k * 46}px, ${-k * 54}px, ${-k * 260}px) rotateX(${k * 6}deg) rotateY(${-k * 9}deg) rotateZ(${(i % 2 ? 1 : -1) * (2 + k * 3)}deg)`;
           op = d > 3 ? Math.max(0, 4 - d) : 1;
         } else {
           const k = -d;
-          tf = `translate3d(${k * 140}px, ${k * 320}px, ${k * 480}px) rotateX(${-k * 40}deg) rotateY(${-k * 12}deg) rotateZ(${k * 12}deg)`;
-          op = Math.max(0, 1 - k * 2.2);
+          tf = `perspective(1400px) translate3d(${k * 260}px, ${-k * 620}px, ${k * 120}px) rotateX(${k * 24}deg) rotateZ(${k * 22}deg)`;
+          op = Math.max(0, 1 - k * 2.6);
         }
         c.style.transform = tf;
         c.style.opacity = op.toFixed(3);

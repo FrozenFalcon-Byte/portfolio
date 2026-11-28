@@ -11,7 +11,7 @@ import { gsap, ScrollTrigger, reduced } from '../lib/motion';
    always in view.
 
    On a wide screen the shelf pins and the scroll opens the layers one
-   after another (snapping to each); clicking a spine scrolls to its
+   after another ; clicking a spine scrolls to its
    place. On a narrow screen the layers stack as rows and a tap opens one.
    ------------------------------------------------------------------ */
 const LAYERS = [
@@ -63,7 +63,6 @@ const StackShelf = () => {
         start: 'top top',
         end: () => `+=${window.innerHeight * 0.7 * (n - 1)}`,
         pin: true,
-        snap: { snapTo: 1 / (n - 1), duration: { min: 0.2, max: 0.5 }, delay: 0.08, ease: 'power2.inOut' },
         onUpdate: (self) => {
           const k = Math.round(self.progress * (n - 1));
           setOn((cur) => (cur === k ? cur : k));
