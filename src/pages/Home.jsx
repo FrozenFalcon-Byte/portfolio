@@ -100,43 +100,12 @@ const Hero = () => {
 };
 
 /* ---------- About: pinned, read letter by letter ---------- */
-/* The paragraph reads in letter by letter while the section is pinned;
-   near the end, four fact cards deal in underneath it. */
-const About = () => {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    const cards = el.querySelectorAll('.about-fact');
-    if (reduced()) return undefined;
-    gsap.set(cards, { yPercent: 60, opacity: 0, rotate: (i) => (i % 2 ? 4 : -4) });
-    let shown = false;
-    const show = (on) => {
-      if (on === shown) return;
-      shown = on;
-      gsap.to(cards, on
-        ? { yPercent: 0, opacity: 1, rotate: (i) => [-2, 1.5, -1, 2][i % 4], duration: 0.8, stagger: 0.08, ease: 'back.out(1.6)', overwrite: true }
-        : { yPercent: 60, opacity: 0, duration: 0.35, stagger: 0.04, ease: 'power2.in', overwrite: true });
-    };
-    // CharScrub pins the section for 2200px; the cards come in at 55%.
-    const st = ScrollTrigger.create({ trigger: el, start: 'top top', end: '+=2200', onUpdate: (s) => show(s.progress > 0.55), onLeaveBack: () => show(false) });
-    return () => st.kill();
-  }, []);
-  return (
-    <section ref={ref} className="about" aria-label={ABOUT.label}>
-      <span className="ds-label sec-cap">{ABOUT.label}</span>
-      <CharScrub text={ABOUT.text} pills={ABOUT.pills} className="about-text" />
-      <ul className="about-facts">
-        {ABOUT.facts.map((f) => (
-          <li key={f.k} className={`about-fact about-fact--${f.tone}`}>
-            <span className="about-fact__k">{f.k}</span>
-            <b className="about-fact__v">{f.v}</b>
-            <span className="about-fact__s">{f.s}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-};
+const About = () => (
+  <section className="about" aria-label={ABOUT.label}>
+    <span className="ds-label sec-cap">{ABOUT.label}</span>
+    <CharScrub text={ABOUT.text} pills={ABOUT.pills} className="about-text" />
+  </section>
+);
 
 /* ---------- Showcase: two26's slider ----------
    A strip of rounded screenshots running on its own at 1.5px a frame.
@@ -209,73 +178,122 @@ const Selected = () => (
   </section>
 );
 
-/* ---------- Records: two26's testimonial stack, with real records ----------
-   A violet panel holding a pile of cards, each at its own tilt. Next
-   throws the top card up and away, slides it under the pile and lets
-   it fall back; previous does the reverse. The ticks on the side mark
-   where you are. The cursor becomes an arrow: up in the top half for
-   back, down in the bottom half for next. */
-const TILTS = [-7.5, 6.8, -5.5, 8.2, -4.2, 5.4];
+/* ---------- Records: a pinned stack in depth ----------
+   The section pins and the scroll drives a camera through a stack of
+   record cards. The next card rises from the back of the pile, lands
+   in front of you, then flies past over your shoulder as the one after
+   comes forward. The stage leans toward the pointer and a glare slides
+   over the front card; a huge index number and a rail track progress.
+   Back and Next scroll to the neighbouring card. */
 const Records = () => {
+  const ref = useRef(null);
+  const st = useRef(null);
   const [top, setTop] = useState(0);
-  const deck = useRef(null);
-  const busy = useRef(false);
   const n = RECORDS.length;
 
-  const go = (dir) => {
-    if (busy.current) return;
-    const cards = deck.current.querySelectorAll('.rec-card');
-    const next = (top + dir + n) % n;
-    if (reduced()) { setTop(next); return; }
-    busy.current = true;
-    if (dir > 0) {
-      const card = cards[top];
-      gsap.timeline({ onComplete: () => { busy.current = false; } })
-        .to(card, { yPercent: -140, rotate: TILTS[top % TILTS.length] + gsap.utils.random(-14, 14), duration: 0.45, ease: 'power2.in' })
-        .call(() => setTop(next))
-        .to(card, { yPercent: 0, rotate: TILTS[top % TILTS.length], duration: 0.6, ease: 'back.out(1.3)' });
-    } else {
-      const card = cards[next];
-      gsap.timeline({ onComplete: () => { busy.current = false; } })
-        .to(card, { yPercent: -140, duration: 0.35, ease: 'power2.in' })
-        .call(() => setTop(next))
-        .to(card, { yPercent: 0, duration: 0.6, ease: 'back.out(1.3)' });
-    }
-  };
+  useEffect(() => {
+    const el = ref.current;
+    const cards = Array.from(el.querySelectorAll('.rc-card'));
+    const scene = el.querySelector('.rc-scene');
+    const glare = el.querySelector('.rc-glare');
+    const fill = el.querySelector('.rc-rail i');
+    const big = el.querySelector('.rc-big');
+    const place = (p) => {
+      cards.forEach((c, i) => {
+        const d = i - p; // 0 front, >0 waiting behind, <0 gone past
+        let tf; let op = 1;
+        if (d >= 0) {
+          const k = Math.min(d, 3.2);
+          tf = `translate3d(${k * 46}px, ${-k * 54}px, ${-k * 260}px) rotateX(${k * 6}deg) rotateY(${-k * 9}deg) rotateZ(${(i % 2 ? 1 : -1) * (2 + k * 3)}deg)`;
+          op = d > 3 ? Math.max(0, 4 - d) : 1;
+        } else {
+          const k = -d;
+          tf = `translate3d(${k * 140}px, ${k * 320}px, ${k * 480}px) rotateX(${-k * 40}deg) rotateY(${-k * 12}deg) rotateZ(${k * 12}deg)`;
+          op = Math.max(0, 1 - k * 2.2);
+        }
+        c.style.transform = tf;
+        c.style.opacity = op.toFixed(3);
+        c.style.zIndex = String(100 - Math.round(Math.abs(d) * 10) + (d < 0 ? 50 : 0));
+        c.style.filter = d > 0.05 ? `brightness(${(1 - Math.min(d, 3) * 0.12).toFixed(2)})` : 'none';
+      });
+      fill.style.transform = `scaleY(${(p / (n - 1)).toFixed(3)})`;
+      const idx = Math.max(0, Math.min(n - 1, Math.round(p)));
+      big.textContent = String(idx + 1).padStart(2, '0');
+      setTop(idx);
+    };
+    place(0);
+    if (reduced()) return undefined;
 
-  const click = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    go(e.clientY < r.top + r.height / 2 ? -1 : 1);
+    const trig = ScrollTrigger.create({
+      trigger: el, start: 'top top', end: `+=${(n - 1) * 90 + 60}%`, pin: el.querySelector('.rc-pin'), scrub: 0.7,
+      onUpdate: (s) => place(Math.min(n - 1, s.progress * (n - 1) * 1.08)),
+    });
+    st.current = trig;
+
+    // the panel slides up and opens out as it arrives
+    const intro = gsap.fromTo(el.querySelector('.rc-panel'), { scale: 0.9, borderRadius: 120, y: 80 }, {
+      scale: 1, borderRadius: 40, y: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true },
+    });
+
+    // lean toward the pointer, glare follows
+    const rx = gsap.quickTo(scene, 'rotationX', { duration: 0.8, ease: 'power3' });
+    const ry = gsap.quickTo(scene, 'rotationY', { duration: 0.8, ease: 'power3' });
+    const move = (e) => {
+      const r = scene.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      rx(-y * 10); ry(x * 14);
+      glare.style.setProperty('--gx', `${((x + 0.5) * 100).toFixed(1)}%`);
+      glare.style.setProperty('--gy', `${((y + 0.5) * 100).toFixed(1)}%`);
+    };
+    const leave = () => { rx(0); ry(0); };
+    const stage = el.querySelector('.rc-stage');
+    stage.addEventListener('pointermove', move);
+    stage.addEventListener('pointerleave', leave);
+    return () => { trig.kill(); intro.scrollTrigger?.kill(); intro.kill(); stage.removeEventListener('pointermove', move); stage.removeEventListener('pointerleave', leave); };
+  }, [n]);
+
+  const go = (dir) => {
+    const t = st.current;
+    if (!t) return;
+    const target = Math.max(0, Math.min(n - 1, top + dir));
+    const y = t.start + (t.end - t.start) * (target / ((n - 1) * 1.08)) + 2;
+    window.lenis ? window.lenis.scrollTo(y, { duration: 1.1 }) : window.scrollTo({ top: y, behavior: 'smooth' });
   };
 
   return (
-    <section className="recs" aria-labelledby="rec-h">
-      <div className="recs-panel on-dark">
-        <div className="recs-copy">
-          <span className="ds-label sec-cap sec-cap--paper">On the record</span>
-          <Display id="rec-h" size="l" tone="paper" lines={['Apparently,', 'they trust me']} />
-          <p className="recs-note">No made-up testimonials. Just the places that put their name next to mine.</p>
-          <div className="recs-btns">
-            <Button variant="white" size="sm" onClick={() => go(-1)} aria-label="Previous record">Back</Button>
-            <Button variant="ink" size="sm" arrow onClick={() => go(1)}>Next</Button>
+    <section ref={ref} className="rc" aria-labelledby="rec-h">
+      <div className="rc-pin">
+        <div className="rc-panel on-dark">
+          <span className="rc-big" aria-hidden="true">01</span>
+          <div className="rc-copy">
+            <span className="ds-label sec-cap sec-cap--paper">On the record</span>
+            <Display id="rec-h" size="l" tone="paper" lines={['Apparently,', 'they trust me']} />
+            <p className="recs-note">No made-up testimonials. Just the places that put their name next to mine.</p>
+            <div className="recs-btns">
+              <Button variant="white" size="sm" onClick={() => go(-1)} aria-label="Previous record">Back</Button>
+              <Button variant="ink" size="sm" arrow onClick={() => go(1)}>Next</Button>
+            </div>
           </div>
-        </div>
-        <div className="recs-stage" onClick={click} data-cursor-arrow="auto-y" role="list" aria-live="polite">
-          <div ref={deck} className="rec-deck">
-            {RECORDS.map((r, i) => {
-              const pos = (i - top + n) % n;
-              return (
-                <article key={r.title} role="listitem" className={`rec-card rec-card--${r.tone}`} style={{ zIndex: n - pos, '--r': `${TILTS[i % TILTS.length]}deg`, '--pos': pos }} aria-hidden={pos !== 0}>
-                  <span className="ds-label">{r.kicker}</span>
+          <div className="rc-stage" role="list" aria-live="polite">
+            <div className="rc-scene">
+              {RECORDS.map((r, i) => (
+                <article key={r.title} role="listitem" className={`rc-card rc-card--${r.tone}`} aria-hidden={i !== top}>
+                  <div className="rc-card__top">
+                    <span className="ds-label">{r.kicker}</span>
+                    <span className="rc-count">{String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span>
+                  </div>
+                  <div className="rc-stat"><b>{r.stat}</b><span>{r.statLabel}</span></div>
                   <h3 className="ds-display ds-display--s">{r.title}</h3>
                   <p>{r.body}</p>
-                  <span className="rec-count">{String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span>
+                  <span className="rc-stamp" aria-hidden="true">On record</span>
                 </article>
-              );
-            })}
+              ))}
+              <span className="rc-glare" aria-hidden="true" />
+            </div>
           </div>
+          <div className="rc-rail" aria-hidden="true"><i /></div>
         </div>
-        <div className="recs-ticks" aria-hidden="true">{RECORDS.map((r, i) => <i key={r.title} className={i === top ? 'is-on' : ''} />)}</div>
       </div>
     </section>
   );

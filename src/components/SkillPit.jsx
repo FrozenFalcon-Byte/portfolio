@@ -25,6 +25,11 @@ import { PROJECTS } from '../content/projects';
    ------------------------------------------------------------------ */
 
 const TONES = ['lime', 'violet', 'cyan', 'pink', 'white'];
+const ROLE = ['What I think in', 'What I build with', 'How it reaches people', 'Where it runs', 'How it ships'];
+/* Bin widths follow how much is in them, with a floor. */
+const WEIGHTS = STACK.map((c) => Math.max(6, c.items.length));
+const SUMW = WEIGHTS.reduce((a, b) => a + b, 0);
+const binEdges = (W) => { let x = 0; return WEIGHTS.map((w) => { const a = x; x += (w / SUMW) * W; return [a, x]; }); };
 const BIG = new Set(['Python', 'LangGraph', 'RAG', 'MCP', 'React', 'FastAPI', 'Azure', 'Docker']);
 const SKILLS = STACK.flatMap((c, ci) => c.items.map((name) => ({ name, cat: ci, big: BIG.has(name) })));
 const usedIn = (name) => {
@@ -60,7 +65,10 @@ const SkillPit = () => {
         Bodies.rectangle(-T / 2, H / 2 - H, T, H * 4, opt),
         Bodies.rectangle(W + T / 2, H / 2 - H, T, H * 4, opt),
         Bodies.rectangle(W / 2, -H * 1.6, W + T * 2, T, opt),
+        // low dividers between the bins
+        ...binEdges(W).slice(1).map(([a]) => Bodies.rectangle(a, H - H * 0.21, 8, H * 0.42, { ...opt, chamfer: { radius: 4 } })),
       ];
+      el.style.setProperty('--bins', WEIGHTS.map((w) => `${w}fr`).join(' '));
       Composite.add(world, walls);
     };
     buildWalls();
@@ -120,8 +128,10 @@ const SkillPit = () => {
       bodies.forEach((b, i) => {
         timers.push(setTimeout(() => {
           const s = SKILLS[i];
-          const x = W * (0.12 + 0.76 * ((s.cat + 0.5) / STACK.length)) + (Math.random() - 0.5) * W * 0.18;
-          Body.setPosition(b, { x: Math.max(b.plugin.w / 2 + 4, Math.min(W - b.plugin.w / 2 - 4, x)), y: -60 - Math.random() * 120 });
+          const [a, z] = binEdges(W)[s.cat];
+          const half = Math.min(b.plugin.w / 2, (z - a) / 2 - 8);
+          const x = a + half + 8 + Math.random() * Math.max(0, z - a - half * 2 - 16);
+          Body.setPosition(b, { x, y: -60 - Math.random() * 120 });
           Body.setAngle(b, (Math.random() - 0.5) * 0.8);
           Body.setVelocity(b, { x: (Math.random() - 0.5) * 3, y: 4 });
           Composite.add(world, b);
@@ -143,7 +153,8 @@ const SkillPit = () => {
         if (!b.plugin.el.classList.contains('is-in')) continue;
         // anything thrown out of the box comes back in from the top
         if (b.position.y > H + 200 || b.position.x < -200 || b.position.x > W + 200) {
-          Body.setPosition(b, { x: W / 2, y: -80 }); Body.setVelocity(b, { x: 0, y: 0 });
+          const [a, z] = binEdges(W)[SKILLS[i].cat];
+          Body.setPosition(b, { x: (a + z) / 2, y: -80 }); Body.setVelocity(b, { x: 0, y: 0 });
         }
         b.plugin.el.style.transform = `translate3d(${(b.position.x - b.plugin.w / 2).toFixed(1)}px, ${(b.position.y - b.plugin.h / 2).toFixed(1)}px, 0) rotate(${b.angle.toFixed(3)}rad)`;
       }
@@ -216,20 +227,27 @@ const SkillPit = () => {
       <div className="pit-head">
         <span className="ds-label">What I work with</span>
         <h2 id="pit-h" className="ds-display pit-h">This is<br />my stack</h2>
-        <p className="pit-note">A box of loose parts. Grab one and throw it, shake the box, or pick a shelf. Click a skill to see where I used it.</p>
+        <p className="pit-sum">
+          I build <mark className="pit-m pit-m--violet">AI agents and retrieval</mark> in <mark className="pit-m pit-m--lime">Python</mark>,
+          {' '}put them in <mark className="pit-m pit-m--cyan">React and FastAPI apps</mark> and run them on <mark className="pit-m pit-m--pink">Azure</mark>.
+        </p>
       </div>
 
       <div className="pit-bar">
-        {STACK.map((c, ci) => (
-          <button key={c.title} type="button" className={`pit-chip pit-chip--${TONES[ci]}${cat === ci ? ' is-on' : ''}`} onClick={() => pick(ci)} aria-pressed={cat === ci}>
-            <i aria-hidden="true" />{c.title}<span>{c.items.length}</span>
-          </button>
-        ))}
+        <span className="pit-tip">Each bin is one part of the job. Throw things around, tap a bin to make it jump, tap a skill to see where I used it.</span>
         <button type="button" className="pit-chip pit-chip--shake" onClick={() => { setInfo(null); api.current.shake?.(); }}>Shake the box</button>
       </div>
 
       <div ref={box} className="pit-box" data-cat={cat} data-cursor-none="">
-        <span className="pit-hint" aria-hidden="true">drag · throw · click</span>
+        <div className="pit-bins">
+          {STACK.map((c, ci) => (
+            <button key={c.title} type="button" className={`pit-bin pit-bin--${TONES[ci]}${cat === ci ? ' is-on' : ''}`} onClick={() => pick(ci)} aria-pressed={cat === ci}>
+              <span className="pit-bin__role">{ROLE[ci]}</span>
+              <b className="pit-bin__t">{c.title}</b>
+              <span className="pit-bin__n">{c.items.length} tools</span>
+            </button>
+          ))}
+        </div>
         <ul className="pit-list">
           {SKILLS.map((s, i) => (
             <li

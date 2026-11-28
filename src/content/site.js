@@ -44,12 +44,6 @@ export const ABOUT = {
     { text: 'Nerding out on agents', tone: 'ink', tilt: 6, x: '68%', y: '42%', at: 64 },
     { text: 'Allergic to demo-ware', tone: 'lime', tilt: 5, x: '74%', y: '-12%', at: 92 },
   ],
-  facts: [
-    { k: 'Now', v: 'AI/ML intern', s: 'Emerson, PMO', tone: 'violet' },
-    { k: 'Studying', v: 'B.Tech AI & ML', s: 'VIIT Pune, class of ’27', tone: 'lime' },
-    { k: 'Shipped', v: '7 projects', s: 'agents, RAG, MCP, apps', tone: 'cyan' },
-    { k: 'Based in', v: 'Pune', s: 'India, open to remote', tone: 'pink' },
-  ],
 };
 
 /* The journey: what I do, one stop per bend of the line. Each stop says
@@ -77,24 +71,28 @@ export const RECORDS = [
     title: 'PMO AI/ML Intern',
     body: 'Two agent systems built at Emerson: a PMO command centre that replaced two drifting reporting codebases with one LangGraph graph, and an S&OP agent that turns planners’ plain questions into validated SQL.',
     tone: 'paper',
+    stat: '2', statLabel: 'agent systems built',
   },
   {
     kicker: 'IEEE · ICICIS 2026',
     title: 'Co-author, published paper',
     body: 'Intrinsic Uncertainty Modeling for Pre-Output Truthfulness Control in Large Language Models. It reads a model’s own uncertainty before it commits to an answer.',
     tone: 'lime',
+    stat: 'IEEE', statLabel: 'published, ICICIS 2026',
   },
   {
     kicker: 'VIIT Pune · 2023 – 2027',
     title: '9.55 CGPA',
     body: 'B.Tech in Computer Science & Engineering, specialising in AI and ML, at Vishwakarma Institute of Information Technology.',
     tone: 'cyan',
+    stat: '9.55', statLabel: 'CGPA so far',
   },
   {
     kicker: 'AIMSS Club · 2024 – 2026',
     title: 'Tech Lead',
     body: 'Runs the club’s AI/ML workshops, mentors the juniors and builds the club’s own ML projects.',
     tone: 'ink',
+    stat: '2 yrs', statLabel: 'leading the tech side',
   },
 ];
 
