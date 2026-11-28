@@ -33,7 +33,7 @@ const Curtain = forwardRef((_props, ref) => {
         // label, all inside one short window so it never holds the reveal
         .fromTo(box, { strokeWidth: 0, strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeWidth: 400, strokeDashoffset: 0, duration: 0.8, stagger: { amount: 0.25 }, ease: 'power2.inOut' }, 0)
         .fromTo(label.current, { yPercent: 120, rotate: 6 }, { yPercent: 0, rotate: 0, duration: 0.6, ease: 'back.out(1.6)' }, 0.5)
-        .fromTo(el.querySelector('.cu-guy'), { yPercent: 120 }, { yPercent: 0, duration: 0.5, ease: 'back.out(1.6)' }, 0.55)
+        .fromTo(el.querySelector('.cu-guy'), { yPercent: 300, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'back.out(1.6)' }, 0.55)
         .call(resolve, null, 1.05);
     }),
     reveal: () => new Promise((resolve) => {
@@ -44,7 +44,9 @@ const Curtain = forwardRef((_props, ref) => {
       gsap.delayedCall(0.45, () => window.dispatchEvent(new Event('page:reveal')));
       gsap.timeline({ onComplete: () => { gsap.set(el, { autoAlpha: 0 }); resolve(); } })
         .to(label.current, { yPercent: -120, duration: 0.4, ease: 'power3.in' }, 0.1)
-        .to(el.querySelector('.cu-guy'), { yPercent: 120, duration: 0.4, ease: 'power3.in' }, 0.1)
+        // the square drops well clear of the screen and fades as it goes,
+        // so none of it is left peeking up from the bottom edge
+        .to(el.querySelector('.cu-guy'), { yPercent: 300, autoAlpha: 0, duration: 0.4, ease: 'power3.in' }, 0.1)
         .to(strokes, { strokeWidth: 0, duration: 0.75, stagger: 0.08, ease: 'power2.inOut' }, 0.3);
     }),
   }));
