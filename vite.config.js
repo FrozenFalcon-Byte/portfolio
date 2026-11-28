@@ -46,7 +46,7 @@ function preloadFonts() {
       order: 'post',
       handler(_html, ctx) {
         return Object.keys(ctx.bundle || {})
-          .filter((f) => /(geist-latin-wght|sofia-sans-extra-condensed-latin-wght|sofia-sans-condensed-latin-wght)-normal-[\w-]+\.woff2$/.test(f))
+          .filter((f) => /(bricolage-grotesque-latin-standard|host-grotesk-latin-wght)-normal-[\w-]+\.woff2$/.test(f))
           .map((f) => ({
             tag: 'link',
             attrs: { rel: 'preload', href: `/${f}`, as: 'font', type: 'font/woff2', crossorigin: '' },
