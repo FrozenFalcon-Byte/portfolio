@@ -387,9 +387,8 @@ html.is-talking { overflow: hidden; }
 
 /* ---------- Page curtain ---------- */
 .cu { position: fixed; inset: 0; z-index: 1400; visibility: hidden; pointer-events: none; contain: strict; }
-.cu-stroke { position: absolute; inset: -15%; will-change: transform; transform: translateX(-115%); }
-.cu-stroke svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.cu path { fill: none; stroke-linecap: round; }
+.cu > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cu > svg path, .cu-guy path { fill: none; stroke-linecap: round; }
 .cu-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .cu-mask { overflow: hidden; display: block; padding-top: 0.06em; }
 .cu-label { display: block; }
