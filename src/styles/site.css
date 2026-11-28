@@ -100,13 +100,6 @@ html.is-loading .nav-logo { visibility: hidden; }
 .about-text .ds-chs__pill { z-index: 2; }
 
 /* ---------- Showcase ---------- */
-.show { position: relative; padding: 40px 0 clamp(80px, 10vw, 140px); overflow: hidden; }
-.show-track { display: flex; gap: 18px; width: max-content; will-change: transform; }
-.show-tile { position: relative; flex: none; width: clamp(260px, 30vw, 460px); aspect-ratio: 4 / 3; border-radius: var(--radius-l); overflow: hidden; background: var(--acc); transform: scale(var(--s, 1)); }
-.show-tile img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: transform 0.9s var(--ease-out); }
-.show-tile:hover img { transform: scale(1.06); }
-.show-name { position: absolute; left: 14px; bottom: 14px; padding: 8px 14px; border-radius: 99px; background: var(--white); font: 700 16px/1 var(--font-cond); transform: translateY(160%); transition: transform 0.5s var(--ease-pop); }
-.show-tile:hover .show-name { transform: none; }
 
 /* ---------- Selected / reel (v1 layout) ---------- */
 .sel { padding: clamp(60px, 8vw, 120px) 0 0; }
@@ -678,3 +671,19 @@ html.is-talking { overflow: hidden; }
   .ss-col.is-on .ss-spine { display: none; }
   .ss-col:not(.is-on) .ss-open { display: none; }
 }
+
+/* ---------- Run: v1's word marquee in v2's colours ---------- */
+.run { position: relative; overflow: hidden; padding: clamp(60px, 8vw, 120px) 0; }
+.run-in { display: grid; gap: clamp(8px, 1vw, 16px); width: 110%; margin-left: -5%; transform-origin: 50% 50%; }
+.run-row { overflow: hidden; padding: clamp(10px, 1.2vw, 18px) 0; }
+.run-row--a { background: var(--violet); color: var(--white); }
+.run-row--b { background: var(--ink); color: var(--white); }
+.run-track { display: flex; width: max-content; will-change: transform; }
+.run-set { display: flex; flex: none; }
+.run-w {
+  display: inline-flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); padding-right: clamp(16px, 2.4vw, 36px);
+  font: 900 clamp(40px, 6.4vw, 110px)/1 var(--font-display); text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap;
+}
+.run-w i { width: 0.3em; height: 0.3em; border-radius: 99px; background: var(--lime); }
+.run-w:nth-child(3n+2) i { background: var(--pink); }
+.run-w:nth-child(3n) i { background: var(--cyan); }

@@ -88,53 +88,57 @@ const About = () => (
   </section>
 );
 
-/* ---------- Showcase: two26's slider ----------
-   A strip of rounded screenshots running on its own at 1.5px a frame.
-   Scrolling turns it to follow the scroll and kicks it faster for a
-   moment; tiles near the middle sit slightly smaller than at the edges. */
-const Showcase = () => {
+/* ---------- Run: v1's word marquee, in v2's colours ----------
+   Two rows of what I work with, running opposite ways with a dot
+   between words. Each row holds two identical runs wrapped with a
+   modulus, so there is no seam. Scroll velocity is added to the drift,
+   so the rows feel dragged along by the page; they idle off screen. */
+const RUN_A = ['LangGraph', 'RAG', 'MCP', 'A2A', 'Azure OpenAI', 'FastAPI', 'React', 'PostgreSQL'];
+const RUN_B = ['Python', 'TypeScript', 'Docker', 'Azure', 'Supabase', 'TensorFlow', 'GitHub Actions', 'Hugging Face'];
+const Run = () => {
   const ref = useRef(null);
-  const navigate = useNavigate();
   useEffect(() => {
-    const track = ref.current.querySelector('.show-track');
-    const tiles = Array.from(track.children);
+    const rows = Array.from(ref.current.querySelectorAll('.run-track'));
     if (reduced()) return undefined;
-    let x = 0;
-    let dir = -1;
+    const st = rows.map((el, i) => ({ el, x: 0, half: el.scrollWidth / 2, dir: i % 2 ? 1 : -1 }));
     let boost = 0;
-    const onScroll = (e) => {
-      const v = e.velocity || 0;
-      if (Math.abs(v) > 0.3) dir = v > 0 ? -1 : 1;
-      boost = Math.min(30, boost + Math.abs(v) / 2.2);
-    };
-    window.lenis?.on('scroll', onScroll);
+    const measure = () => st.forEach((r) => { r.half = r.el.scrollWidth / 2; });
+    const onScroll = (e) => { boost = gsap.utils.clamp(-40, 40, (e?.velocity || 0) * 3); };
     const tick = (_t, dt) => {
-      const half = track.scrollWidth / 2;
-      x += dir * (1.5 + boost) * (dt / 16.67);
       boost *= 0.92;
-      if (x <= -half) x += half;
-      if (x > 0) x -= half;
-      track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
-      const mid = window.innerWidth / 2;
-      tiles.forEach((t) => {
-        const r = t.getBoundingClientRect();
-        const d = Math.min(1, Math.abs(r.left + r.width / 2 - mid) / mid);
-        t.style.setProperty('--s', (0.95 + d * 0.05).toFixed(3));
+      st.forEach((r) => {
+        r.x += (r.dir * 60 + r.dir * Math.abs(boost) * 1.4) * (dt / 1000);
+        if (r.half > 0) r.x = ((r.x % r.half) + r.half) % r.half - r.half;
+        r.el.style.transform = `translate3d(${r.x.toFixed(1)}px,0,0)`;
       });
     };
-    gsap.ticker.add(tick);
-    return () => { gsap.ticker.remove(tick); window.lenis?.off('scroll', onScroll); };
+    let on = false;
+    const seen = ScrollTrigger.create({
+      trigger: ref.current, start: 'top bottom', end: 'bottom top',
+      onToggle: (self) => { if (self.isActive === on) return; on = self.isActive; if (on) gsap.ticker.add(tick); else gsap.ticker.remove(tick); },
+    });
+    const tilt = gsap.fromTo(ref.current.querySelector('.run-in'), { rotate: -4 }, { rotate: 2, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: true } });
+    window.addEventListener('resize', measure);
+    window.lenis?.on('scroll', onScroll);
+    const raf = requestAnimationFrame(measure);
+    return () => { cancelAnimationFrame(raf); seen.kill(); tilt.scrollTrigger?.kill(); tilt.kill(); gsap.ticker.remove(tick); window.removeEventListener('resize', measure); window.lenis?.off('scroll', onScroll); };
   }, []);
-  const row = [...PROJECTS, ...PROJECTS];
-  return (
-    <section ref={ref} className="show" aria-label="Screens from the projects">
-      <div className="show-track">
-        {row.map((p, i) => (
-          <button key={`${p.id}-${i}`} className="show-tile" data-acc={p.acc} onClick={() => navigate(`/work/${p.id}`, { state: { over: true } })} data-cursor={p.title} tabIndex={i >= PROJECTS.length ? -1 : 0} aria-label={`Open ${p.title}`}>
-            <img src={p.img} alt="" loading="lazy" decoding="async" />
-            <span className="show-name">{p.title}</span>
-          </button>
+  const row = (words, cls) => (
+    <div className={`run-row ${cls}`}>
+      <div className="run-track">
+        {[0, 1].map((k) => (
+          <span className="run-set" key={k} aria-hidden={k === 1}>
+            {words.map((w) => <span key={w} className="run-w">{w}<i /></span>)}
+          </span>
         ))}
+      </div>
+    </div>
+  );
+  return (
+    <section ref={ref} className="run" aria-label="What I work with">
+      <div className="run-in">
+        {row(RUN_A, 'run-row--a')}
+        {row(RUN_B, 'run-row--b')}
       </div>
     </section>
   );
@@ -326,7 +330,7 @@ const Home = () => {
     <Hero />
     <CurvedMarquee items={MARQUEE} className="home-cm" intro="reveal" />
     <About />
-    <Showcase />
+    <Run />
     <Selected />
     <StackShelf />
     <Records />
