@@ -32,7 +32,9 @@ const Hero = () => {
 
     gsap.set(lines, { yPercent: 115, opacity: 0 });
     gsap.set(pills, { scale: 0.4, opacity: 0, y: 20 });
-    gsap.set(loops, { strokeDasharray: '1 1', strokeDashoffset: 1, strokeWidth: 0 });
+    // dashes in the path's real length: with pathLength="1" the offset
+    // only had the values 1 and 0, so the loops jumped in instead of drawing
+    loops.forEach((l) => { const len = l.getTotalLength(); gsap.set(l, { strokeDasharray: `${len} ${len}`, strokeDashoffset: len, strokeWidth: 0 }); });
     gsap.set(meta, { yPercent: 100, opacity: 0 });
 
     const linesTime = 0.85 + 0.12 * (lines.length - 1);
@@ -63,8 +65,8 @@ const Hero = () => {
 
   return (
     <section ref={ref} className="hero" aria-label="Introduction">
-      <svg className="hero-loop hero-loop--l" viewBox="0 0 380 500" aria-hidden="true"><path d={LOOP_L} pathLength="1" /></svg>
-      <svg className="hero-loop hero-loop--r" viewBox="0 0 380 500" aria-hidden="true"><path d={LOOP_R} pathLength="1" /></svg>
+      <svg className="hero-loop hero-loop--l" viewBox="0 0 380 500" aria-hidden="true"><path d={LOOP_L} /></svg>
+      <svg className="hero-loop hero-loop--r" viewBox="0 0 380 500" aria-hidden="true"><path d={LOOP_R} /></svg>
 
       <h1 className="ds-display ds-display--xl hero-title" aria-label={HERO.lines.join(' ')}>
         {HERO.lines.map((l, i) => <span className="ds-line" key={l} aria-hidden="true"><span>{i === 1 ? <em>{l}</em> : l}</span></span>)}
