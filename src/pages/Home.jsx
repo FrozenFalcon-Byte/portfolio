@@ -170,7 +170,6 @@ const Records = () => {
       <div className="rc-pin">
         <div className="rc-panel">
           <div className="rc-head">
-            <span className="ds-label sec-cap sec-cap--paper">On the record</span>
             <h2 id="rec-h" className="rc-h">Apparently, they trust me</h2>
           </div>
           <div className="rc-pile" role="list" aria-live="polite">

@@ -76,9 +76,16 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 
 /* ---------- Loader ---------- */
 html.is-loading { overflow: hidden; }
-.ld { position: fixed; inset: 0; z-index: 2500; display: grid; place-items: center; background: var(--paper); pointer-events: none; }
-.ld-sign { width: min(70vw, 520px); height: auto; will-change: transform; }
 html.is-loading .nav-logo { visibility: hidden; }
+.ld { position: fixed; inset: 0; z-index: 2500; overflow: hidden; pointer-events: none; display: grid; place-items: center; }
+.ld-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ld-bg path { fill: none; stroke-linecap: round; stroke-width: 3000; }
+.ld-back { stroke: var(--violet); }
+.ld-front { stroke: #efe8ff; }
+.ld-logo { position: relative; width: min(64vw, 480px); height: auto; overflow: visible; visibility: hidden; color: var(--violet); }
+.ld-logo path { fill: none; stroke: currentColor; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.ld-ribbon { stroke-width: 0; }
+.ld-dot { fill: currentColor; }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; min-height: max(100svh, 700px); padding: 120px var(--gutter) 0; overflow: hidden; }
