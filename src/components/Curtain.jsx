@@ -36,6 +36,8 @@ const Curtain = forwardRef((_props, ref) => {
       const el = root.current;
       const strokes = [...el.querySelectorAll('path')].reverse();
       if (reduced()) { gsap.set(el, { autoAlpha: 0 }); resolve(); return; }
+      // the new page plays its entrance as the strokes clear
+      gsap.delayedCall(0.45, () => window.dispatchEvent(new Event('page:reveal')));
       gsap.timeline({ onComplete: () => { gsap.set(el, { autoAlpha: 0 }); resolve(); } })
         .to(label.current, { yPercent: -120, duration: 0.4, ease: 'power3.in' }, 0.1)
         .to(el.querySelector('.cu-guy'), { yPercent: 120, duration: 0.4, ease: 'power3.in' }, 0.1)

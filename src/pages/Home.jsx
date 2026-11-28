@@ -47,13 +47,17 @@ const Hero = () => {
     });
     tl.to(meta, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'back.out(1.6)' }, linesTime);
 
+    // First visit: wait for the loader. Coming back from another page:
+    // wait for the curtain to start lifting.
     const play = () => tl.play();
-    if (document.documentElement.classList.contains('is-revealed')) tl.progress(1);
-    else window.addEventListener('site:reveal', play, { once: true });
+    const ev = document.documentElement.classList.contains('is-revealed') ? 'page:reveal' : 'site:reveal';
+    const cu = document.querySelector('.cu');
+    if (ev === 'page:reveal' && !(cu && getComputedStyle(cu).visibility === 'visible')) play();
+    else window.addEventListener(ev, play, { once: true });
 
     // The headline eases away under the marquee as you leave the hero.
     const st = gsap.to(el.querySelector('.hero-title'), { yPercent: -18, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
-    return () => { tl.kill(); st.scrollTrigger?.kill(); window.removeEventListener('site:reveal', play); };
+    return () => { tl.kill(); st.scrollTrigger?.kill(); window.removeEventListener(ev, play); };
   }, []);
 
 

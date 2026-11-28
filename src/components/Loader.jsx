@@ -47,7 +47,8 @@ const Loader = () => {
       if (!sign) return;
       const p = sign.querySelector('path');
       const c = sign.querySelector('circle');
-      gsap.fromTo(p, { attr: { pathLength: 1 }, strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' });
+      p.setAttribute('pathLength', '1');
+      gsap.fromTo(p, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset', onComplete: () => p.removeAttribute('pathLength') });
       gsap.fromTo(c, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.5, delay: 0.9, ease: 'back.out(3)' });
     };
     const reveal = () => {
@@ -123,10 +124,10 @@ const Loader = () => {
         .to(front, { strokeDashoffset: -half(front), strokeWidth: 1000, x: 900, y: 1800, duration: SWEEP, ease: 'power2.inOut' }, 'pink')
         .to(logo, { opacity: 0, duration: 0.15, ease: 'power1.out' }, `pink+=${SWEEP * 0.2}`)
                 .to(back, { strokeDashoffset: -half(back), strokeWidth: 1000, x: -900, y: 1800, duration: SWEEP, ease: 'power2.inOut' }, `pink+=${SWEEP * 0.25}`)
-        // the page starts its entrance as the violet clears the middle of
-        // the screen, so the hero plays where you can see it
-        .call(reveal, null, `pink+=${SWEEP * 0.6}`)
-        .call(drawNavSign, null, `pink+=${SWEEP * 0.6}`);
+        // like two26, the page's entrance waits until the violet has all
+        // but gone, so every bit of it plays on a clear screen
+        .call(reveal, null, `pink+=${SWEEP * 1.05}`)
+        .call(drawNavSign, null, `pink+=${SWEEP * 1.05}`);
     });
     return () => { killed = true; write.kill(); out?.kill(); };
   }, []);

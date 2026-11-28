@@ -11,8 +11,18 @@ import Cursor from './components/Cursor';
 import Home from './pages/Home';
 import { PAGES } from './content/site';
 
-const Work = lazy(() => import('./pages/Work'));
-const About = lazy(() => import('./pages/About'));
+// Each page's code is fetched as soon as the site is idle, and a page
+// change waits for it before lifting the curtain, so the new page is
+// never mounted half-loaded behind the transition.
+const loadWork = () => import('./pages/Work');
+const loadAbout = () => import('./pages/About');
+const Work = lazy(loadWork);
+const About = lazy(loadAbout);
+const PAGE_CODE = { '/work': loadWork, '/about': loadAbout };
+if (typeof window !== 'undefined') {
+  const warm = () => { loadWork(); loadAbout(); import('./components/CaseSheet'); };
+  window.addEventListener('site:loaded', () => (window.requestIdleCallback || setTimeout)(warm), { once: true });
+}
 const CaseSheet = lazy(() => import('./components/CaseSheet'));
 
 /* Lenis drives the scroll and ScrollTrigger reads from it, on GSAP's clock. */
@@ -25,7 +35,9 @@ const useSmoothScroll = () => {
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    // Keep GSAP's lag smoothing: after a long frame it resumes where it
+    // was instead of jumping every running animation to its end.
+    gsap.ticker.lagSmoothing(500, 33);
     const refresh = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(refresh);
     window.addEventListener('load', refresh);
@@ -68,7 +80,10 @@ const Pages = () => {
     if (pageOf(location.pathname) === pageOf(shown.pathname)) { setShown(location); return; }
     let alive = true;
     (async () => {
-      await curtain.current.cover(labelOf(location.pathname));
+      await Promise.all([
+        curtain.current.cover(labelOf(location.pathname)),
+        PAGE_CODE[pageOf(location.pathname)]?.(),
+      ]);
       if (!alive) return;
       setShown(location);
     })();
@@ -80,9 +95,14 @@ const Pages = () => {
     if (!curtain.current) return;
     window.lenis?.scrollTo(0, { immediate: true, force: true });
     window.scrollTo(0, 0);
+    // Re-measure in one frame, uncover two frames later, so the new
+    // page's mount and measuring are done before the strokes move.
     requestAnimationFrame(() => {
       ScrollTrigger.refresh();
-      if (getComputedStyle(document.querySelector('.cu')).visibility === 'visible') curtain.current.reveal();
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const cu = document.querySelector('.cu');
+        if (cu && getComputedStyle(cu).visibility === 'visible') curtain.current?.reveal();
+      }));
     });
   }, [pageOf(shown.pathname)]); // eslint-disable-line react-hooks/exhaustive-deps
 

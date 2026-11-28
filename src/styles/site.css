@@ -386,13 +386,14 @@ html.is-talking { overflow: hidden; }
 .tk-hand { position: absolute; z-index: 1; bottom: -2%; right: 12vw; width: clamp(200px, 18vw, 290px); transform-origin: 50% 100%; }
 
 /* ---------- Page curtain ---------- */
-.cu { position: fixed; inset: 0; z-index: 1400; visibility: hidden; pointer-events: none; }
+.cu { position: fixed; inset: 0; z-index: 1400; visibility: hidden; pointer-events: none; contain: strict; }
+.cu > svg { will-change: transform; }
 .cu svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .cu path { fill: none; stroke-linecap: round; }
 .cu-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-.cu-in svg { position: static; width: 100%; height: auto; }
 .cu-mask { overflow: hidden; display: block; padding-top: 0.06em; }
 .cu-label { display: block; }
+.cu-in svg { position: static; width: 100%; height: auto; }
 .cu-guy { width: clamp(140px, 14vw, 220px); }
 
 /* ---------- Responsive ---------- */
