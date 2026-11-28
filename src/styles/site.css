@@ -81,7 +81,7 @@ html.is-loading { overflow: hidden; }
 html.is-loading .nav-logo { visibility: hidden; }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; min-height: max(118svh, 760px); padding: 120px var(--gutter) 0; overflow: hidden; }
+.hero { position: relative; min-height: max(100svh, 700px); padding: 120px var(--gutter) 0; overflow: hidden; }
 .hero-title { position: relative; z-index: 1; text-align: center; font-size: clamp(64px, 12.4vw, 220px); }
 .hero-title em { font-style: normal; color: var(--ink); }
 .hero-pill { position: absolute; z-index: 3; }
@@ -528,3 +528,16 @@ html.is-talking { overflow: hidden; }
 }
 .wk[data-look="flat"] .wk-shadow { display: inline; }
 .wk[data-look="flat"] .wk-crease, .wk[data-look="flat"] .wk-strand { display: none; }
+
+/* Hero: the name is the headline, the line under it is the tagline. */
+.hero-tag { position: relative; z-index: 1; margin-top: clamp(10px, 1.4vw, 22px); text-align: center; overflow: hidden; font: 800 clamp(16px, 1.6vw, 26px)/1.1 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); }
+.hero-tag span { display: inline-block; padding: 0.35em 0.9em; border-radius: 99px; background: var(--lime); }
+/* The walker strolls on the right, clear of the name and tagline. */
+.hero-walkers { justify-content: flex-end; padding-right: clamp(24px, 12vw, 220px); bottom: 10.5vw; }
+.hero-w { width: clamp(170px, 15vw, 240px); }
+.hero-meta { top: auto; bottom: calc(12vw + 40px); }
+.hero-meta > *:last-child { display: none; }
+@media (max-width: 960px) {
+  .hero-walkers { justify-content: center; padding-right: 0; }
+  .hero-guy { width: auto; margin-left: 0; }
+}

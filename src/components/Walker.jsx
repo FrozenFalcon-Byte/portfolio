@@ -99,7 +99,7 @@ const SHOULDER = [152, 152];
 const UPPER = 80;
 const FORE = 97;
 const ARM_REST = [-4, 6];
-const ARM_UP = [60, 188.3];
+const ARM_UP = [74, 191];
 /* The shades pivot on the ear; pulled down, they drop and tip. */
 const HINGE = [170, 84];
 const CORNER = [205, 77];
@@ -261,16 +261,16 @@ const Walker = ({ sign = ['AI/ML'], className, style, label = 'An illustrated ma
 
         {/* far forearm, in front of the jacket when raised */}
         <g ref={armFar} style={{ visibility: 'hidden' }}>
-          <path fill="none" stroke="var(--w-line)" strokeWidth="calc(24px + var(--w-lw) * 2)" strokeLinecap="round" />
-          <path fill="none" stroke="var(--w-jacket2)" strokeWidth="24" strokeLinecap="round" />
+          <path fill="none" stroke="var(--w-line)" strokeWidth="calc(19px + var(--w-lw) * 2)" strokeLinecap="round" />
+          <path fill="none" stroke="var(--w-jacket2)" strokeWidth="19" strokeLinecap="round" />
         </g>
 
         {/* head */}
         <g className="wk-head">
           <path d="M162 118 C 150 108, 146 90, 150 74 C 154 58, 170 50, 186 54 C 196 56, 202 64, 203 74 C 204 78, 204 80, 206 82 L 213 96 C 214 99, 211 100, 207 100 C 208 102, 208 104, 205 105 C 207 107, 207 109, 204 110 C 205 114, 203 118, 198 120 C 190 122, 182 120, 176 114 L 168 118 Z" fill="var(--w-skin)" {...LN} />
-          {/* tall pompadour, swept back */}
-          <path d="M200 70 C 205 60, 207 46, 201 36 C 195 27, 178 25, 164 31 C 150 37, 143 54, 145 72 C 146 84, 150 92, 156 99 C 160 92, 162 85, 166 81 L 175 80 L 177 91 L 181 91 C 181 79, 187 71, 200 70 Z" fill="var(--w-hair)" {...LN} />
-          <path className="wk-strand" d="M197 40 C 186 35, 172 37, 162 45 M199 54 C 189 48, 175 50, 165 58 M190 66 C 182 62, 172 64, 166 70" {...THIN} />
+          {/* short crop, a small lift at the front */}
+          <path d="M199 69 C 203 63, 203 55, 197 51 C 187 45, 167 45, 155 54 C 147 61, 145 75, 148 87 C 150 94, 152 98, 156 100 C 159 92, 162 86, 166 82 L 175 81 L 177 90 L 180 90 C 180 80, 186 72, 199 69 Z" fill="var(--w-hair)" {...LN} />
+          <path className="wk-strand" d="M195 53 C 185 50, 172 51, 162 57 M191 63 C 183 59, 173 61, 166 67" {...THIN} />
           {/* ear */}
           <path d="M170 84 C 164 82, 162 94, 166 100 C 168 103, 172 102, 174 98" fill="var(--w-skin)" {...LN} />
           {/* eye and brow, seen over the shades when they come down */}

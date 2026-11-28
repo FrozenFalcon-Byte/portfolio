@@ -28,7 +28,8 @@ export const PAGES = [
 ];
 
 export const HERO = {
-  lines: ['Making AI', 'make sense'],
+  lines: ['Ajinkya', 'Chavan'],
+  tagline: 'Making AI make sense',
   pills: [],
   sign: ['AI/ML'],
 };

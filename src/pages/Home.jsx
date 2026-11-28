@@ -31,7 +31,7 @@ const Hero = () => {
     const pills = el.querySelectorAll('.hero-pill');
     const loops = el.querySelectorAll('.hero-loop path');
     const guy = el.querySelector('.hero-guy');
-    const meta = el.querySelectorAll('.hero-meta > *');
+    const meta = el.querySelectorAll('.hero-meta > *, .hero-tag > span');
     if (reduced()) return undefined;
 
     gsap.set(lines, { yPercent: 115, opacity: 0 });
@@ -77,6 +77,7 @@ const Hero = () => {
       <h1 className="ds-display ds-display--xl hero-title" aria-label={HERO.lines.join(' ')}>
         {HERO.lines.map((l, i) => <span className="ds-line" key={l} aria-hidden="true"><span>{i === 1 ? <em>{l}</em> : l}</span></span>)}
       </h1>
+      <p className="hero-tag"><span>{HERO.tagline}</span></p>
       {HERO.pills.map((p) => (
         <span key={p.text} className={`ds-pill ds-pill--${p.tone} ds-pill--lg hero-pill`} style={{ left: p.x, top: p.y, '--tilt': `${p.tilt}deg` }}>
           <span>{p.text}</span>
@@ -485,7 +486,7 @@ const Faq = () => {
 const Home = () => (
   <>
     <Hero />
-    <CurvedMarquee items={MARQUEE} className="home-cm" />
+    <CurvedMarquee items={MARQUEE} className="home-cm" intro="reveal" />
     <About />
     <Showcase />
     <Selected />
