@@ -99,12 +99,43 @@ const Hero = () => {
 };
 
 /* ---------- About: pinned, read letter by letter ---------- */
-const About = () => (
-  <section className="about" aria-label={ABOUT.label}>
-    <span className="ds-label sec-cap">{ABOUT.label}</span>
-    <CharScrub text={ABOUT.text} pills={ABOUT.pills} className="about-text" />
-  </section>
-);
+/* The paragraph reads in letter by letter while the section is pinned;
+   near the end, four fact cards deal in underneath it. */
+const About = () => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    const cards = el.querySelectorAll('.about-fact');
+    if (reduced()) return undefined;
+    gsap.set(cards, { yPercent: 60, opacity: 0, rotate: (i) => (i % 2 ? 4 : -4) });
+    let shown = false;
+    const show = (on) => {
+      if (on === shown) return;
+      shown = on;
+      gsap.to(cards, on
+        ? { yPercent: 0, opacity: 1, rotate: (i) => [-2, 1.5, -1, 2][i % 4], duration: 0.8, stagger: 0.08, ease: 'back.out(1.6)', overwrite: true }
+        : { yPercent: 60, opacity: 0, duration: 0.35, stagger: 0.04, ease: 'power2.in', overwrite: true });
+    };
+    // CharScrub pins the section for 2200px; the cards come in at 55%.
+    const st = ScrollTrigger.create({ trigger: el, start: 'top top', end: '+=2200', onUpdate: (s) => show(s.progress > 0.55), onLeaveBack: () => show(false) });
+    return () => st.kill();
+  }, []);
+  return (
+    <section ref={ref} className="about" aria-label={ABOUT.label}>
+      <span className="ds-label sec-cap">{ABOUT.label}</span>
+      <CharScrub text={ABOUT.text} pills={ABOUT.pills} className="about-text" />
+      <ul className="about-facts">
+        {ABOUT.facts.map((f) => (
+          <li key={f.k} className={`about-fact about-fact--${f.tone}`}>
+            <span className="about-fact__k">{f.k}</span>
+            <b className="about-fact__v">{f.v}</b>
+            <span className="about-fact__s">{f.s}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
 
 /* ---------- Showcase: two26's slider ----------
    A strip of rounded screenshots running on its own at 1.5px a frame.

@@ -42,7 +42,13 @@ export const ABOUT = {
   pills: [
     { text: 'Professional overthinker', tone: 'violet', tilt: -8, x: '2%', y: '-14%', at: 30 },
     { text: 'Nerding out on agents', tone: 'ink', tilt: 6, x: '68%', y: '42%', at: 64 },
-    { text: 'Allergic to demo-ware', tone: 'lime', tilt: -5, x: '20%', y: '96%', at: 92 },
+    { text: 'Allergic to demo-ware', tone: 'lime', tilt: 5, x: '74%', y: '-12%', at: 92 },
+  ],
+  facts: [
+    { k: 'Now', v: 'AI/ML intern', s: 'Emerson, PMO', tone: 'violet' },
+    { k: 'Studying', v: 'B.Tech AI & ML', s: 'VIIT Pune, class of ’27', tone: 'lime' },
+    { k: 'Shipped', v: '7 projects', s: 'agents, RAG, MCP, apps', tone: 'cyan' },
+    { k: 'Based in', v: 'Pune', s: 'India, open to remote', tone: 'pink' },
   ],
 };
 
