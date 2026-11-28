@@ -65,51 +65,68 @@ export const useMagnet = (ref, { pull = 0.35, inner = 0.15 } = {}) => {
 };
 
 /* ---------- Button ----------
-   Hover: a blob of the fill colour grows out of the exact point the
-   pointer came in through and floods the pill; the label rolls up to
-   its twin; the arrow disc flips its colours and the arrow kicks -45°
-   then springs back. Leaving drains the blob out of the side you left
-   by. The whole pill is magnetic, and squashes when pressed. */
+   Copied from two26.
+   A plain pill is coloured in by hand: a scribble path draws across
+   it while its stroke thickens from 0 to 24, and on leaving the same
+   scribble un-draws 1.4× faster.
+   A pill with an arrow disc floods from the disc: a circle the size of
+   the disc scales 10× from behind it, and the arrow keeps kicking −25°
+   and springing back for as long as you stay. Both are magnetic and
+   squash when pressed. */
+const SCRIBBLE = 'M0 21.5571C0 21.5571 6.56744 2.8501 15.4762 4.44988C25.7691 6.2982 5.66141 21.3471 12.5002 29.1915C22.9246 41.1486 29.3907 -7.93025 42.4603 1.12139C53.3211 8.6432 27.1823 26.7575 37.6982 34.7461C50.754 44.6641 58.0718 -7.92618 67.2619 5.59531C72.4564 13.2381 57.9637 30.3713 67.2619 30.3713C70.8333 30.3713 75 19.753 75 19.753';
 export const Button = ({ to, href, onClick, variant, size, arrow, icon, current, className, children, magnet = true, ...rest }) => {
   const ref = useRef(null);
   useMagnet(magnet ? ref : { current: null });
   useEffect(() => {
     const el = ref.current;
     if (!el || reduced()) return undefined;
-    const blob = el.querySelector('.ds-btn__blob');
-    const arrowEl = el.querySelector('.ds-btn__disc svg');
-    const at = (e) => {
-      const r = el.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
-    };
-    const enter = (e) => {
-      const p = at(e);
-      const d = Math.hypot(Math.max(p.x, p.w - p.x), Math.max(p.y, p.h - p.y)) * 2.1;
-      gsap.set(blob, { left: p.x, top: p.y, width: d, height: d });
-      gsap.fromTo(blob, { scale: 0 }, { scale: 1, duration: 0.6, ease: 'power3.out', overwrite: true });
-      if (arrowEl) gsap.fromTo(arrowEl, { rotate: 0 }, { keyframes: [{ rotate: -45, duration: 0.18, ease: 'power2.out' }, { rotate: 0, duration: 0.9, ease: 'elastic.out(1.2, 0.35)' }], overwrite: true });
-    };
-    const leave = (e) => {
-      const p = at(e);
-      gsap.to(blob, { left: p.x, top: p.y, scale: 0, duration: 0.5, ease: 'power3.inOut', overwrite: true });
-    };
+    const disc = el.querySelector('.ds-btn__disc');
+    const flood = el.querySelector('.ds-btn__flood');
+    const path = el.querySelector('.ds-btn__scribble path');
+    const arrowEl = disc?.querySelector('svg');
+    let enter; let leave; let loop = null; let tl = null;
+    if (disc && flood) {
+      enter = () => {
+        gsap.to(flood, { scale: 10, duration: 0.55, ease: 'power2.out', overwrite: 'auto' });
+        if (arrowEl) {
+          loop?.kill();
+          loop = gsap.timeline({ repeat: -1, repeatDelay: 0.2 })
+            .to(arrowEl, { rotation: -25, duration: 0.22, ease: 'power2.out' })
+            .to(arrowEl, { rotation: 0, duration: 0.4, ease: 'back.out(2.5)' });
+        }
+      };
+      leave = () => {
+        gsap.to(flood, { scale: 0, duration: 0.45, ease: 'power2.inOut', overwrite: 'auto' });
+        loop?.kill(); loop = null;
+        if (arrowEl) gsap.to(arrowEl, { rotation: 0, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
+      };
+    } else if (path) {
+      const len = path.getTotalLength();
+      gsap.set(path, { strokeDasharray: len, strokeDashoffset: len, strokeWidth: 0 });
+      tl = gsap.timeline({ paused: true, defaults: { ease: 'power1.inOut' } })
+        .to(path, { strokeDashoffset: 0, strokeWidth: 24, duration: 0.5 });
+      enter = () => tl.timeScale(1).play();
+      leave = () => tl.timeScale(1.4).reverse();
+    }
     const down = () => gsap.to(el, { scale: 0.94, duration: 0.15, ease: 'power2.out' });
     const up = () => gsap.to(el, { scale: 1, duration: 0.7, ease: 'elastic.out(1.2, 0.4)' });
-    el.addEventListener('pointerenter', enter);
-    el.addEventListener('pointerleave', leave);
+    if (enter) { el.addEventListener('pointerenter', enter); el.addEventListener('pointerleave', leave); }
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
     return () => {
-      el.removeEventListener('pointerenter', enter); el.removeEventListener('pointerleave', leave);
+      if (enter) { el.removeEventListener('pointerenter', enter); el.removeEventListener('pointerleave', leave); }
       el.removeEventListener('pointerdown', down); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+      loop?.kill(); tl?.kill();
     };
   }, []);
   const cls = cx('ds-btn', variant && `ds-btn--${variant}`, size && `ds-btn--${size}`, (arrow || icon) && 'ds-btn--disc', current && 'is-current', className);
   const Icon = icon;
   const inner = (
     <>
-      <span className="ds-btn__blob" aria-hidden="true" />
+      {arrow || icon
+        ? <span className="ds-btn__flood" aria-hidden="true" />
+        : <span className="ds-btn__scribble" aria-hidden="true"><svg viewBox="0 0 75 36" preserveAspectRatio="none" fill="none"><path d={SCRIBBLE} stroke="currentColor" strokeWidth="0" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
       <span className="ds-btn__in" data-magnet-inner>
         <span className="ds-btn__roll"><span>{children}</span><span aria-hidden="true">{children}</span></span>
         {(arrow || icon) && <span className="ds-btn__disc">{Icon ? <Icon size={18} /> : <Arrow size={18} />}</span>}

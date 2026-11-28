@@ -40,7 +40,7 @@ html.lenis, html.lenis body { height: auto; }
 .ds-body { font: 400 17px/1.55 var(--font-body); color: var(--ink); }
 
 /* ---------- Button ----------
-   A pill with a blob of fill that grows from the entry point. */
+   Plain pills are coloured in by a scribble; arrow pills flood from the disc. */
 .ds-btn {
   --btn-bg: var(--tint);
   --btn-fg: var(--ink);
@@ -64,18 +64,14 @@ html.lenis, html.lenis body { height: auto; }
   -webkit-mask-image: -webkit-radial-gradient(white, black); /* keeps the blob clipped to the pill in Safari */
   transition: color 0.35s var(--ease-out);
 }
-.ds-btn__blob {
-  position: absolute; z-index: -1;
-  width: 0; height: 0;
-  border-radius: 50%;
-  background: var(--btn-fill);
-  transform: translate(-50%, -50%) scale(0);
-  pointer-events: none;
-}
+/* plain pill: a scribble coloured in by hand */
+.ds-btn__scribble { position: absolute; inset: 0; z-index: -1; color: var(--btn-fill); pointer-events: none; }
+.ds-btn__scribble svg { width: 100%; height: 100%; overflow: visible; display: block; }
+/* arrow pill: a disc-sized circle that floods out from behind the disc */
+.ds-btn__flood { position: absolute; z-index: -1; top: 50%; right: 7px; border-radius: 50%; background: var(--disc-bg); transform: translateY(-50%) scale(0); pointer-events: none; }
 .ds-btn__in { display: inline-flex; align-items: center; gap: 10px; }
 .ds-btn__roll { position: relative; display: inline-flex; flex-direction: column; height: 1.2em; overflow: hidden; line-height: 1.2; }
 .ds-btn__roll > span { display: block; transition: transform 0.5s var(--ease-out); }
-.ds-btn:hover .ds-btn__roll > span { transform: translateY(-100%); }
 .ds-btn:hover { color: var(--btn-fill-fg); }
 .ds-btn__disc {
   display: grid; place-items: center;
@@ -86,6 +82,11 @@ html.lenis, html.lenis body { height: auto; }
 }
 .ds-btn:hover .ds-btn__disc { background: var(--white); color: var(--btn-fill); }
 .ds-btn--disc { padding-right: 22px; }
+.ds-btn--disc:hover { color: var(--disc-fg); }
+.ds-btn--disc:hover .ds-btn__disc, .ds-btn--violet.ds-btn--disc:hover .ds-btn__disc { background: var(--disc-bg); color: var(--disc-fg); }
+.ds-btn__flood { width: 34px; height: 34px; right: 7px; }
+.ds-btn--lg .ds-btn__flood { width: 46px; height: 46px; right: 9px; }
+.ds-btn--sm .ds-btn__flood { width: 28px; height: 28px; right: 6px; }
 
 .ds-btn--ink { --btn-bg: var(--ink); --btn-fg: var(--white); --disc-bg: var(--violet); }
 .ds-btn--violet { --btn-bg: var(--violet); --btn-fg: var(--white); --btn-fill: var(--ink); --disc-bg: var(--white); --disc-fg: var(--violet); }
