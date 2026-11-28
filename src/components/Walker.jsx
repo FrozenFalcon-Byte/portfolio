@@ -268,9 +268,9 @@ const Walker = ({ sign = ['AI/ML'], className, style, label = 'An illustrated ma
         {/* head */}
         <g className="wk-head">
           <path d="M162 118 C 150 108, 146 90, 150 74 C 154 58, 170 50, 186 54 C 196 56, 202 64, 203 74 C 204 78, 204 80, 206 82 L 213 96 C 214 99, 211 100, 207 100 C 208 102, 208 104, 205 105 C 207 107, 207 109, 204 110 C 205 114, 203 118, 198 120 C 190 122, 182 120, 176 114 L 168 118 Z" fill="var(--w-skin)" {...LN} />
-          {/* short crop, a small lift at the front */}
-          <path d="M199 69 C 203 63, 203 55, 197 51 C 187 45, 167 45, 155 54 C 147 61, 145 75, 148 87 C 150 94, 152 98, 156 100 C 159 92, 162 86, 166 82 L 175 81 L 177 90 L 180 90 C 180 80, 186 72, 199 69 Z" fill="var(--w-hair)" {...LN} />
-          <path className="wk-strand" d="M195 53 C 185 50, 172 51, 162 57 M191 63 C 183 59, 173 61, 166 67" {...THIN} />
+          {/* short sides, the fringe swept forward over the forehead */}
+          <path d="M180 90 L 177 90 L 175 81 L 166 82 C 162 86, 159 92, 156 100 C 152 98, 150 94, 148 87 C 145 75, 147 61, 155 54 C 166 45, 184 41, 199 45 C 208 47, 214 52, 216 59 C 212 58, 208 60, 206 63 C 203 66, 201 68, 200 72 C 190 72, 184 78, 180 90 Z" fill="var(--w-hair)" {...LN} />
+          <path className="wk-strand" d="M211 55 C 197 48, 177 48, 160 56 M205 62 C 192 56, 177 58, 166 66" {...THIN} />
           {/* ear */}
           <path d="M170 84 C 164 82, 162 94, 166 100 C 168 103, 172 102, 174 98" fill="var(--w-skin)" {...LN} />
           {/* eye and brow, seen over the shades when they come down */}
