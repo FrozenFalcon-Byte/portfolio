@@ -506,3 +506,25 @@ html.is-talking { overflow: hidden; }
 .guy.guy--b[data-look="color"] { --g-hair: #5a3420; --g-jacket: #fff; --g-jacket2: #ece6ff; }
 .guy.guy--b[data-look="sketch"] { --g-pants: var(--violet-2); --g-pants2: var(--violet); }
 .guy.guy--b[data-look="tint"] { --g-jacket: #fff; --g-jacket2: #f4f1ff; --g-pants: var(--violet-2); --g-pants2: #a98bff; }
+
+/* ---------- The hero walker's four looks (Walker.jsx, 1.2s each) ---------- */
+.wk {
+  --w-line: var(--ink); --w-lw: 2.2px; --w-ink: var(--ink);
+  --w-skin: #fff; --w-hair: #fff; --w-pants: #fff; --w-pants2: #fff;
+  --w-jacket: var(--violet); --w-jacket2: var(--violet); --w-shoe: var(--ink); --w-sole: #fff;
+  --w-board: #fff; --w-sign: var(--violet);
+}
+.wk .wk-hatch, .wk .wk-shadow { display: none; }
+.wk[data-look="color"] {
+  --w-skin: #e3ad86; --w-hair: #6a3a22; --w-pants2: #efeaf8; --w-jacket2: #5124d6;
+}
+.wk[data-look="color"] .wk-shadow { display: inline; }
+.wk[data-look="sketch"] { --w-lw: 1.6px; --w-line: #1d0a55; --w-jacket: #7d52ff; --w-shoe: #fff; }
+.wk[data-look="sketch"] .wk-fig { filter: var(--w-rough); }
+.wk[data-look="sketch"] .wk-hatch { display: inline; }
+.wk[data-look="flat"] {
+  --w-lw: 0px; --w-skin: #e9b48f; --w-hair: #1e1418; --w-pants: #fff; --w-pants2: #c9b6ff;
+  --w-jacket2: #5124d6; --w-shoe: #2a1a1e; --w-sole: #2a1a1e; --w-board: #d8c9ff; --w-sign: #fff;
+}
+.wk[data-look="flat"] .wk-shadow { display: inline; }
+.wk[data-look="flat"] .wk-crease, .wk[data-look="flat"] .wk-strand { display: none; }

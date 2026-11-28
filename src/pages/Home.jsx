@@ -4,7 +4,8 @@ import { gsap, ScrollTrigger, reduced, scoped } from '../lib/motion';
 import { ABOUT, FAQ, HERO, MARQUEE, RECORDS, STACK } from '../content/site';
 import { PROJECTS } from '../content/projects';
 import { Button, Check, CharScrub, CurvedMarquee, Display, Pill } from '../ds';
-import Character, { Napper } from '../components/Character';
+import { Napper } from '../components/Character';
+import Walker from '../components/Walker';
 import Glyph from '../components/Glyph';
 import { ProjectSelector } from '../components/Reel';
 
@@ -90,7 +91,7 @@ const Hero = () => {
       {/* The walker under the title, like the reference's hero, drawn by
           us; his board says AI/ML. */}
       <div className="hero-guy hero-walkers" aria-hidden="true">
-        <Character pose="sign" sign={HERO.sign} speedRef={speed} className="hero-w" />
+        <Walker sign={HERO.sign} speedRef={speed} className="hero-w" />
       </div>
     </section>
   );
