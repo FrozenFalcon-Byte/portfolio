@@ -20,9 +20,13 @@
   --skin-2: #b57a55;
 
   /* type */
-  --font-display: "Sofia Sans Extra Condensed Variable", "Sofia Sans Extra Condensed", Impact, "Arial Narrow", sans-serif;
-  --font-cond: "Sofia Sans Condensed Variable", "Sofia Sans Condensed", "Arial Narrow", sans-serif;
-  --font-body: "Geist Variable", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Type after two26: a condensed, slightly quirky grotesque for display
+     (they use MD Nichrome; Bricolage Grotesque narrowed to 75% is the
+     free match) and a plain neo-grotesque for text (they use Neue
+     Montreal; Host Grotesk is the free match). */
+  --font-display: "Bricolage Grotesque Variable", "Arial Narrow", sans-serif;
+  --font-cond: "Bricolage Grotesque Variable", "Arial Narrow", sans-serif;
+  --font-body: "Host Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, Menlo, monospace;
 
   /* spacing */

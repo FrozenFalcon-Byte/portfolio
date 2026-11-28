@@ -1,8 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
-import '@fontsource-variable/sofia-sans-condensed/wght.css';
-import '@fontsource-variable/geist';
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/host-grotesk';
 import '@fontsource-variable/geist-mono';
 import './styles/tokens.css';
 import './styles/ds.css';
