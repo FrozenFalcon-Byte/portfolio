@@ -168,7 +168,7 @@ const Selected = () => (
    record cards. The next card rises from the back of the pile, lands
    in front of you, then flies past over your shoulder as the one after
    comes forward. The stage leans toward the pointer and a glare slides
-   over the front card; a huge index number and a rail track progress.
+   over the front card; a huge index number tracks progress.
    Back and Next scroll to the neighbouring card. */
 const Records = () => {
   const ref = useRef(null);
@@ -181,7 +181,6 @@ const Records = () => {
     const cards = Array.from(el.querySelectorAll('.rc-card'));
     const scene = el.querySelector('.rc-scene');
     const glare = el.querySelector('.rc-glare');
-    const fill = el.querySelector('.rc-rail i');
     const big = el.querySelector('.rc-big');
     const place = (p) => {
       cards.forEach((c, i) => {
@@ -201,7 +200,6 @@ const Records = () => {
         c.style.zIndex = String(100 - Math.round(Math.abs(d) * 10) + (d < 0 ? 50 : 0));
         c.style.filter = d > 0.05 ? `brightness(${(1 - Math.min(d, 3) * 0.12).toFixed(2)})` : 'none';
       });
-      fill.style.transform = `scaleY(${(p / (n - 1)).toFixed(3)})`;
       const idx = Math.max(0, Math.min(n - 1, Math.round(p)));
       big.textContent = String(idx + 1).padStart(2, '0');
       setTop(idx);
@@ -277,7 +275,6 @@ const Records = () => {
               <span className="rc-glare" aria-hidden="true" />
             </div>
           </div>
-          <div className="rc-rail" aria-hidden="true"><i /></div>
         </div>
       </div>
     </section>

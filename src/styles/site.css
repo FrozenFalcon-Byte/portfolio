@@ -553,7 +553,7 @@ html.is-talking { overflow: hidden; }
 .rc { position: relative; }
 .rc-pin { height: 100svh; padding: clamp(12px, 2vh, 24px) var(--gutter); display: flex; }
 .rc-panel {
-  position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) 24px; gap: clamp(20px, 3vw, 48px); align-items: center;
+  position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(20px, 3vw, 48px); align-items: center;
   padding: clamp(28px, 4.4vw, 72px); border-radius: 40px; overflow: hidden; color: var(--white);
   background: radial-gradient(90% 80% at 75% 40%, #7b4dff 0%, var(--violet) 45%, #4a17d9 100%);
   transform-origin: 50% 100%;
@@ -584,11 +584,8 @@ html.is-talking { overflow: hidden; }
 .rc-stamp { position: absolute; right: 18px; bottom: 16px; padding: 6px 10px; border: 2px solid currentColor; border-radius: 8px; transform: rotate(-8deg); font: 800 11px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.35; }
 .rc-glare { position: absolute; left: 50%; top: 50%; width: min(440px, 92%); height: 64%; margin: calc(min(440px, 92%) * -0.62) 0 0 calc(min(440px, 92%) / -2); border-radius: 28px; pointer-events: none; z-index: 400;
   background: radial-gradient(40% 50% at var(--gx, 30%) var(--gy, 20%), rgba(255, 255, 255, 0.45), transparent 70%); mix-blend-mode: soft-light; transform: translateZ(2px); }
-.rc-rail { position: relative; z-index: 2; align-self: center; width: 4px; height: 50%; border-radius: 4px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
-.rc-rail i { position: absolute; inset: 0; background: var(--lime); transform-origin: 50% 0; transform: scaleY(0); }
 @media (max-width: 960px) {
   .rc-panel { grid-template-columns: 1fr; align-content: start; }
-  .rc-rail { display: none; }
   .rc-stage { height: 56svh; }
   .rc-copy .ds-display { font-size: clamp(40px, 11vw, 64px); }
   .rc-copy .recs-note { display: none; }
