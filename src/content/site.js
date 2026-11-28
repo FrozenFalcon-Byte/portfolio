@@ -5,7 +5,7 @@
 export const PERSON = {
   first: 'Ajinkya',
   last: 'Chavan',
-  role: 'AI/ML engineer',
+  role: 'AI/ML intern',
   email: 'frozenfalcon8494@gmail.com',
   where: 'Pune, India',
   city: 'Pune',

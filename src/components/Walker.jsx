@@ -252,11 +252,11 @@ const Walker = ({ sign = ['AI/ML'], className, style, label = 'An illustrated ma
         {/* neck */}
         <path d="M166 106 L 163 136 L 187 138 L 185 110 Z" fill="var(--w-skin)" {...LN} />
 
-        <g transform="translate(158 0) scale(1.2 1) translate(-158 0)">
+        <g>
         {/* jacket: boxy, long, a high collar, placket and hem */}
-        <path d="M160 134 C 144 136, 128 144, 124 164 C 120 190, 120 250, 118 300 L 116 380 C 140 388, 178 388, 201 380 L 199 300 C 199 250, 199 190, 195 160 C 193 146, 186 138, 176 136 Z" fill="var(--w-jacket)" {...LN} />
-        <path d="M195 172 L 200 378 M118 366 C 142 373, 178 373, 200 366" {...THIN} />
-        <path className="wk-shadow" d="M124 170 C 121 220, 121 300, 119 378 L 132 380 C 134 300, 134 220, 136 172 Z" fill="var(--w-jacket2)" />
+        <path d="M160 132 C 146 134, 134 144, 131 162 C 128 200, 128 300, 127 382 C 150 390, 182 390, 205 382 L 202 300 C 201 240, 200 180, 196 158 C 194 146, 188 138, 180 134 Z" fill="var(--w-jacket)" {...LN} />
+        <path d="M197 172 L 203 378 M128 368 C 150 375, 182 375, 204 368" {...THIN} />
+        <path className="wk-shadow" d="M131 170 C 129 220, 129 300, 128 380 L 140 382 C 141 300, 141 220, 143 172 Z" fill="var(--w-jacket2)" />
         <path d="M156 140 C 156 128, 160 120, 168 119 L 189 123 C 193 129, 193 137, 191 144 C 177 150, 163 149, 156 142 Z" fill="var(--w-jacket)" {...LN} />
         <path d="M162 132 C 170 136, 182 137, 190 133" {...THIN} />
 
@@ -272,7 +272,7 @@ const Walker = ({ sign = ['AI/ML'], className, style, label = 'An illustrated ma
         <g className="wk-head">
           <path d="M162 118 C 150 108, 146 90, 150 74 C 154 58, 170 50, 186 54 C 196 56, 202 64, 203 74 C 204 78, 204 80, 206 82 L 213 96 C 214 99, 211 100, 207 100 C 208 102, 208 104, 205 105 C 207 107, 207 109, 204 110 C 205 114, 203 118, 198 120 C 190 122, 182 120, 176 114 L 168 118 Z" fill="var(--w-skin)" {...LN} />
           {/* thick hair, the fringe pushed forward past the forehead */}
-          <path d="M180 92 L 176 92 L 174 82 L 165 83 C 161 88, 158 94, 156 102 C 148 98, 143 88, 143 76 C 142 58, 152 42, 170 37 C 186 33, 204 36, 214 44 C 222 50, 225 58, 221 66 C 219 70, 213 72, 209 70 C 207 67, 204 66, 202 68 C 196 70, 188 74, 184 80 C 182 84, 181 88, 180 92 Z" fill="var(--w-hair)" {...LN} />
+          <path d="M180 92 L 176 92 L 174 82 L 165 83 C 161 88, 158 94, 156 102 C 150 98, 146 88, 146 76 C 146 58, 154 43, 170 38 C 186 33, 204 36, 214 44 C 222 50, 225 58, 221 66 C 219 70, 213 72, 209 70 C 207 67, 204 66, 202 68 C 196 70, 188 74, 184 80 C 182 84, 181 88, 180 92 Z" fill="var(--w-hair)" {...LN} />
           {/* ear */}
           <path d="M170 84 C 164 82, 162 94, 166 100 C 168 103, 172 102, 174 98" fill="var(--w-skin)" {...LN} />
           {/* eye and brow, seen over the shades when they come down */}
@@ -302,7 +302,7 @@ const Walker = ({ sign = ['AI/ML'], className, style, label = 'An illustrated ma
             <rect x="68" y="196" width="200" height="134" rx="2" fill="var(--w-board)" {...LN} />
             <text x="168" y="292" textAnchor="middle" fill="var(--w-sign)" style={{ font: '800 80px var(--font-display)', letterSpacing: '-0.02em', textTransform: 'uppercase' }}>{sign[0]}</text>
           </g>
-          <g transform="translate(170 0) scale(1.22 1) translate(-170 0)">
+          <g transform="translate(170 0) scale(1.12 1) translate(-170 0)">
           <path d="M152 148 C 150 190, 156 250, 164 312 L 191 312 C 189 254, 187 196, 187 154 C 183 140, 160 140, 152 148 Z" fill="var(--w-jacket)" {...LN} />
           <path className="wk-shadow" d="M152 150 C 150 190, 155 250, 162 310 L 170 310 C 164 250, 160 190, 162 146 Z" fill="var(--w-jacket2)" />
           <path d="M165 300 L 190 300 M170 232 q 7 4 15 0" {...THIN} />

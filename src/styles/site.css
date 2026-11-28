@@ -558,3 +558,67 @@ html.is-talking { overflow: hidden; }
 @media (max-width: 960px) { .about-facts { grid-template-columns: 1fr 1fr; } }
 /* The walker strolls along the top of the marquee band, not behind it. */
 .hero { z-index: 5; }
+
+/* ---------- What I work with: a box of loose parts (SkillPit.jsx) ---------- */
+.pit { position: relative; padding: clamp(90px, 12vh, 140px) var(--gutter) clamp(60px, 8vh, 100px); background: var(--paper); }
+.pit-head { display: grid; grid-template-columns: 31% 1fr auto; align-items: end; gap: 24px; margin-bottom: clamp(20px, 3vh, 36px); }
+.pit-head .ds-label { align-self: start; padding-top: 0.5em; }
+.pit-h { color: var(--ink); font-size: clamp(56px, 6.6vw, 112px); }
+.pit-note { max-width: 32ch; font: 600 16px/1.35 var(--font-cond); color: var(--muted); }
+.pit-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.pit-chip {
+  display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; border-radius: 99px;
+  border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+  font: 700 16px/1 var(--font-cond); cursor: pointer;
+  transition: transform 0.35s cubic-bezier(.34,1.56,.64,1), background 0.25s, box-shadow 0.25s;
+}
+.pit-chip i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); background: var(--tone); }
+.pit-chip span { font: 500 12px/1 var(--font-mono); opacity: 0.6; }
+.pit-chip:hover { transform: translateY(-3px) rotate(-2deg); box-shadow: 0 5px 0 var(--ink); }
+.pit-chip.is-on { background: var(--tone); box-shadow: 0 5px 0 var(--ink); transform: translateY(-3px); }
+.pit-chip--lime { --tone: var(--lime); } .pit-chip--violet { --tone: var(--violet); } .pit-chip--cyan { --tone: var(--cyan); }
+.pit-chip--pink { --tone: var(--pink); } .pit-chip--white { --tone: var(--white); }
+.pit-chip--violet.is-on { color: var(--white); }
+.pit-chip--shake { margin-left: auto; background: var(--ink); color: var(--white); }
+.pit-chip--shake:hover { animation: pit-wobble 0.4s linear infinite; box-shadow: none; }
+@keyframes pit-wobble { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+
+.pit-box {
+  position: relative; height: clamp(460px, 70vh, 700px); border-radius: 36px; overflow: hidden;
+  background: var(--ink); box-shadow: inset 0 -30px 60px rgba(0, 0, 0, 0.35), inset 0 0 0 2px var(--ink);
+  touch-action: pan-y; user-select: none; cursor: grab;
+}
+.pit-box:active { cursor: grabbing; }
+.pit-box::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 0%, rgba(102, 48, 255, 0.35), transparent 60%); pointer-events: none; }
+.pit-hint { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); font: 500 12px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.4); }
+.pit-list { position: absolute; inset: 0; }
+.pit-pill {
+  position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; will-change: transform;
+  padding: 12px 22px; border-radius: 99px; border: 2px solid var(--ink);
+  font: 800 clamp(16px, 1.35vw, 22px)/1 var(--font-cond); color: var(--ink); background: var(--tone);
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.14);
+  transition: opacity 0.3s, filter 0.3s;
+}
+.pit-pill.is-big { padding: 18px 30px; font: 900 clamp(24px, 2.2vw, 38px)/0.9 var(--font-display); text-transform: uppercase; }
+.pit-pill.is-in { opacity: 1; }
+.pit-pill.is-dim { opacity: 0.22; filter: grayscale(1); }
+.pit-pill--lime { --tone: var(--lime); } .pit-pill--violet { --tone: var(--violet); color: var(--white); }
+.pit-pill--cyan { --tone: var(--cyan); } .pit-pill--pink { --tone: var(--pink); } .pit-pill--white { --tone: var(--white); }
+.pit-info {
+  position: absolute; z-index: 3; width: 280px; padding: 18px 20px; border-radius: 20px;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 0 8px 0 var(--lime);
+  animation: pit-pop 0.45s cubic-bezier(.34,1.56,.64,1);
+}
+.pit-info__k { font: 500 11px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pit-info b { display: block; margin: 6px 0; font: 900 32px/0.9 var(--font-display); text-transform: uppercase; }
+.pit-info p { font: 600 16px/1.3 var(--font-cond); }
+.pit-info button { position: absolute; right: 12px; top: 10px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--paper-3); color: var(--ink); font-size: 18px; cursor: pointer; }
+@keyframes pit-pop { from { transform: scale(0.6) rotate(-6deg); opacity: 0; } }
+.pit-box.is-static .pit-list { position: relative; display: flex; flex-wrap: wrap; gap: 10px; padding: 70px 24px 24px; }
+.pit-box.is-static .pit-pill { position: static; opacity: 1; }
+.pit-box.is-static { height: auto; }
+@media (max-width: 960px) {
+  .pit-head { grid-template-columns: 1fr; }
+  .pit-chip--shake { margin-left: 0; }
+  .pit-box { height: 520px; }
+}

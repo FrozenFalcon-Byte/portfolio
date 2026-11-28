@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { gsap, ScrollTrigger, reduced, scoped } from '../lib/motion';
-import { ABOUT, FAQ, HERO, MARQUEE, RECORDS, STACK } from '../content/site';
+import { ABOUT, FAQ, HERO, MARQUEE, RECORDS } from '../content/site';
 import { PROJECTS } from '../content/projects';
 import { Button, Check, CharScrub, CurvedMarquee, Display, Pill } from '../ds';
 import { Napper } from '../components/Character';
 import Walker from '../components/Walker';
 import Glyph from '../components/Glyph';
 import { ProjectSelector } from '../components/Reel';
+import SkillPit from '../components/SkillPit';
 
 /* ------------------------------------------------------------------
    Hero, on two26's timeline. Nothing is on the page until the loader's
@@ -85,7 +86,7 @@ const Hero = () => {
       ))}
 
       <div className="hero-meta">
-        <span>AI/ML engineer at Emerson</span>
+        <span>AI/ML intern at Emerson</span>
         <span>B.Tech AI &amp; ML, class of ’27</span>
       </div>
 
@@ -207,196 +208,6 @@ const Selected = () => (
     </div>
   </section>
 );
-
-/* ---------- What I work with: the stack as a neural network ----------
-   The skills are laid out as a small network, the way they actually get
-   used: languages feed the GenAI and ML layer, which feeds the web
-   layer, then cloud, then tooling, and everything ends in one output
-   node. Each skill is a node; the canvas behind draws every connection
-   between neighbouring layers, each with its own weight (thickness).
-
-   The section is tall with a sticky stage, and the scroll runs a forward pass: signals leave
-   the input layer, travel each connection as a bright pulse and switch
-   on the next layer's nodes (they pop and fill) as they arrive, until
-   the output lights up. After that the net stays alive: pulses keep
-   firing along random connections. Hovering a skill lights up all its
-   connections. Phones get the layers as stacked groups, no canvas. */
-const Journey = () => {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    const stage = el.querySelector('.sk-stage');
-    const cv = el.querySelector('.sk-canvas');
-    const ctx = cv.getContext('2d');
-    const cols = Array.from(el.querySelectorAll('.sk-col'));
-    const nodeEls = cols.map((c) => Array.from(c.querySelectorAll('.sk-node')));
-    const wide = () => window.matchMedia('(min-width: 961px)').matches;
-    if (reduced()) { el.classList.add('is-static'); return undefined; }
-    const css = getComputedStyle(document.documentElement);
-    const VIOLET = css.getPropertyValue('--violet').trim() || '#6630ff';
-    const LIME = css.getPropertyValue('--lime').trim() || '#62f740';
-
-    let W = 0; let H = 0; let dpr = 1;
-    let nodes = []; let edges = [];
-    const pass = { p: 0 };
-    let hover = null;
-    let live = false;
-    const sparks = [];
-    let st; let tl; const solo = [];
-    const L = cols.length;
-
-    const kill = () => { tl?.scrollTrigger?.kill(); tl?.kill(); st?.kill(); solo.forEach((t) => { t.scrollTrigger?.kill(); t.kill(); }); solo.length = 0; };
-    const rnd = (i) => { const v = Math.sin(i * 91.17) * 10000; return v - Math.floor(v); };
-
-    const measure = () => {
-      const B = stage.getBoundingClientRect();
-      W = B.width; H = B.height;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      nodes = nodeEls.map((list, li) => list.map((n) => {
-        const r = n.getBoundingClientRect();
-        return { el: n, li, x: r.left - B.left, r: r.right - B.left, y: r.top + r.height / 2 - B.top };
-      }));
-      edges = [];
-      let k = 0;
-      for (let li = 0; li < L - 1; li++) {
-        nodes[li].forEach((a) => nodes[li + 1].forEach((b) => {
-          k += 1;
-          edges.push({ a, b, li, w: 0.6 + rnd(k) * 2.4, phase: rnd(k * 3) });
-        }));
-      }
-    };
-
-    const curve = (e, t) => {
-      // a horizontal S from a's right edge to b's left edge
-      const x0 = e.a.r + 4; const y0 = e.a.y; const x3 = e.b.x - 4; const y3 = e.b.y;
-      const mx = (x0 + x3) / 2;
-      if (t == null) { ctx.moveTo(x0, y0); ctx.bezierCurveTo(mx, y0, mx, y3, x3, y3); return null; }
-      const u = 1 - t;
-      return {
-        x: u * u * u * x0 + 3 * u * u * t * mx + 3 * u * t * t * mx + t * t * t * x3,
-        y: u * u * u * y0 + 3 * u * u * t * y0 + 3 * u * t * t * y3 + t * t * t * y3,
-      };
-    };
-
-    const paint = (time) => {
-      if (!W) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      ctx.lineCap = 'round';
-      const f = pass.p * (L - 1); // how far the pass has got, in layers
-      edges.forEach((e) => {
-        const lit = hover && (e.a.el === hover || e.b.el === hover);
-        const done = f >= e.li + 1;
-        ctx.beginPath(); curve(e);
-        ctx.lineWidth = lit ? e.w + 1.5 : e.w;
-        ctx.strokeStyle = lit ? VIOLET : done ? 'rgba(102, 48, 255, 0.28)' : 'rgba(102, 48, 255, 0.09)';
-        ctx.stroke();
-        // the pass's pulse on this connection
-        const t = f - e.li;
-        if (t > 0 && t < 1) {
-          const q = curve(e, Math.min(1, t * (0.85 + e.phase * 0.3)));
-          ctx.fillStyle = VIOLET;
-          ctx.beginPath(); ctx.arc(q.x, q.y, 2.2 + e.w * 0.6, 0, Math.PI * 2); ctx.fill();
-        }
-      });
-      // after the pass, the net keeps firing
-      if (pass.p >= 0.999) {
-        if (sparks.length < 14 && Math.random() < 0.18) {
-          const e = edges[Math.floor(Math.random() * edges.length)];
-          sparks.push({ e, t0: time, d: 700 + Math.random() * 600 });
-        }
-      }
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const sp = sparks[i]; const t = (time - sp.t0) / sp.d;
-        if (t >= 1) { sparks.splice(i, 1); continue; }
-        const q = curve(sp.e, t);
-        ctx.fillStyle = LIME; ctx.strokeStyle = VIOLET; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      }
-    };
-
-    const setOn = () => {
-      const f = pass.p * (L - 1);
-      nodes.forEach((list, li) => list.forEach((n) => {
-        const on = f >= li - 0.02;
-        if (on !== n.on) {
-          n.on = on;
-          n.el.classList.toggle('is-on', on);
-          if (on) gsap.fromTo(n.el, { scale: 0.7 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
-        }
-      }));
-    };
-
-    const build = () => {
-      kill();
-      nodes.flat().forEach((n) => { n.on = undefined; });
-      if (!wide()) {
-        cv.width = cv.height = 0; W = 0;
-        nodeEls.flat().forEach((n) => n.classList.add('is-on'));
-        cols.forEach((c) => solo.push(gsap.fromTo(c.querySelectorAll('.sk-node'), { scale: 0 }, {
-          scale: 1, duration: 0.5, stagger: 0.04, ease: 'back.out(2.5)',
-          scrollTrigger: { trigger: c, start: 'top 85%', toggleActions: 'play none none reverse' },
-        })));
-        return;
-      }
-      measure();
-      tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: el, start: 'top top', end: 'bottom bottom', scrub: 1,
-          onUpdate: () => { setOn(); },
-        },
-      });
-      tl.to(pass, { p: 1, ease: 'none', duration: 1 });
-      setOn();
-      paint(0);
-    };
-
-    const tick = (time) => { if (live) paint(time * 1000); };
-    gsap.ticker.add(tick);
-    st = null;
-    const vis = ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: (self) => { live = self.isActive; } });
-
-    const over = (e) => { const n = e.target.closest?.('.sk-node'); hover = n || null; };
-    stage.addEventListener('pointerover', over);
-    stage.addEventListener('pointerleave', () => { hover = null; });
-
-    let raf = 0;
-    const rebuild = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { build(); ScrollTrigger.refresh(); }); };
-    (document.fonts?.ready ?? Promise.resolve()).then(rebuild);
-    window.addEventListener('resize', rebuild);
-    return () => {
-      window.removeEventListener('resize', rebuild); cancelAnimationFrame(raf);
-      kill(); vis.kill(); gsap.ticker.remove(tick); stage.removeEventListener('pointerover', over);
-    };
-  }, []);
-
-  const layers = [...STACK, { title: 'Output', items: ['Agents that actually work'], out: true }];
-  return (
-    <section ref={ref} className="sk" aria-labelledby="sk-h">
-      <div className="sk-sticky">
-      <div className="sk-head">
-        <span className="ds-label">What I work with</span>
-        <h2 id="sk-h" className="ds-display sk-h">This is<br />my stack</h2>
-        <p className="sk-note">Read it like a network: each layer feeds the next. Scroll to run it; hover a skill to see what it connects to.</p>
-      </div>
-      <div className="sk-stage">
-        <canvas className="sk-canvas" aria-hidden="true" />
-        {layers.map((l) => (
-          <div key={l.title} className={`sk-col${l.out ? ' sk-col--out' : ''}`}>
-            <span className="sk-layer">{l.title}</span>
-            <ul>
-              {l.items.map((it) => (
-                <li key={it}><span className="sk-node" data-cursor={l.out ? 'That’s the goal' : l.title}>{it}</span></li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-      </div>
-    </section>
-  );
-};
 
 /* ---------- Records: two26's testimonial stack, with real records ----------
    A violet panel holding a pile of cards, each at its own tilt. Next
@@ -521,7 +332,7 @@ const Home = () => (
     <About />
     <Showcase />
     <Selected />
-    <Journey />
+    <SkillPit />
     <Records />
     <Faq />
   </>
