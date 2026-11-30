@@ -5,8 +5,10 @@ gsap.registerPlugin(ScrollTrigger);
 
 export { gsap, ScrollTrigger };
 
+// Still motion: the OS asks for it, or the reader picked it in Settings.
 export const reduced = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  typeof window !== 'undefined'
+  && (window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'still');
 
 export const EASE = {
   out: 'expo.out',

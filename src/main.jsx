@@ -6,6 +6,7 @@ import '@fontsource-variable/geist-mono';
 import './styles/tokens.css';
 import './styles/ds.css';
 import './styles/site.css';
+import './styles/more.css';
 import App from './App.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(

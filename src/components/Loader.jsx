@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { gsap, reduced } from '../lib/motion';
 import { ui } from '../lib/ui';
 import { SIGN } from '../ds';
+import { loaderWanted } from '../lib/prefs';
 
 /* ------------------------------------------------------------------
    The loader, after two26's.
@@ -63,7 +64,7 @@ const Loader = () => {
       new Promise((r) => setTimeout(r, 6000)),
     ]);
 
-    if (reduced()) {
+    if (reduced() || !loaderWanted()) {
       ready.then(() => { reveal(); gsap.to(el, { opacity: 0, duration: 0.3, onComplete: finish }); });
       return undefined;
     }

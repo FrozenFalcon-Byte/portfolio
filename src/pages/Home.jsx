@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Systems from '../components/Systems';
+import Pair from '../components/Pair';
+import Ask from '../components/Ask';
 import { useNavigate } from 'react-router-dom';
 import { gsap, ScrollTrigger, reduced, scoped } from '../lib/motion';
 import { ABOUT, FAQ, HERO, MARQUEE, RECORDS } from '../content/site';
@@ -250,10 +253,13 @@ const Home = () => {
     <Hero />
     <CurvedMarquee items={MARQUEE} className="home-cm" intro="reveal" />
     <About />
+    <Systems />
     <Selected />
+    <Pair />
     <StackShelf />
     <Records />
     <Faq />
+    <Ask />
   </>
   );
 };

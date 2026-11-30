@@ -25,6 +25,10 @@ export const PAGES = [
   { path: '/', label: 'Home', nav: false },
   { path: '/work', label: 'Work', nav: true },
   { path: '/about', label: 'About me', nav: true },
+  { path: '/story', label: 'Story', nav: true },
+  { path: '/lab', label: 'Lab', nav: true },
+  { path: '/experience', label: 'Emerson', nav: false },
+  { path: '/settings', label: 'Settings', nav: false },
 ];
 
 export const HERO = {

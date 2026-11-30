@@ -10,17 +10,29 @@ import TalkOverlay from './components/TalkOverlay';
 import Cursor from './components/Cursor';
 import Home from './pages/Home';
 import { PAGES } from './content/site';
+import { getPrefs, usePrefs } from './lib/prefs';
 
 // Each page's code is fetched as soon as the site is idle, and a page
 // change waits for it before lifting the curtain, so the new page is
 // never mounted half-loaded behind the transition.
 const loadWork = () => import('./pages/Work');
 const loadAbout = () => import('./pages/About');
+const loadStory = () => import('./pages/Story');
+const loadLab = () => import('./pages/Lab');
+const loadExperience = () => import('./pages/Experience');
+const loadSettings = () => import('./pages/Settings');
 const Work = lazy(loadWork);
 const About = lazy(loadAbout);
-const PAGE_CODE = { '/work': loadWork, '/about': loadAbout };
+const Story = lazy(loadStory);
+const Lab = lazy(loadLab);
+const Experience = lazy(loadExperience);
+const Settings = lazy(loadSettings);
+const PAGE_CODE = {
+  '/work': loadWork, '/about': loadAbout, '/story': loadStory, '/lab': loadLab,
+  '/experience': loadExperience, '/settings': loadSettings,
+};
 if (typeof window !== 'undefined') {
-  const warm = () => { loadWork(); loadAbout(); import('./components/CaseSheet'); };
+  const warm = () => { Object.values(PAGE_CODE).forEach((load) => load()); import('./components/CaseSheet'); };
   window.addEventListener('site:loaded', () => (window.requestIdleCallback || setTimeout)(warm), { once: true });
 }
 const CaseSheet = lazy(() => import('./components/CaseSheet'));
@@ -30,7 +42,7 @@ const useSmoothScroll = () => {
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     if (reduced()) return undefined;
-    const lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)) });
+    const lenis = new Lenis({ smoothWheel: getPrefs().smooth === 'on', duration: 1.2, easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)) });
     window.lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time) => lenis.raf(time * 1000);
@@ -50,6 +62,7 @@ const useSmoothScroll = () => {
 const pageOf = (path) => {
   if (path.startsWith('/work')) return '/work';
   if (path === '/contact') return '/';
+  if (path.startsWith('/experience')) return '/experience';
   return path;
 };
 const labelOf = (path) => PAGES.find((p) => p.path === pageOf(path))?.label ?? 'Lost?';
@@ -118,6 +131,11 @@ const Pages = () => {
             <Route path="/work" element={<Work />} />
             <Route path="/work/:id" element={<Work />} />
             <Route path="/about" element={<About />} />
+            <Route path="/story" element={<Story />} />
+            <Route path="/lab" element={<Lab />} />
+            <Route path="/experience" element={<Experience />} />
+            <Route path="/experience/pmo" element={<Experience />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
@@ -139,6 +157,7 @@ const Pages = () => {
 
 const App = () => {
   useSmoothScroll();
+  const { cursor } = usePrefs();
   useEffect(() => {
     const on = () => document.documentElement.classList.add('is-revealed');
     window.addEventListener('site:reveal', on);
@@ -151,7 +170,7 @@ const App = () => {
       <Nav />
       <Pages />
       <TalkOverlay />
-      <Cursor />
+      {cursor === 'drawn' && <Cursor />}
     </BrowserRouter>
   );
 };
