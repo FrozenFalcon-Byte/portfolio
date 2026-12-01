@@ -1,91 +1,112 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LAB } from '../content/more';
 import { PROJECTS } from '../content/projects';
-import { Button, Display, DrawPath, Pill } from '../ds';
-import { gsap, reduced } from '../lib/motion';
+import { Button } from '../ds';
+import { gsap, ScrollTrigger, reduced } from '../lib/motion';
+import { createMetro } from '../lib/metro';
 import { ui } from '../lib/ui';
 
 /* ------------------------------------------------------------------
-   /lab: the workshop (v1's isometric town, redrawn flat).
+   /lab: the line (madegood.space's scroll-to-rebuild-the-house).
 
-   Story is about time; this page is about structure. Every build is a
-   building on its own lot, and each floor is one layer of how the
-   thing actually works, bottom up: FinMCP is a ledger with an MCP
-   server on it and its clients on top; Swarm is four agent huts and a
-   human at the gate. The floors drop in one by one, from the ground,
-   as each lot comes on screen. The last lot is empty.
+   One pinned screen. On the right, a metro station drawn in thin ink
+   lines; on the left, the chapter you are on. Scroll couples a train
+   together: every build is a carriage that drops onto the rails, the
+   camera moves along to it and its roof lifts to show what is inside.
+   The layers listed beside it are how that build actually works,
+   bottom up. The last stop is a dashed outline: the carriage nobody
+   has built yet. A segment per chapter fills along the bottom.
    ------------------------------------------------------------------ */
 const SITES = LAB.map((s) => ({ ...s, p: PROJECTS.find((p) => p.id === s.id) })).filter((s) => s.p);
-
-const Lot = ({ s }) => {
-  const navigate = useNavigate();
-  return (
-    <article className={`lb-lot lb-lot--${s.p.acc}`}>
-      <div className="lb-site" aria-hidden="true">
-        {s.towers.map((t, i) => (
-          <div key={i} className="lb-tower" style={{ '--h': t.length }}>
-            <span className="lb-roof" />
-            {[...t].reverse().map((f, k) => <span key={k} className="lb-floor">{f}</span>)}
-          </div>
-        ))}
-        <i className="lb-ground" />
-      </div>
-      <div className="lb-info">
-        <span className="ds-label">{s.p.n} · {s.p.kind}</span>
-        <h2 className="ds-display ds-display--s">{s.p.title}</h2>
-        <p>{s.p.desc}</p>
-        <p className="sr-only">Layers, bottom up: {s.towers.flat().join(', ')}.</p>
-        <Button size="sm" arrow onClick={() => navigate(`/work/${s.p.id}`, { state: { over: true } })}>Open the case</Button>
-      </div>
-    </article>
-  );
-};
+const N = SITES.length;
+const STEPS = N + 2; // empty station, each build, the ghost
 
 const Lab = () => {
+  const navigate = useNavigate();
   const ref = useRef(null);
+  const canvasRef = useRef(null);
+  const [at, setAt] = useState(0);
+
   useEffect(() => {
-    if (reduced()) return undefined;
-    const ctx = gsap.context(() => {
-      ref.current.querySelectorAll('.lb-lot').forEach((lot) => {
-        const towers = lot.querySelectorAll('.lb-tower');
-        const tl = gsap.timeline({ scrollTrigger: { trigger: lot, start: 'top 78%', toggleActions: 'play none none reverse' } });
-        tl.fromTo(lot.querySelector('.lb-ground'), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: 'power3.out' }, 0);
-        towers.forEach((tw, ti) => {
-          // bottom floor first: the DOM is roof, top … bottom
-          const floors = Array.from(tw.querySelectorAll('.lb-floor')).reverse();
-          tl.fromTo(floors, { y: -220, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.12, ease: 'bounce.out' }, 0.15 + ti * 0.1)
-            .fromTo(tw.querySelector('.lb-roof'), { scale: 0 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' }, `>-0.1`);
-        });
-      });
-    }, ref);
-    return () => ctx.revert();
+    const el = ref.current;
+    const metro = createMetro(canvasRef.current, { builds: SITES.map((s) => ({ acc: s.p.acc, n: s.p.n })) });
+    const fills = el.querySelectorAll('.lm-segs i');
+    let last = -1;
+    const update = (prog) => {
+      const p = Math.min(STEPS - 0.001, prog * STEPS);
+      metro.set(p);
+      fills.forEach((f, j) => { f.style.transform = `scaleX(${Math.min(1, Math.max(0, (p - j) / 1))})`; });
+      const k = Math.floor(p);
+      if (k !== last) { last = k; setAt(k); }
+    };
+    const st = ScrollTrigger.create({
+      trigger: el, start: 'top top', end: () => `+=${window.innerHeight * (STEPS - 0.4)}`,
+      pin: true, scrub: reduced() ? false : 0.6, invalidateOnRefresh: true,
+      onUpdate: (s) => update(s.progress),
+      onRefresh: (s) => { metro.resize(); update(s.progress); },
+    });
+    update(0);
+    metro.jump();
+    if (import.meta.env.DEV) window.__metro = metro;
+    const onResize = () => metro.resize();
+    window.addEventListener('resize', onResize);
+    return () => { window.removeEventListener('resize', onResize); st.kill(); metro.dispose(); };
   }, []);
 
+  // each chapter's text rises in when it becomes the current one
+  useEffect(() => {
+    if (reduced()) return;
+    const ch = ref.current.querySelector(`.lm-ch[data-i="${at}"]`);
+    if (!ch) return;
+    gsap.fromTo(ch.querySelectorAll('.lm-a'), { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.06, ease: 'power3.out', overwrite: true });
+    const th = ref.current.querySelector(`.lm-thumb[data-i="${at}"]`);
+    if (th) gsap.fromTo(th, { y: 30, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: 'power3.out', overwrite: true });
+  }, [at]);
+
+  const fig = at === 0 ? 'Fig. 00 · The line, empty track'
+    : at <= N ? `Fig. ${SITES[at - 1].p.n} · ${SITES[at - 1].p.title}, carriage ${at}`
+      : `Fig. 0${N + 1} · The end of the train`;
+
   return (
-    <>
-      <section className="pg-head lb-head">
-        <DrawPath className="pg-loop" d="M-20 160 C 180 320, 380 20, 560 160 C 700 270, 800 60, 700 70 C 600 80, 760 300, 980 220 S 1300 40, 1480 160" viewBox="0 0 1440 340" width={40} start="top 90%" preserve="none" />
-        <Display as="h1" size="xl" duo play="reveal" lines={['The', 'workshop']} />
-        <div className="pg-pills">
-          <Pill tone="lime" tilt={-5} size="lg" delay={0.4}>{SITES.length} buildings</Pill>
-          <Pill tone="ink" tilt={4} size="lg" delay={0.5}>Every floor is a layer</Pill>
+    <section ref={ref} className="lm" aria-label="The workshop">
+      <canvas ref={canvasRef} className="lm-canvas" aria-hidden="true" />
+      <span className="ds-label lm-fig">{fig}</span>
+
+      <div className="lm-chs">
+        <div className={`lm-ch ${at === 0 ? 'is-on' : ''}`} data-i="0" aria-hidden={at !== 0}>
+          <span className="ds-label lm-a">The workshop</span>
+          <h1 className="lm-t lm-a">Every build<br />is a carriage</h1>
+          <p className="lm-d lm-a">Seven builds, coupled into one train. Each carriage opens onto how that build actually works.</p>
+          <span className="lm-hint lm-a"><i />Scroll to build the train</span>
         </div>
-        <p className="ds-lead pg-intro">Each build, drawn as what it is made of. Read a building from the ground up: data at the bottom, the people who use it at the top.</p>
-      </section>
-      <section ref={ref} className="lb" aria-label="Builds">
-        {SITES.map((s) => <Lot key={s.id} s={s} />)}
-        <article className="lb-lot lb-lot--empty">
-          <div className="lb-site lb-site--empty" aria-hidden="true"><span>Lot for sale</span><i className="lb-ground" /></div>
-          <div className="lb-info">
-            <span className="ds-label">0{SITES.length + 1} · Your problem here</span>
-            <h2 className="ds-display ds-display--s">An empty lot</h2>
-            <p>There is room at the end of the street. Bring a problem worth a building.</p>
-            <Button variant="violet" size="sm" arrow onClick={ui.openTalk}>Let’s build it</Button>
+        {SITES.map((s, i) => (
+          <div key={s.id} className={`lm-ch ${at === i + 1 ? 'is-on' : ''}`} data-i={i + 1} aria-hidden={at !== i + 1}>
+            <span className="ds-label lm-a">{s.p.kind}</span>
+            <h2 className="lm-t lm-a"><em>{s.p.n}</em>{s.p.title}</h2>
+            <p className="lm-d lm-a">{s.p.desc}</p>
+            <ol className="lm-layers lm-a" aria-label="Layers, bottom up">
+              {s.towers.flat().map((l, k) => <li key={k}>{l}</li>)}
+            </ol>
+            <button type="button" className="lm-link lm-a" tabIndex={at === i + 1 ? 0 : -1} onClick={() => navigate(`/work/${s.p.id}`, { state: { over: true } })}>Open the case →</button>
           </div>
-        </article>
-      </section>
-    </>
+        ))}
+        <div className={`lm-ch ${at === N + 1 ? 'is-on' : ''}`} data-i={N + 1} aria-hidden={at !== N + 1}>
+          <span className="ds-label lm-a">Your problem here</span>
+          <h2 className="lm-t lm-a">One empty<br />carriage</h2>
+          <p className="lm-d lm-a">There is room at the end of the train. Bring a problem worth building for.</p>
+          <span className="lm-a"><Button variant="violet" arrow onClick={ui.openTalk} tabIndex={at === N + 1 ? 0 : -1}>Let’s build it</Button></span>
+        </div>
+      </div>
+
+      <div className="lm-thumbs" aria-hidden="true">
+        {SITES.map((s, i) => <img key={s.id} className={`lm-thumb ${at === i + 1 ? 'is-on' : ''}`} data-i={i + 1} src={s.p.img} alt="" loading="lazy" />)}
+      </div>
+
+      <div className="lm-segs" aria-hidden="true">
+        {Array.from({ length: STEPS }, (_, j) => <span key={j}><i /></span>)}
+      </div>
+    </section>
   );
 };
 

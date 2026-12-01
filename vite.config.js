@@ -75,6 +75,7 @@ export default defineConfig(({ mode }) => {
             if (!id.includes('node_modules')) return undefined;
             if (/[\\/](react|react-dom|scheduler|react-router|react-router-dom|cookie|set-cookie-parser)[\\/]/.test(id)) return 'react';
             if (/[\\/](gsap|lenis)[\\/]/.test(id)) return 'motion';
+            if (/[\\/]three[\\/]/.test(id)) return 'three';
             return 'vendor';
           },
         },
