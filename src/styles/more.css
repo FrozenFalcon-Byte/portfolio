@@ -20,7 +20,11 @@
 .sy-card--lime .sy-track b { background: var(--lime); }
 .sy-card--lime .sy-node.is-on .sy-dot { box-shadow: 0 0 0 6px rgba(98, 247, 64, 0.3); }
 .sy-name { font: 700 clamp(15px, 1.3vw, 20px)/1.1 var(--font-cond); color: var(--ink); }
-.sy-loop { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); padding: 5px 10px; border-radius: 99px; background: var(--ink); color: var(--white); font: 500 11px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.sy-card:has(.sy-arc) .sy-top { margin-bottom: clamp(64px, 6.4vw, 96px); }
+.sy-arc { position: absolute; left: calc((var(--a) + 0.5) / var(--n) * 100%); width: calc((var(--b) - var(--a)) / var(--n) * 100%); bottom: calc(100% + 14px); height: 34px; pointer-events: none; }
+.sy-arc i { position: absolute; inset: 0; border: 2px solid var(--ink); border-bottom: 0; border-radius: 18px 18px 0 0; clip-path: inset(-12px 0 -12px calc(var(--arc, 0) * 100%)); }
+.sy-arc i::after { content: ''; position: absolute; left: -7px; bottom: -8px; border: 6px solid transparent; border-top: 8px solid var(--ink); border-bottom: 0; }
+.sy-arc em { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); opacity: calc(1 - var(--arc, 0)); padding: 5px 10px; border-radius: 99px; background: var(--ink); color: var(--white); font: 500 11px/1 var(--font-mono); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .sy-say { margin-top: clamp(28px, 3.4vw, 44px); padding: 18px 22px; border-radius: var(--radius-m); background: var(--white); font: 400 clamp(16px, 1.3vw, 19px)/1.45 var(--font-body); color: var(--ink); min-height: 3.2em; }
 .sy-say b { font-weight: 700; color: var(--violet); }
 .sy-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(32px, 4vw, 56px) var(--gutter) 0; }
@@ -157,7 +161,7 @@
   .sy-track { left: 27px; right: auto; top: 30px; bottom: 30px; width: 6px; height: auto; }
   .sy-track b { transform: scaleY(var(--p)); transform-origin: 50% 0; }
   .sy-node { flex-direction: row; text-align: left; }
-  .sy-loop { position: static; transform: none; }
+  .sy-arc { display: none; }
   .ak-bar { padding-left: 20px; }
 }
 /* ---------- /experience ---------- */

@@ -1,16 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SYSTEMS } from '../content/more';
 import { Button, Display } from '../ds';
-import { ScrollTrigger, reduced } from '../lib/motion';
+import { gsap, reduced } from '../lib/motion';
 
 /* ------------------------------------------------------------------
    Emerson, as two pipelines (v1's Experience, in v2's paint).
 
    Each system is a cream card with its stages on a rail. Scrolling
-   past the card runs the pipeline: the rail fills, the stage it has
-   reached turns violet, and the line under the rail says what happens
-   there. The Retry stage says where it loops back to, which is how the
-   self-correcting run is shown rather than described.
+   Once the card is on screen the pipeline runs by itself: the rail
+   fills, the stage it has reached lights up, and the line under the
+   rail says what happens there. In the PMO run, Retry sends it back:
+   an arc draws from Retry to SQL over the rail, the head runs back,
+   and the run goes round again before it reaches the report.
    ------------------------------------------------------------------ */
 const Pipeline = ({ sys }) => {
   const ref = useRef(null);
@@ -19,17 +20,31 @@ const Pipeline = ({ sys }) => {
 
   useEffect(() => {
     const el = ref.current;
-    if (reduced()) { el.style.setProperty('--p', 1); return undefined; }
-    const st = ScrollTrigger.create({
-      trigger: el, start: 'top 70%', end: 'bottom 35%', scrub: 0.4,
-      onUpdate: (s) => {
-        const pos = s.progress * (n - 1);
-        el.style.setProperty('--p', (pos / (n - 1)).toFixed(4));
-        setHead(Math.round(pos));
-      },
-    });
-    return () => st.kill();
-  }, [n]);
+    if (reduced()) { el.style.setProperty('--p', 1); el.style.setProperty('--arc', 0); return undefined; }
+    const ctx = gsap.context(() => {
+      const pos = { v: 0 };
+      const show = () => {
+        el.style.setProperty('--p', (pos.v / (n - 1)).toFixed(4));
+        setHead(Math.round(pos.v));
+      };
+      el.style.setProperty('--arc', 1);
+      const tl = gsap.timeline({
+        paused: true,
+        scrollTrigger: { trigger: el, start: 'top 65%', once: true, onEnter: () => tl.play() },
+      });
+      // stage to stage, with a short stop on each
+      const to = (i, d = 0.5) => tl.to(pos, { v: i, duration: d, ease: 'power2.inOut', onUpdate: show }).to({}, { duration: 0.9 });
+      const [from, back] = sys.loop || [n - 1, n - 1];
+      for (let i = 1; i <= from; i += 1) to(i);
+      if (sys.loop) {
+        tl.to(el, { '--arc': 0, duration: 0.7, ease: 'power2.inOut' });
+        to(back, 0.8);
+        for (let i = back + 1; i <= from; i += 1) to(i, 0.35);
+      }
+      for (let i = from + 1; i < n; i += 1) to(i);
+    }, el);
+    return () => ctx.revert();
+  }, [n, sys.loop]);
 
   const at = sys.stages[head];
   return (
@@ -43,11 +58,16 @@ const Pipeline = ({ sys }) => {
       </header>
       <ol className="sy-rail" style={{ '--n': n }}>
         <i className="sy-track" aria-hidden="true"><b /></i>
+        {sys.loop && (
+          <span className="sy-arc" aria-hidden="true" style={{ '--a': sys.loop[1], '--b': sys.loop[0] }}>
+            <i />
+            <em>↺ back to {sys.stages[sys.loop[1]].t}</em>
+          </span>
+        )}
         {sys.stages.map((s, i) => (
           <li key={s.t} className={`sy-node ${i <= head ? 'is-done' : ''} ${i === head ? 'is-on' : ''}`}>
             <span className="sy-dot">{String(i + 1).padStart(2, '0')}</span>
             <span className="sy-name">{s.t}</span>
-            {sys.loop && i === sys.loop[0] && <span className="sy-loop" aria-label={`Loops back to ${sys.stages[sys.loop[1]].t}`}>↺ back to {sys.stages[sys.loop[1]].t}</span>}
           </li>
         ))}
       </ol>
