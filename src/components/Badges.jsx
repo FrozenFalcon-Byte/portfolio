@@ -24,7 +24,7 @@ const Badges = () => {
 
   const wobble = (e) => {
     if (reduced()) return;
-    gsap.fromTo(e.currentTarget.querySelector('.bd-seal'), { rotate: 0 }, { keyframes: { rotate: [0, -10, 7, -3, 0] }, duration: 0.7, ease: 'power1.inOut', overwrite: true });
+    gsap.fromTo(e.currentTarget.querySelector('.bd-wob'), { rotate: 0 }, { keyframes: { rotate: [0, -10, 7, -3, 0] }, duration: 0.7, ease: 'power1.inOut', overwrite: true });
   };
 
   return (
@@ -39,7 +39,7 @@ const Badges = () => {
       <ul className="bd-row">
         {BADGES.map((b) => (
           <li key={b.t} className="bd-item" onPointerEnter={wobble}>
-            <img className="bd-seal" src={b.img} alt={`${b.t} badge, Anthropic Academy`} width="344" height="344" loading="lazy" />
+            <span className="bd-wob"><img className="bd-seal" src={b.img} alt={`${b.t} badge, Anthropic Academy`} width="344" height="344" loading="lazy" /></span>
             <span className="bd-meta">Issued {b.date}</span>
           </li>
         ))}

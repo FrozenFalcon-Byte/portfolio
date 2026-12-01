@@ -93,10 +93,10 @@ export const RECORDS = [
 
 /* Anthropic Academy course badges, newest first. */
 export const BADGES = [
-  { t: 'Model Context Protocol: Advanced topics', date: 'Nov 24, 2026', img: '/badges/mcp-advanced.png' },
-  { t: 'Claude Code 101', date: 'Nov 22, 2026', img: '/badges/claude-code-101.png' },
-  { t: 'Introduction to Model Context Protocol', date: 'Nov 22, 2026', img: '/badges/intro-mcp.png' },
-  { t: 'Claude 101', date: 'Nov 22, 2026', img: '/badges/claude-101.png' },
+  { t: 'Model Context Protocol: Advanced topics', date: 'Nov 24, 2026', img: '/badges/mcp-advanced-v2.png' },
+  { t: 'Claude Code 101', date: 'Nov 22, 2026', img: '/badges/claude-code-101-v2.png' },
+  { t: 'Introduction to Model Context Protocol', date: 'Nov 22, 2026', img: '/badges/intro-mcp-v2.png' },
+  { t: 'Claude 101', date: 'Nov 22, 2026', img: '/badges/claude-101-v2.png' },
 ];
 
 export const FAQ = [
