@@ -52,7 +52,7 @@ const Cursor = () => {
         sw.v += 260; // a small nod as it lands on something clickable
       }
       const on = m === 'label' || m === 'arrow';
-      gsap.to(tag.current, { scale: on ? 1 : 0, duration: on ? 0.45 : 0.25, ease: on ? 'back.out(2.4)' : 'power2.in' });
+      gsap.to(tag.current, { scale: on ? 1 : 0, duration: on ? 0.45 : 0.25, ease: on ? 'back.out(2.4)' : 'power2.in', overwrite: true });
     };
 
     const read = (t) => {
