@@ -121,18 +121,16 @@ const Skills = () => {
 
   return (
     <section className="yc" aria-labelledby="yc-h">
-      <div className="sec-head yc-head">
-        <div>
-          <span className="ds-label sec-cap">A game · seven real problems</span>
-          <Display id="yc-h" size="l" duo lines={['Your', 'call']} />
-        </div>
+      <div className="yc-side">
+        <span className="ds-label sec-cap">A game · seven real problems</span>
+        <Display id="yc-h" size="l" duo lines={['Your', 'call']} />
         <p className="yc-intro">You’re the engineer. Each card is a problem I hit while building. Pick a fix, then see what I shipped and why.</p>
-      </div>
-
-      <div className="yc-board">
         <ol className="yc-steps" aria-label={`Round ${Math.min(i + 1, ROUNDS.length)} of ${ROUNDS.length}`}>
           {ROUNDS.map((x, k) => <li key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''}>{x.tag}</li>)}
         </ol>
+      </div>
+
+      <div className="yc-board">
 
         {!done ? (
           <div ref={cardRef} className="yc-card" key={i}>
