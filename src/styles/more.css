@@ -247,3 +247,23 @@
 @media (max-width: 600px) {
   .nav-l .nav-in:nth-child(n + 3) { display: none; }
 }
+
+/* ---------- Badges (home): stamped seals ---------- */
+.bd { padding: clamp(80px, 10vw, 150px) var(--gutter); }
+.bd-intro { max-width: 36ch; margin: 0; font: 400 clamp(17px, 1.35vw, 21px)/1.45 var(--font-body); color: color-mix(in srgb, var(--ink) 80%, transparent); }
+.bd-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.5vw, 40px); list-style: none; margin: clamp(40px, 5vw, 72px) 0 0; padding: 0; }
+.bd-item { --bg: var(--violet); --fg: var(--white); --ic: var(--lime); display: grid; justify-items: center; gap: 18px; }
+.bd-item--lime { --bg: var(--lime); --fg: var(--ink); --ic: var(--violet); }
+.bd-item--cyan { --bg: var(--cyan); --fg: var(--ink); --ic: var(--violet); }
+.bd-item--pink { --bg: var(--pink); --fg: var(--ink); --ic: var(--violet); }
+.bd-seal {
+  display: grid; place-items: center; align-content: center; gap: 12px; width: 100%; max-width: 300px; aspect-ratio: 1; padding: 18%;
+  background: var(--bg); color: var(--fg); text-align: center;
+  clip-path: polygon(30% 2%, 66% 4%, 88% 16%, 99% 40%, 96% 68%, 84% 88%, 58% 99%, 30% 97%, 10% 84%, 1% 58%, 4% 30%, 14% 12%);
+}
+.bd-seal svg { width: 30%; height: auto; overflow: visible; }
+.bd-seal svg * { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.bd-seal svg .bd-fill { fill: var(--ic); fill-opacity: 0.9; }
+.bd-seal b { font: 700 clamp(17px, 1.7vw, 26px)/1.05 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+.bd-meta { font: 500 13px/1 var(--font-mono); letter-spacing: 0.04em; color: var(--muted); }
+@media (max-width: 900px) { .bd-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

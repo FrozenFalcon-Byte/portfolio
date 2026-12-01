@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Systems from '../components/Systems';
 import Skills from '../components/Skills';
 import Ask from '../components/Ask';
+import Badges from '../components/Badges';
 import { Link, useNavigate } from 'react-router-dom';
 import { gsap, ScrollTrigger, reduced, scoped } from '../lib/motion';
 import { ABOUT, FAQ, HERO, MARQUEE, RECORDS } from '../content/site';
@@ -268,6 +269,7 @@ const Home = () => {
     <Skills />
     <StackShelf />
     <Records />
+    <Badges />
     <Faq />
     <Ask />
   </>

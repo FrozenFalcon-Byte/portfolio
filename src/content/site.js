@@ -91,6 +91,14 @@ export const RECORDS = [
   },
 ];
 
+/* Anthropic Academy course badges, newest first. */
+export const BADGES = [
+  { t: 'Model Context Protocol: Advanced topics', date: 'Nov 24, 2026', icon: 'mesh', tone: 'cyan' },
+  { t: 'Claude Code 101', date: 'Nov 22, 2026', icon: 'code', tone: 'pink' },
+  { t: 'Introduction to Model Context Protocol', date: 'Nov 22, 2026', icon: 'steps', tone: 'lime' },
+  { t: 'Claude 101', date: 'Nov 22, 2026', icon: 'chat', tone: 'violet' },
+];
+
 export const FAQ = [
   { q: 'Are you open to full-time roles?', a: 'Yes. I graduate in 2027 and I’m looking for AI/ML engineering roles where agents meet real users. Internships and freelance builds are welcome too.' },
   { q: 'What do you actually build?', a: 'Agent graphs, retrieval pipelines and the full-stack apps they live in. I like owning the whole path, from the prompt to the deploy.' },

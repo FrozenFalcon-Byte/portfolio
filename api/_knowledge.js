@@ -47,6 +47,12 @@ export const CHUNKS = [
     text: `Ajinkya is studying for a B.Tech in Computer Science and Engineering with an AI/ML specialisation at the Vishwakarma Institute of Information Technology, Pune, from 2023 to 2027. His CGPA is 9.55 out of 10. He has also completed CISCO CCNAv7: Introduction to Networks and a course in Machine Learning and Deep Learning in Python and R.`,
   },
   {
+    id: 'badges',
+    title: 'Anthropic Academy badges',
+    section: 'Education',
+    text: `Ajinkya holds four Anthropic Academy course badges: Model Context Protocol: Advanced topics (issued November 24, 2026), and Claude Code 101, Introduction to Model Context Protocol and Claude 101 (all issued November 22, 2026). They line up with the MCP work in FinMCP and Swarm.`,
+  },
+  {
     id: 'publication',
     title: 'Publication — IEEE ICICIS 2026',
     section: 'Education',
