@@ -10,8 +10,8 @@ import { ui } from '../lib/ui';
    - a hero title with a fat violet path drawn across it by the scroll,
      then the intro read letter by letter;
    - the team card, here one card: me, with the facts that matter;
-   - "Behind the work": a strip of story cards that drifts and can be
-     dragged;
+   - "Behind the work": a pinned heading beside a timeline whose line
+     draws itself as you read;
    - the house rules, each a full-width card that stacks over the last;
    - "I've got range": every tool, as pills that pop in by group.
    ------------------------------------------------------------------ */
@@ -21,42 +21,38 @@ const INTRO = 'One engineer in Pune, building agent systems that people use on a
 const Story = () => {
   const ref = useRef(null);
   useEffect(() => {
-    const el = ref.current;
-    const track = el.querySelector('.ab-track');
     if (reduced()) return undefined;
-    let x = 0; let v = -0.6; let drag = null;
-    const down = (e) => { drag = { x: e.clientX, start: x }; el.setPointerCapture(e.pointerId); el.classList.add('is-drag'); };
-    const move = (e) => { if (!drag) return; const nx = drag.start + (e.clientX - drag.x); v = nx - x; x = nx; };
-    const up = () => { drag = null; el.classList.remove('is-drag'); };
-    const tick = (_t, dt) => {
-      if (!drag) { x += v * (dt / 16.67); v += (-0.6 - v) * 0.04; }
-      const half = track.scrollWidth / 2;
-      if (x <= -half) x += half; if (x > 0) x -= half;
-      track.style.transform = `translate3d(${x}px,0,0)`;
-    };
-    el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    gsap.ticker.add(tick);
-    return () => { gsap.ticker.remove(tick); el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+    const el = ref.current;
+    const ctx = gsap.context(() => {
+      // the line draws down the column as you read
+      gsap.fromTo('.ab-line i', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.ab-tl', start: 'top 65%', end: 'bottom 65%', scrub: 0.6 } });
+      gsap.utils.toArray('.ab-step').forEach((s) => {
+        gsap.timeline({ scrollTrigger: { trigger: s, start: 'top 70%', toggleActions: 'play none none reverse' } })
+          .fromTo(s.querySelector('.ab-dot'), { scale: 0 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' })
+          .fromTo(s.querySelectorAll('.ab-n, .ds-label, h3, p'), { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.07, ease: 'power3.out' }, 0.05);
+      });
+    }, el);
+    return () => ctx.revert();
   }, []);
-  const cards = [...ABOUT_PAGE.story, ...ABOUT_PAGE.story];
   return (
-    <section className="ab-story" aria-labelledby="ab-story-h">
-      <div className="sec-head sec-head--c">
+    <section ref={ref} className="ab-story" aria-labelledby="ab-story-h">
+      <div className="ab-story-side">
         <span className="ds-label sec-cap">Off the clock</span>
         <Display id="ab-story-h" size="l" duo lines={['Behind', 'the work']} />
+        <p>How I got here, what I’m on now, and what I build when nobody asks.</p>
       </div>
-      <div ref={ref} className="ab-strip" data-cursor="Drag">
-        <div className="ab-track">
-          {cards.map((s, i) => (
-            <article key={i} className={`ab-card ab-card--${i % 3}`} aria-hidden={i >= ABOUT_PAGE.story.length}>
-              <span className="ds-label">{s.kicker}</span>
-              <h3 className="ds-display ds-display--s">{s.title}</h3>
-              <p>{s.body}</p>
-            </article>
-          ))}
-        </div>
-      </div>
+      <ol className="ab-tl">
+        <span className="ab-line" aria-hidden="true"><i /></span>
+        {ABOUT_PAGE.story.map((s, i) => (
+          <li key={s.kicker} className="ab-step">
+            <span className="ab-dot" aria-hidden="true" />
+            <span className="ab-n">{String(i + 1).padStart(2, '0')}</span>
+            <span className="ds-label">{s.kicker}</span>
+            <h3 className="ds-display ds-display--m">{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 };
