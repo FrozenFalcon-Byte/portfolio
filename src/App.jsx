@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BrowserRouter, Route, Routes, useLocation, useNavigate, matchPath } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, matchPath } from 'react-router-dom';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger, reduced } from './lib/motion';
 import Nav from './components/Nav';
@@ -17,18 +17,16 @@ import { getPrefs, usePrefs } from './lib/prefs';
 // never mounted half-loaded behind the transition.
 const loadWork = () => import('./pages/Work');
 const loadAbout = () => import('./pages/About');
-const loadStory = () => import('./pages/Story');
 const loadLab = () => import('./pages/Lab');
 const loadExperience = () => import('./pages/Experience');
 const loadSettings = () => import('./pages/Settings');
 const Work = lazy(loadWork);
 const About = lazy(loadAbout);
-const Story = lazy(loadStory);
 const Lab = lazy(loadLab);
 const Experience = lazy(loadExperience);
 const Settings = lazy(loadSettings);
 const PAGE_CODE = {
-  '/work': loadWork, '/about': loadAbout, '/story': loadStory, '/lab': loadLab,
+  '/work': loadWork, '/about': loadAbout, '/lab': loadLab,
   '/experience': loadExperience, '/settings': loadSettings,
 };
 if (typeof window !== 'undefined') {
@@ -131,7 +129,7 @@ const Pages = () => {
             <Route path="/work" element={<Work />} />
             <Route path="/work/:id" element={<Work />} />
             <Route path="/about" element={<About />} />
-            <Route path="/story" element={<Story />} />
+            <Route path="/story" element={<Navigate to="/" replace />} />
             <Route path="/lab" element={<Lab />} />
             <Route path="/experience" element={<Experience />} />
             <Route path="/experience/pmo" element={<Experience />} />

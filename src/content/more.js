@@ -1,5 +1,5 @@
 /* The v1 sections and pages, carried into v2: the Emerson systems, the
-   pipeline game, the assistant, the story, the workshop and settings.
+   pipeline game, the assistant, the workshop and settings.
    Copy lives here so the components stay about layout and motion. */
 
 /* ---------- Emerson: the two systems, as pipelines ---------- */
@@ -121,49 +121,6 @@ export const ASK = {
     { k: 'Cite', v: 'The passages it leaned on land under the answer, or it says it has none.' },
   ],
 };
-
-/* ---------- /story: the reel, panel by panel ---------- */
-export const STORY = [
-  { kicker: 'The start', tone: 'violet', art: 'face',
-    title: ['A lecture hall', 'in Pune'],
-    lines: ['Somewhere between a lecture hall in Pune and a production server, a small round mark goes looking for hard problems.', 'It belongs to Ajinkya. He builds agents, retrieval and the interfaces around them.'] },
-  { kicker: 'Lesson one', tone: 'ink', art: 'paper',
-    title: ['Easy to call,', 'hard to trust'],
-    lines: ['First lesson: a model is easy to call and hard to trust.', 'So everything he builds checks its own work before anyone else has to.'],
-    chips: ['Answer', 'Check', 'Retry', 'Ship'] },
-  { kicker: 'Emerson · PMO', tone: 'violet', art: 'graph',
-    title: ['The report', 'writes itself'],
-    lines: ['Two agent systems run in production at Emerson. This one writes the PMO’s reports.', 'When a check fails, the run goes back, fixes the query and carries on.'],
-    chips: ['Intake', 'Extract', 'SQL', 'Validate', 'Report'] },
-  { kicker: 'Emerson · S&OP', tone: 'lime', art: 'search',
-    title: ['Plain words in,', 'checked SQL out'],
-    lines: ['Planners used to hand-write SQL for the same questions every week.', 'Now they ask in plain words. The query is checked at its syntax tree before it can touch the database.'],
-    quote: 'Where will we fall short of plan next quarter, and why?' },
-  { kicker: 'Swarm', tone: 'cyan', art: 'plug',
-    title: ['Four agents,', 'one human'],
-    lines: ['Swarm: four agents fix a flaky test between them, each with one job.', 'A pull request is opened. Only a human merges it.'],
-    chips: ['Triager', 'Coder', 'Tester', 'Reviewer', 'Human'] },
-  { kicker: 'Risk predictor', tone: 'pink', art: 'search',
-    title: ['Knowing when', 'it doesn’t know'],
-    lines: ['Retrieval that knows when it doesn’t know.', 'The construction-risk predictor declines on a project it has never seen, rather than inventing a plausible risk profile. For a safety tool, that is the only acceptable failure.'],
-    quote: 'Risk profile for project 7Q? Nothing like it has been built here before.' },
-  { kicker: 'The toolbox', tone: 'violet', art: 'window',
-    title: ['Five drawers', 'deep'],
-    lines: ['Everything he builds comes out of one toolbox, five drawers deep.', 'Three things come out of it most: agents, retrieval, and the screens people use them through.'],
-    chips: ['Languages', 'GenAI & ML', 'Web', 'Cloud', 'Tooling'] },
-  { kicker: 'Every floor', tone: 'ink', art: 'rocket',
-    title: ['One question,', 'every floor'],
-    lines: ['One question, through every floor of one build: React, FastAPI, LangGraph, retrieval, Postgres.', 'He built every floor himself, from the page you type into down to the database.'],
-    chips: ['Interface', 'API', 'Agent', 'Retrieval', 'Data'] },
-  { kicker: 'On the record', tone: 'lime', art: 'paper',
-    title: ['Kept on', 'the side'],
-    lines: ['On the record, too. Kept while building on the side.', 'B.Tech CSE (AI/ML) at VIIT Pune, class of 2027, and a published paper on pre-output truthfulness control in LLMs.'],
-    chips: ['9.55 CGPA', 'IEEE ICICIS 2026', 'AIMSS Tech Lead'] },
-  { kicker: 'To be continued', tone: 'violet', art: 'face',
-    title: ['An empty lot', 'at the end'],
-    lines: ['Seven builds stand on the street so far.', 'There is an empty lot at the end of it.'],
-    end: true },
-];
 
 /* ---------- /lab: every build as a building, floor by floor ----------
    Floors are listed bottom up. A site with several towers lists them

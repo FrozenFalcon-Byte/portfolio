@@ -101,7 +101,6 @@ const About = () => (
 const KEEP = [
   { to: '/work', t: `All ${PROJECTS.length} projects`, d: 'Every build, with the case behind it.' },
   { to: '/lab', t: 'The workshop', d: 'Each build drawn as the layers it is made of.' },
-  { to: '/story', t: 'The whole reel', d: 'The same story, told panel by panel.' },
 ];
 const Selected = () => (
   <section className="sel" aria-labelledby="sel-h">
