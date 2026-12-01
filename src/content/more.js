@@ -111,52 +111,6 @@ export const CHAPTERS = [
   },
 ];
 
-/* ---------- Pair: put the pipeline in order ---------- */
-export const PAIR_STEPS = [
-  { k: 'Prompt', s: 'Reads the question' },
-  { k: 'Retrieve', s: 'Finds the passages' },
-  { k: 'Reason', s: 'Writes the answer' },
-  { k: 'Check', s: 'Cites, or refuses' },
-];
-export const PAIR_START = [3, 0, 2, 1];
-export const PAIR_QUESTION = 'What is he building at Emerson?';
-
-/* Walk the order the way the agent would and say what each step did. */
-export const simulate = (order) => {
-  let q = false; let ctx = false; let ans = null; let checkedAt = -1; let reasonAt = -1;
-  const steps = order.map((id, p) => {
-    if (id === 0) { q = true; return { id, tone: 'ok', text: 'Read the question.' }; }
-    if (id === 1) {
-      if (!q) return { id, tone: 'bad', text: 'Searched with no question. Came back empty.' };
-      ctx = true; return { id, tone: 'ok', text: 'Found 3 passages on the Emerson work.' };
-    }
-    if (id === 2) {
-      reasonAt = p;
-      if (!q) return { id, tone: 'bad', text: 'No question yet. Wrote nothing useful.' };
-      if (!ctx) { ans = 'memory'; return { id, tone: 'warn', text: 'Nothing retrieved, so it wrote from memory.' }; }
-      ans = 'good'; return { id, tone: 'ok', text: 'Wrote the answer from those passages.' };
-    }
-    checkedAt = p;
-    if (!ans) return { id, tone: 'bad', text: 'Nothing to check yet. Waved it through.' };
-    if (ans === 'memory') return { id, tone: 'warn', text: 'No sources behind it. Blocked.' };
-    return { id, tone: 'ok', text: 'Every claim has a source. Cleared.' };
-  });
-  const after = checkedAt > reasonAt;
-  let verdict;
-  if (!ans) verdict = { tone: 'bad', t: 'Nothing worth saying', b: 'Reason ran before there was a question to answer.' };
-  else if (ans === 'good' && after) verdict = { tone: 'ok', t: 'Answered, with 3 sources', b: 'The PMO Command Centre: two agent systems in production at Emerson.' };
-  else if (ans === 'good') verdict = { tone: 'bad', t: 'Shipped without a check', b: 'Right this time, by luck. Nothing made sure of it.' };
-  else if (after) verdict = { tone: 'warn', t: 'Refused, nothing to cite', b: 'Check caught an answer written from memory.' };
-  else verdict = { tone: 'bad', t: 'Made it up, and shipped it', b: 'Reasoned from memory with nothing checking it.' };
-  return { steps, verdict };
-};
-
-export const PAIR_REMARK = {
-  ok: ['Clean run. Sources and all.', 'That is the one.', 'Same answer, still right.'],
-  warn: ['Check saved you there.', 'Close. Retrieve goes before Reason.', 'Caught, not shipped. Good.'],
-  bad: ['Oof. That one shipped wrong.', 'Try Prompt, Retrieve, Reason, Check.', 'Bold. Wrong, but bold.'],
-};
-
 /* ---------- Ask: the assistant ---------- */
 export const ASK = {
   intro: 'Ask me about Ajinkya: what he is building at Emerson, how Swarm keeps a human in the loop, why FinMCP is an MCP server first. I answer from this site and show you what I used.',

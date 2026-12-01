@@ -110,7 +110,6 @@ html.lenis, html.lenis body { height: auto; }
   letter-spacing: 0.01em;
   white-space: nowrap;
   overflow: hidden;
-  transform: rotate(var(--tilt, 0deg));
   background: var(--violet); color: var(--white);
 }
 .ds-pill > span { display: inline-block; }

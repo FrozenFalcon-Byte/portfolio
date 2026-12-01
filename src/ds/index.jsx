@@ -151,13 +151,13 @@ export const Pill = ({ tone = 'violet', tilt = 0, size, className, style, childr
         scrollTrigger: play === 'scroll' ? { trigger: el, start: 'top 92%', toggleActions: 'play none none reverse' } : undefined,
         paused: play === 'manual',
       });
-      tl.fromTo(el, { scale: 0.4, opacity: 0, rotate: tilt * 3 }, { scale: 1, opacity: 1, rotate: tilt, duration: 0.8, ease: 'back.out(2.5)' })
+      tl.fromTo(el, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(2)' })
         .fromTo(el.querySelector('span'), { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: 'back.out(1.6)' }, 0.08);
       el._tl = tl;
     });
   }, [tilt, play, delay]);
   return (
-    <span ref={ref} className={cx('ds-pill', `ds-pill--${tone}`, size && `ds-pill--${size}`, className)} style={{ '--tilt': `${tilt}deg`, ...style }}>
+    <span ref={ref} className={cx('ds-pill', `ds-pill--${tone}`, size && `ds-pill--${size}`, className)} style={style}>
       <span>{children}</span>
     </span>
   );
@@ -305,7 +305,7 @@ export const CharScrub = ({ text, pills = [], className, pin = true }) => {
           .to(c, { color: 'var(--ink)', scale: 1, rotate: 0, duration: 1.75, ease: 'power2.inOut' }, at + 1.75);
       });
       pillEls.forEach((pl, i) => {
-        tl.fromTo(pl, { scale: 0, rotate: 0 }, { scale: 1, rotate: pills[i]?.tilt ?? 0, duration: 4, ease: 'back.out(2)' }, pills[i]?.at ?? 30 * (i + 1));
+        tl.fromTo(pl, { scale: 0 }, { scale: 1, duration: 4, ease: 'back.out(2)' }, pills[i]?.at ?? 30 * (i + 1));
       });
       tl.to({}, { duration: 6 });
     }, el);

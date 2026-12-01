@@ -54,7 +54,7 @@ const Lab = () => {
         towers.forEach((tw, ti) => {
           // bottom floor first: the DOM is roof, top … bottom
           const floors = Array.from(tw.querySelectorAll('.lb-floor')).reverse();
-          tl.fromTo(floors, { y: -220, opacity: 0, rotate: () => gsap.utils.random(-8, 8) }, { y: 0, opacity: 1, rotate: 0, duration: 0.55, stagger: 0.12, ease: 'bounce.out' }, 0.15 + ti * 0.1)
+          tl.fromTo(floors, { y: -220, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.12, ease: 'bounce.out' }, 0.15 + ti * 0.1)
             .fromTo(tw.querySelector('.lb-roof'), { scale: 0 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' }, `>-0.1`);
         });
       });

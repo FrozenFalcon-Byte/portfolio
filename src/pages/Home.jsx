@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Systems from '../components/Systems';
-import Pair from '../components/Pair';
+import Skills from '../components/Skills';
 import Ask from '../components/Ask';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { gsap, ScrollTrigger, reduced, scoped } from '../lib/motion';
 import { ABOUT, FAQ, HERO, MARQUEE, RECORDS } from '../content/site';
 import { PROJECTS } from '../content/projects';
-import { Button, Check, CharScrub, CurvedMarquee, Display, Pill } from '../ds';
+import { Arrow, Button, Check, CharScrub, CurvedMarquee, Display } from '../ds';
 import Glyph from '../components/Glyph';
 import { ProjectSelector } from '../components/Reel';
 import StackShelf from '../components/StackShelf';
@@ -98,6 +98,11 @@ const About = () => (
 );
 
 /* ---------- Selected work: v1's reel, kept ---------- */
+const KEEP = [
+  { to: '/work', t: `All ${PROJECTS.length} projects`, d: 'Every build, with the case behind it.' },
+  { to: '/lab', t: 'The workshop', d: 'Each build drawn as the layers it is made of.' },
+  { to: '/story', t: 'The whole reel', d: 'The same story, told panel by panel.' },
+];
 const Selected = () => (
   <section className="sel" aria-labelledby="sel-h">
     <div className="sec-head">
@@ -107,11 +112,17 @@ const Selected = () => (
     <ProjectSelector limit={3} />
     <div className="keep">
       <Display size="m" lines={['I could keep going,', 'there’s a page for that']} duo />
-      <div className="keep-row">
-        <Pill tone="ink" tilt={-5}>Seriously</Pill>
-        <Pill tone="lime" tilt={4} delay={0.08}>Ask me about Swarm</Pill>
-        <Button to="/work" variant="violet" size="lg" arrow>See all projects</Button>
-      </div>
+      <ul className="keep-links">
+        {KEEP.map((k, i) => (
+          <li key={k.to}>
+            <Link to={k.to}>
+              <small>{String(i + 1).padStart(2, '0')}</small>
+              <div><b>{k.t}</b><span>{k.d}</span></div>
+              <Arrow size={28} />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 );
@@ -255,7 +266,7 @@ const Home = () => {
     <About />
     <Systems />
     <Selected />
-    <Pair />
+    <Skills />
     <StackShelf />
     <Records />
     <Faq />

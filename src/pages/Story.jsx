@@ -40,7 +40,7 @@ const Panel = ({ p, i }) => (
     <div className="st-prop">
       {p.chips && (
         <ol className="st-chips">
-          {p.chips.map((c, k) => <li key={c} style={{ '--r': `${((k * 7) % 9) - 4}deg` }}>{c}</li>)}
+          {p.chips.map((c) => <li key={c}>{c}</li>)}
         </ol>
       )}
       {p.quote && <p className="st-quote">{p.quote}</p>}
@@ -77,7 +77,7 @@ const Story = () => {
         gsap.timeline({ scrollTrigger: { trigger: p, containerAnimation: slide, start: 'left 70%', toggleActions: 'play none none reverse' } })
           .fromTo(p.querySelectorAll('.st-title .ds-line > span'), { yPercent: 115, rotate: 3 }, { yPercent: 0, rotate: 0, duration: 0.8, stagger: 0.1, ease: 'back.out(1.4)' })
           .fromTo(p.querySelectorAll('.st-body p'), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: 'power3.out' }, 0.2)
-          .fromTo(p.querySelectorAll('.st-chips li, .st-quote, .st-cta'), { scale: 0.4, opacity: 0, rotate: 8 }, { scale: 1, opacity: 1, rotate: (k, c) => getComputedStyle(c).getPropertyValue('--r') || 0, duration: 0.6, stagger: 0.08, ease: 'back.out(2.2)' }, 0.35)
+          .fromTo(p.querySelectorAll('.st-chips li, .st-quote, .st-cta'), { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, stagger: 0.08, ease: 'back.out(2.2)' }, 0.35)
           .fromTo(p.querySelector('.st-glyph'), { scale: 0, rotate: -40 }, { scale: 1, rotate: 0, duration: 0.7, ease: 'back.out(2.5)' }, 0.3);
       });
       // panels lean a little while the strip moves, and settle when it stops

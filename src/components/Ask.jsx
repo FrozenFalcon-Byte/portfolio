@@ -5,7 +5,7 @@ import { gsap, reduced } from '../lib/motion';
 import { getPrefs } from '../lib/prefs';
 
 /* ------------------------------------------------------------------
-   Ask (v1's assistant), on a violet slab.
+   Ask (v1's assistant): one big ask bar, the answers underneath.
 
    Questions go to /api/ask, which retrieves passages from this site,
    streams an answer grounded in them, and sends the passages with
@@ -26,7 +26,7 @@ const Sources = ({ list }) => {
         <li key={s.n}>
           <span className="ak-src-n">{s.n}</span>
           <span className="ak-src-t">{s.title}{s.section ? <small> · {s.section}</small> : null}</span>
-          <span className="ak-bar"><i data-s={Math.max(0.05, Math.min(1, s.score))} style={reduced() ? { transform: `scaleX(${s.score})` } : undefined} /></span>
+          <span className="ak-meter"><i data-s={Math.max(0.05, Math.min(1, s.score))} style={reduced() ? { transform: `scaleX(${s.score})` } : undefined} /></span>
           <span className="ak-score">{s.score.toFixed(2)}</span>
         </li>
       ))}
@@ -40,10 +40,6 @@ const Ask = () => {
   const [busy, setBusy] = useState(false);
   const logRef = useRef(null);
 
-  useEffect(() => {
-    const el = logRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [thread]);
 
   const ask = async (question) => {
     const q = question.trim();
@@ -89,47 +85,47 @@ const Ask = () => {
     }
   };
 
+  const ex = [];
+  for (let i = 0; i < thread.length; i += 2) ex.push({ q: thread[i], a: thread[i + 1] });
+
   return (
     <section className="ak" aria-labelledby="ak-h">
-      <div className="ak-slab on-dark">
-        <div className="ak-side">
-          <span className="ds-label sec-cap sec-cap--paper">Or just ask</span>
-          <Display id="ak-h" size="m" tone="paper" lines={['Ask my', 'assistant']} />
-          <p className="ak-intro">{ASK.intro}</p>
-          <ol className="ak-how">
-            {ASK.how.map((h, i) => <li key={h.k}><span>{String(i + 1).padStart(2, '0')}</span><b>{h.k}</b>{h.v}</li>)}
-          </ol>
-        </div>
-
-        <div className="ak-chat">
-          <div ref={logRef} className="ak-log" aria-live="polite">
-            {!thread.length && (
-              <div className="ak-empty">
-                <p>Try one of these, or type your own.</p>
-                <div className="ak-sugg">
-                  {ASK.suggested.map((q) => <button key={q} type="button" onClick={() => ask(q)}>{q}</button>)}
-                </div>
-              </div>
-            )}
-            {thread.map((m, i) => (
-              <div key={i} className={`ak-msg ak-msg--${m.role}`}>
-                {m.role === 'assistant' ? (
-                  <>
-                    {m.content ? <p>{m.content}</p> : !m.error && <p className="ak-dots" aria-label="Thinking"><i /><i /><i /></p>}
-                    {m.error && <p className="ak-err">{m.error}</p>}
-                    <Sources list={m.sources || []} />
-                  </>
-                ) : <p>{m.content}</p>}
-              </div>
-            ))}
-          </div>
-          <form className="ak-form" onSubmit={(e) => { e.preventDefault(); ask(value); }}>
-            <label className="sr-only" htmlFor="ak-in">Your question</label>
-            <input id="ak-in" value={value} onChange={(e) => setValue(e.target.value)} maxLength={400} placeholder="Ask about the work, the stack, the paper…" autoComplete="off" />
-            <button type="submit" disabled={busy || !value.trim()} aria-label="Send"><Arrow size={20} /></button>
-          </form>
-        </div>
+      <div className="sec-head sec-head--c">
+        <span className="ds-label sec-cap">Or just ask</span>
+        <Display id="ak-h" size="l" duo lines={['Ask me', 'anything']} />
       </div>
+
+      <form className="ak-bar" onSubmit={(e) => { e.preventDefault(); ask(value); }}>
+        <label className="sr-only" htmlFor="ak-in">Your question</label>
+        <input id="ak-in" value={value} onChange={(e) => setValue(e.target.value)} maxLength={400} placeholder="Ask about the work, the stack, the paper…" autoComplete="off" />
+        <button type="submit" disabled={busy || !value.trim()} aria-label="Send"><Arrow size={22} /></button>
+      </form>
+      <ol className="ak-how" aria-label="How it answers">
+        {ASK.how.map((h) => <li key={h.k} title={h.v}><b>{h.k}</b>{h.v}</li>)}
+      </ol>
+      {!thread.length && (
+        <div className="ak-sugg">
+          {ASK.suggested.map((q) => <button key={q} type="button" onClick={() => ask(q)}>{q}</button>)}
+        </div>
+      )}
+
+      {!!ex.length && (
+        <div ref={logRef} className="ak-log" aria-live="polite">
+          {ex.map(({ q, a: m }, i) => (
+            <article key={i} className="ak-ex">
+              <h3 className="ak-q">{q.content}</h3>
+              {m && (
+                <div className="ak-a">
+                  {m.content ? <p>{m.content}</p> : !m.error && <p className="ak-dots" aria-label="Thinking"><i /><i /><i /></p>}
+                  {m.error && <p className="ak-err">{m.error}</p>}
+                  <Sources list={m.sources || []} />
+                </div>
+              )}
+            </article>
+          ))}
+          <button type="button" className="ak-reset" onClick={() => setThread([])} disabled={busy}>Start over</button>
+        </div>
+      )}
     </section>
   );
 };
