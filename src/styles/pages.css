@@ -99,3 +99,11 @@
 .ab-badges { display: flex; gap: 16px; margin-top: 60px; }
 .ab-badges img { width: 88px; }
 @media (max-width: 820px) { .ab-rec, .ab-story, .ab-rules li { grid-template-columns: 1fr; gap: 14px; } }
+
+/* about hero: picture left, intro right */
+.sm-grid { display: grid; grid-template-columns: minmax(0, 675fr) minmax(0, 635fr); gap: 40px; align-items: start; }
+.sm-pic { position: relative; aspect-ratio: 675 / 550; border-radius: var(--r-tile); overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.sm-mono { position: absolute; left: 34px; bottom: 10px; font-size: clamp(120px, 15vw, 220px); line-height: 1; color: #000; }
+.sm-copy { padding-top: 6px; display: grid; gap: 22px; max-width: 520px; }
+.sm-p { font-size: 17px; line-height: 26px; color: var(--b80); max-width: 480px; }
+@media (max-width: 820px) { .sm-grid { grid-template-columns: 1fr; } }
