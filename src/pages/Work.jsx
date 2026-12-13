@@ -9,7 +9,7 @@ export default function Work() {
   const ref = useRef(null);
   useReveal(ref);
   return (
-    <>
+    <div className="theme-work">
       <ClockHero label="Work" title="Everything I’ve built" sub="Agent platforms, retrieval systems, full-stack apps and a few classic ML builds." />
       <section ref={ref} className="sec wk">
         <div className="wrap">
@@ -31,6 +31,6 @@ export default function Work() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

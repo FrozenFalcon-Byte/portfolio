@@ -1,4 +1,7 @@
 /* ---------- clock hero (petrillo layout, our pixels) ---------- */
+/* page themes: Work runs red, Industry green; everything themed reads --blue */
+.theme-work { --blue: #ff3b2f; --blue-l: #ff9b91; --blue-t: #fff0ee; --blue-t2: #ffe0dc; }
+.theme-ind { --blue: #10b866; --blue-l: #82dfae; --blue-t: #eafaf1; --blue-t2: #d4f5e3; }
 .ch { --mx: 0; --my: 0; position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: var(--blue); color: #000; }
 .ch-grid { filter: blur(.8px); 
   position: absolute; inset: -40px; pointer-events: none; opacity: .45;
@@ -77,7 +80,7 @@
 
 /* ---------- industry ---------- */
 .in-role { padding: 40px 0 90px; }
-.in-band { position: relative; height: clamp(280px, 38vh, 380px); border-radius: 28px; overflow: hidden; background: #0af; color: #fff; }
+.in-band { position: relative; height: clamp(280px, 38vh, 380px); border-radius: 28px; overflow: hidden; background: var(--blue); color: #fff; }
 .in-band .sky { position: absolute; inset: 0; width: 100%; height: 100%; }
 .in-band-in { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; padding: 26px 30px; pointer-events: none; }
 .in-mono { position: absolute; right: 34px; bottom: 32px; height: 52%; max-width: 40%; width: auto; }
@@ -90,13 +93,13 @@
 .in-lead { font: italic 600 clamp(30px, 2.9vw, 44px)/1.05 var(--serif); letter-spacing: -.01em; }
 .in-lead-col { display: grid; gap: 26px; align-content: start; position: sticky; top: 110px; align-self: start; }
 .in-stack { display: flex; flex-wrap: wrap; gap: 6px; }
-.in-stack .chip::before { content: ''; width: 7px; height: 7px; background: #0af; margin-right: 8px; }
+.in-stack .chip::before { content: ''; width: 7px; height: 7px; background: var(--blue); margin-right: 8px; }
 .in-pts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .in-pts li { position: relative; display: grid; gap: 22px; align-content: space-between; padding: 22px 22px 24px; border-radius: 20px; background: var(--b10); transition: background .3s, transform .4s var(--ease); }
-.in-pts li:hover { background: #e9f7ff; transform: translateY(-4px); }
-.in-pts li:nth-child(4n+1) { background: #e9f7ff; }
-.in-pts li:nth-child(4n+1):hover { background: #d6f0ff; }
-.in-pts .in-n { width: 34px; height: 34px; display: grid; place-items: center; background: #0af; color: #fff; font: 600 13px var(--mono); border-radius: 4px; box-shadow: 4px 4px 0 #7cf; }
+.in-pts li:hover { background: var(--blue-t); transform: translateY(-4px); }
+.in-pts li:nth-child(4n+1) { background: var(--blue-t); }
+.in-pts li:nth-child(4n+1):hover { background: var(--blue-t2); }
+.in-pts .in-n { width: 34px; height: 34px; display: grid; place-items: center; background: var(--blue); color: #fff; font: 600 13px var(--mono); border-radius: 4px; box-shadow: 4px 4px 0 var(--blue-l); }
 .in-pts p { font-size: 16px; line-height: 24px; color: var(--b80); }
 @media (max-width: 900px) { .in-body { grid-template-columns: 1fr; } .in-lead-col { position: static; } .in-pts { grid-template-columns: 1fr; } }
 @media (max-width: 820px) { .in-role { grid-template-columns: 1fr; gap: 24px; } .in-side { position: static; } }

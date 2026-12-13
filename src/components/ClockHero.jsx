@@ -18,7 +18,8 @@ function Disc() {
     const c = ref.current, ctx = c.getContext('2d');
     const draw = () => {
       const { dpr, w } = fitCanvas(c);
-      const F = fills(ctx, dpr, ['#00aaff', '#77ccff', '#ffffff']);
+      const css = getComputedStyle(c);
+      const F = fills(ctx, dpr, [css.getPropertyValue('--blue').trim() || '#00aaff', css.getPropertyValue('--blue-l').trim() || '#77ccff', '#ffffff']);
       const cell = CELL * 0.75, cols = Math.ceil(w / cell), cpx = cell * dpr, mid = cols / 2;
       ctx.clearRect(0, 0, c.width, c.height);
       for (let y = 0; y < cols; y++) for (let x = 0; x < cols; x++) {
