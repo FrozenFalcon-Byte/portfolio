@@ -8,7 +8,11 @@
    - a text scramble through pixel glyphs that resolves left to right
    - the arrow flies out and comes back in from the other side
    - on click, a burst of pixel squares from the cursor */
-const SEL = '.pill, .round, .ft-chips a, .nav-cv';
+const SEL = [
+  '.pill', '.round', '.ft-chips a', '.nav-cv',
+  '.nav-pill a:not(.nav-mark)', '.nav-bare a', '.ft-nav a',
+  '.sh-acts button', '.sh-cur', '.sh-all', '.tk-q', '.cs-back',
+].join(', ');
 const GLYPHS = '▖▗▘▙▚▛▜▝▞▟█▓▒░';
 const CELL = 6;
 
@@ -24,6 +28,7 @@ function setup(el) {
   if (s) return s;
   const cs = getComputedStyle(el);
   if (cs.position === 'static') el.style.position = 'relative';
+  el.classList.add('fx');
   el.style.isolation = 'isolate';
   el.style.overflow = 'hidden';
   const cv = document.createElement('canvas');
