@@ -104,6 +104,7 @@ export function createSky(canvas, opts = {}) {
   let raf = 0, t0 = performance.now(), visible = true, bloomStart = opts.bloom ? null : -1;
   let seeds = [];
   let level = opts.level ?? 1; // global coverage, tweenable
+  let lastLevel = level;
   const ptr = opts.hover === false ? null : createPointer(canvas);
 
   const resize = () => { size = fitCanvas(canvas); F = fills(ctx, size.dpr, opts.palette); };
@@ -111,9 +112,13 @@ export function createSky(canvas, opts = {}) {
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); });
   io.observe(canvas);
 
+  let lastDraw = 0;
   function frame(now) {
     raf = 0;
     if (!visible) return;
+    // clouds move a cell at a time, so 30 redraws a second look identical; the cursor gets full rate
+    if (now - lastDraw < 31 && !(ptr && ptr.active(now)) && bloomStart !== null && level === lastLevel) { raf = requestAnimationFrame(frame); return; }
+    lastDraw = now; lastLevel = level;
     const t = (now - t0) / 1000;
     const { dpr, w, h } = size;
     const cols = Math.ceil(w / cell) + 1, rows = Math.ceil(h / cell) + 1;

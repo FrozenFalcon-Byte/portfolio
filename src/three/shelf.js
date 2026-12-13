@@ -290,7 +290,7 @@ export async function createShelf(el, projects, looks, { onChange, onRead } = {}
   ].filter(Boolean)).catch(() => {});
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -322,7 +322,7 @@ export async function createShelf(el, projects, looks, { onChange, onRead } = {}
   scene.add(floor);
 
   const books = projects.map((p) => { const b = makeBook(p, looks[p.id]); scene.add(b); return b; });
-  let sel = 0, open = false, hover = null;
+  let sel = 0, open = false, hover = null, lastSig = NaN;
 
   /* stripe.press layout: spines in a row, the chosen book face-on in the gap */
   function layout(instant) {
@@ -358,6 +358,7 @@ export async function createShelf(el, projects, looks, { onChange, onRead } = {}
     camera.aspect = r.width / r.height;
     camera.fov = r.width < 700 ? 38 : 26;
     camera.updateProjectionMatrix();
+    lastSig = NaN;
   };
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
 
@@ -397,8 +398,10 @@ export async function createShelf(el, projects, looks, { onChange, onRead } = {}
   io.observe(el);
   const loop = () => {
     raf = 0; if (!visible) return;
-    camera.lookAt(look);
-    renderer.render(scene, camera);
+    // only draw when something moved: camera, look target or any book part
+    let sig = camera.position.x + camera.position.y * 3 + camera.position.z * 7 + look.y * 11 + camera.aspect * 13;
+    books.forEach((b, k) => { sig += (b.position.x + b.position.y * 2 + b.position.z * 3 + b.rotation.y * 5 + b.scale.x * 7 + b.userData.hinge.rotation.y * 11) * (k + 1) * 17; });
+    if (sig !== lastSig) { lastSig = sig; camera.lookAt(look); renderer.render(scene, camera); }
     raf = requestAnimationFrame(loop);
   };
   layout(true);

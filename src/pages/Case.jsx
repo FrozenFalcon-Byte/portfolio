@@ -4,6 +4,7 @@ import { PROJECTS } from '../content/projects';
 import { useReveal } from '../lib/hooks';
 import Sky from '../components/Sky';
 import { Arrow } from '../components/Icons';
+import PixelText from '../components/PixelText';
 
 export default function Case() {
   const { id } = useParams();
@@ -19,7 +20,7 @@ export default function Case() {
         <div className="wrap cs-in">
           <Link to="/work" className="label cs-back">← All work</Link>
           <span className="label">{p.n} · {p.kind} · {p.meta}</span>
-          <h1 className="display">{p.title}</h1>
+          <PixelText key={p.id} text={p.title} className="cs-title" />
           <p className="lead">{p.desc}</p>
           <div className="cs-links">{p.links.map((l) => <a key={l.href} className="pill nudge" href={l.href} target="_blank" rel="noreferrer">{l.label} <Arrow /></a>)}</div>
         </div>
@@ -40,7 +41,7 @@ export default function Case() {
         </div>
         <Link to={`/work/${next.id}`} className="cs-next lift rv">
           <span className="label">Next</span>
-          <b className="h-sans h-sans--md">{next.title}</b>
+          <PixelText key={next.id} as="b" text={next.title} className="px-text--sm px-text--light" />
           <span className="round"><Arrow className="arr arr--lift" /></span>
         </Link>
       </div>

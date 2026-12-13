@@ -137,3 +137,17 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .rv { opacity: 1; transform: none; }
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* pixel headings (PixelText) */
+.px-text { --ph: clamp(54px, 8.4vw, 128px); display: flex; flex-wrap: wrap; gap: calc(var(--ph) * .16) calc(var(--ph) * .5); margin: 0; }
+.px-text--sm { --ph: clamp(38px, 4.6vw, 70px); }
+.px-word { height: var(--ph); width: auto; overflow: visible; }
+.px-fg { fill: #000; }
+.px-sh { fill: var(--blue); }
+.px-text--light .px-fg { fill: #fff; }
+.px-text--light .px-sh { fill: rgba(0, 0, 0, .3); }
+.px-cell { animation: px-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i) * 9ms + 150ms); transform-box: fill-box; transform-origin: center; }
+@keyframes px-pop { from { opacity: 0; transform: scale(.2); } }
+.px-cell .px-sh { transition: transform .35s var(--ease); }
+.px-text:hover .px-sh { transform: translate(-.38px, -.38px); }
+@media (prefers-reduced-motion: reduce) { .px-cell { animation: none; } }

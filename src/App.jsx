@@ -31,28 +31,22 @@ function useLenis() {
     gsap.ticker.lagSmoothing(500, 33);
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
-    /* Motion blur: a vertical-only gaussian on the page, scaled by scroll
-       speed, eased in and out, and switched off entirely at rest. */
-    const NS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-    svg.innerHTML = '<filter id="mblur" x="0" y="-2%" width="100%" height="104%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0" /></filter>';
-    document.body.appendChild(svg);
-    const blurEl = svg.querySelector('feGaussianBlur');
+    /* Motion blur: a GPU blur on the page scaled by scroll speed, eased in
+       and out, and removed entirely at rest so nothing pays for it then. */
     let amt = 0, on = false;
     const blur = () => {
-      const target = Math.min(Math.abs(lenis.velocity) * 0.32, 9);
-      amt += (target - amt) * (target > amt ? 0.35 : 0.18);
-      const want = amt > 0.35;
-      if (want) blurEl.setAttribute('stdDeviation', `0 ${amt.toFixed(2)}`);
+      const target = Math.min(Math.max(Math.abs(lenis.velocity) - 6, 0) * 0.07, 2.4);
+      amt += (target - amt) * (target > amt ? 0.3 : 0.16);
+      const want = amt > 0.12;
+      const els = document.querySelectorAll('main, footer');
+      if (want) els.forEach((el) => { el.style.filter = `blur(${amt.toFixed(2)}px)`; });
       if (want !== on) {
         on = want;
-        document.querySelectorAll('main, footer').forEach((el) => { el.style.filter = on ? 'url(#mblur)' : ''; });
+        els.forEach((el) => { el.style.willChange = on ? 'filter' : ''; if (!on) el.style.filter = ''; });
       }
     };
     gsap.ticker.add(blur);
-    return () => { gsap.ticker.remove(tick); gsap.ticker.remove(blur); svg.remove(); lenis.destroy(); window.lenis = null; };
+    return () => { gsap.ticker.remove(tick); gsap.ticker.remove(blur); lenis.destroy(); window.lenis = null; };
   }, []);
 }
 
