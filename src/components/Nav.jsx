@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { NAV } from '../content/v3';
 
 /* Our mark: an "a" drawn on a 5x5 pixel grid. */
-const CELLS = ['01110', '00001', '01111', '10001', '01111'];
+export const CELLS = ['01110', '00001', '01111', '10001', '01111'];
 export const Mark = ({ size = 26 }) => (
   <svg width={size} height={size} viewBox="0 0 5 5" shapeRendering="crispEdges" aria-hidden="true">
     {CELLS.flatMap((row, y) => [...row].map((c, x) => (c === '1' ? <rect key={`${x}${y}`} x={x} y={y} width="1" height="1" /> : null)))}

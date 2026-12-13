@@ -1,16 +1,20 @@
 /* ---------- loader ---------- */
 .ld { position: fixed; inset: 0; z-index: 100; background: #fff; display: grid; place-items: center; transition: opacity .45s var(--ease) .05s; }
 .ld.out { opacity: 0; }
-.ld-cells { position: relative; width: 176px; height: 110px; }
-.ld-cells i {
-  position: absolute; width: 22px; height: 22px; background: var(--blue);
-  left: calc(mod(var(--i) * 53px, 154px)); top: calc(mod(var(--i) * 37px, 88px));
-  animation: ld-blink .6s steps(2) infinite; animation-delay: calc(var(--i) * 90ms);
-}
-.ld-cells i:nth-child(2n) { background: var(--blue-l); }
-.ld-cells i:nth-child(3n) { background: repeating-conic-gradient(var(--blue-l) 0 25%, #fff 0 50%) 0 0/2px 2px; }
-@keyframes ld-blink { 50% { opacity: .25; } }
-.ld-n { position: absolute; left: var(--pad); bottom: 28px; color: #000; font-size: 13px; }
+.ld-in { display: grid; justify-items: center; gap: 34px; }
+.ld-mark { width: 132px; height: 132px; overflow: visible; }
+.ld-mark g { opacity: 0; transform: translateY(-.6px); transform-box: fill-box; transition: opacity .18s, transform .32s cubic-bezier(.3, 1.6, .5, 1); }
+.ld-mark g.in { opacity: 1; transform: none; }
+.ld-sh { fill: var(--blue-l); }
+.ld-c0 { fill: var(--blue); }
+.ld-c1 { fill: #33b9ff; }
+.ld-c2 { fill: var(--blue-l); }
+.ld-c { transition: fill .25s; }
+.ld-mark.done .ld-c { fill: #000; }
+.ld-mark.done .ld-sh { fill: var(--blue); }
+.ld-meta { display: grid; grid-template-columns: auto 120px 34px; align-items: center; gap: 14px; color: #000; }
+.ld-bar { height: 6px; background: repeating-linear-gradient(90deg, #d6f0ff 0 6px, transparent 6px 8px); }
+.ld-bar i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--blue) 0 6px, transparent 6px 8px); }
 
 /* ---------- hero (pinned stage, andreas.vision) ---------- */
 .hero { position: relative; height: 180vh; background: #fff; }
