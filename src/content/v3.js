@@ -8,7 +8,7 @@ export const NAV = [
 ];
 
 export const HERO = {
-  a: [['Student', 'who', 'ships'], ['real', 'agents']],
+  a: [['Ajinkya'], ['Chavan']],
   b: [['AI', '#slot', 'Engineer'], ['who', 'makes', 'sense']],
   lead: 'I build multi-agent systems, retrieval pipelines and the full-stack apps they live in. Currently at Emerson, finishing a B.Tech in AI & ML in Pune.',
   cta: 'See the work',
@@ -51,10 +51,78 @@ export const SHELF = {
 };
 
 export const MAC = {
-  kicker: 'Where it runs',
-  title: 'Built on a MacBook Air',
-  text: 'Every project here was written, tested and shipped from one 13-inch MacBook Air M4. Scroll to open it.',
-  screen: 'finmcp',
+  title: ['One laptop,', 'every build'],
+  text: 'Everything on this site was written, tested and shipped from one laptop. Keep scrolling: it opens and runs the three builds from the shelf.',
+  /* What the laptop screen shows for each build: the repo open in the
+     editor, a Claude Code session working in it, and the build live. */
+  screens: [
+    {
+      id: 'finmcp', title: 'FinMCP', line: 'Personal finance on a 34-tool MCP server', url: 'fin-mcp-eight.vercel.app',
+      repo: 'finmcp', file: 'tools.py',
+      tree: ['▾ server', '   tools.py', '   ledger.py', '   rls.sql', '▾ web', '   App.tsx', '   Chat.tsx', '  pyproject.toml'],
+      code: [
+        [['@mcp', 'fn'], ['.tool()', 'txt']],
+        [['async def ', 'kw'], ['spend_by_category', 'fn'], ['(month: ', 'txt'], ['str', 'ty'], [') -> ', 'txt'], ['Report', 'ty'], [':', 'txt']],
+        [['    """Where did my money go this month?"""', 'com']],
+        [['    rows = ', 'txt'], ['await ', 'kw'], ['db', 'txt'], ['.fetch', 'fn'], ['(', 'txt'], ['SPEND_SQL', 'ty'], [', month)', 'txt']],
+        [['    if ', 'kw'], ['low_confidence', 'fn'], ['(rows):', 'txt']],
+        [['        ', 'txt'], ['await ', 'kw'], ['ctx', 'txt'], ['.elicit', 'fn'], ['(', 'txt'], ['"Confirm these 3?"', 'str'], [')', 'txt']],
+        [['    ', 'txt'], ['return ', 'kw'], ['Report', 'ty'], ['.from_rows', 'fn'], ['(rows)', 'txt']],
+        [],
+        [['# 34 tools · 13 resources · 4 prompts', 'com']],
+      ],
+      session: [
+        ['you', 'add a spend-by-category tool and wire it to the chat'],
+        ['tool', 'Edit(server/tools.py)'],
+        ['ok', 'added spend_by_category with elicitation'],
+        ['tool', 'Bash(pytest -q)'],
+        ['ok', '221 passed in 4.8s'],
+      ],
+    },
+    {
+      id: 'swarm', title: 'Swarm', line: 'Four agents that triage, fix, test and review', url: 'swarm · task board',
+      repo: 'swarm', file: 'tester.py',
+      tree: ['▾ agents', '   triager.py', '   coder.py', '   tester.py', '   reviewer.py', '▾ board', '   Board.tsx', '  compose.yml'],
+      code: [
+        [['class ', 'kw'], ['Tester', 'ty'], ['(', 'txt'], ['A2AAgent', 'ty'], ['):', 'txt']],
+        [['    skill = ', 'txt'], ['"flaky-test-harness"', 'str']],
+        [],
+        [['    async def ', 'kw'], ['handle', 'fn'], ['(self, task: ', 'txt'], ['Task', 'ty'], ['):', 'txt']],
+        [['        box = ', 'txt'], ['await ', 'kw'], ['sandbox', 'fn'], ['(network=', 'txt'], ['False', 'kw'], [')', 'txt']],
+        [['        runs = ', 'txt'], ['await ', 'kw'], ['box', 'txt'], ['.repeat', 'fn'], ['(task.test, n=', 'txt'], ['50', 'num'], [')', 'txt']],
+        [['        ', 'txt'], ['return ', 'kw'], ['self', 'kw'], ['.handoff', 'fn'], ['(', 'txt'], ['"reviewer"', 'str'], [', runs)', 'txt']],
+        [],
+        [['# a human approves before anything merges', 'com']],
+      ],
+      session: [
+        ['you', 'the tester should rerun flaky tests 50x in the sandbox'],
+        ['tool', 'Edit(agents/tester.py)'],
+        ['ok', 'repeat() runs in a network-isolated box'],
+        ['tool', 'Bash(docker compose up -d && pytest)'],
+        ['ok', 'board: 4 agents online'],
+      ],
+    },
+    {
+      id: 'trailhead', title: 'Trailhead', line: 'A guided first step into any codebase', url: 'trailhead',
+      repo: 'trailhead', file: 'tour.ts',
+      tree: ['▾ src', '   tour.ts', '   graph.ts', '   steps.tsx', '▾ api', '   index.py', '  package.json'],
+      code: [
+        [['export async function ', 'kw'], ['buildTour', 'fn'], ['(repo: ', 'txt'], ['Repo', 'ty'], [') {', 'txt']],
+        [['  const ', 'kw'], ['graph = ', 'txt'], ['await ', 'kw'], ['importGraph', 'fn'], ['(repo)', 'txt']],
+        [['  const ', 'kw'], ['entry = graph', 'txt'], ['.mostCentral', 'fn'], ['(', 'txt'], ['3', 'num'], [')', 'txt']],
+        [['  ', 'txt'], ['// the first step is the file everything leans on', 'com']],
+        [['  ', 'txt'], ['return ', 'kw'], ['entry', 'txt'], ['.map', 'fn'], ['((f, i) => ', 'txt'], ['step', 'fn'], ['(i, f))', 'txt']],
+        [['}', 'txt']],
+      ],
+      session: [
+        ['you', 'start the tour at the most central module'],
+        ['tool', 'Edit(src/tour.ts)'],
+        ['ok', 'tour now ranks files by import centrality'],
+        ['tool', 'Bash(npm run build)'],
+        ['ok', 'built in 1.2s'],
+      ],
+    },
+  ],
 };
 
 export const AGENTS = {

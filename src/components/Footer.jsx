@@ -17,7 +17,19 @@ const CHIPS = [
   { label: 'Download résumé', href: '/resume.pdf', icon: '↓', download: 'Ajinkya-Chavan-Resume.pdf' },
   { label: 'Email', href: 'mailto:frozenfalcon8494@gmail.com', icon: '@' },
 ];
-const MARK = ['01110', '00001', '01111', '10001', '01111'];
+// the name in lowercase pixel letters (5 wide, 9 tall: ascender, x-height,
+// descender), drawn huge and hatched across the footer
+const X = '00000';
+const GLYPH = {
+  a: [X, X, '01110', '00001', '01111', '10001', '01111', X, X],
+  j: ['00010', X, '00110', '00010', '00010', '00010', '00010', '10010', '01100'],
+  i: ['00100', X, '01100', '00100', '00100', '00100', '01110', X, X],
+  n: [X, X, '10110', '11001', '10001', '10001', '10001', X, X],
+  k: ['10000', '10000', '10010', '10100', '11000', '10100', '10010', X, X],
+  y: [X, X, '10001', '10001', '10001', '01111', '00001', '10001', '01110'],
+};
+const NAME = 'ajinkya';
+const CELLS = [...NAME].flatMap((ch, k) => GLYPH[ch].flatMap((row, y) => [...row].map((c, x) => (c === '1' ? [k * 6 + x, y] : null)).filter(Boolean)));
 
 export default function Footer() {
   const [now, setNow] = useState(() => new Date());
@@ -41,13 +53,13 @@ export default function Footer() {
           ))}
         </ul>
       </div>
-      <svg className="ft-mark" viewBox="0 0 5 5" aria-hidden="true">
+      <svg className="ft-mark" viewBox={`0 0 ${NAME.length * 6 - 1} 9`} aria-label="Ajinkya">
         <defs>
-          <pattern id="ft-hatch" width="0.06" height="0.06" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="0.022" height="0.06" fill="#77ccff" />
+          <pattern id="ft-hatch" width="0.09" height="0.09" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="0.032" height="0.09" fill="#77ccff" />
           </pattern>
         </defs>
-        {MARK.flatMap((row, y) => [...row].map((c, x) => (c === '1' ? <rect key={`${x}${y}`} x={x} y={y} width="1.002" height="1.002" fill="url(#ft-hatch)" /> : null)))}
+        {CELLS.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="1.004" height="1.004" fill="url(#ft-hatch)" />)}
       </svg>
       <div className="ft-legal wrap"><span>© 2026 Ajinkya Chavan</span><span className="ft-m"><Mark size={14} /> Built from scratch in Pune</span></div>
     </footer>

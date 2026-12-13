@@ -28,25 +28,113 @@ function slab(w, d, t, r, bevel, mat) {
   return new THREE.Mesh(g, mat);
 }
 
-function screenTexture(src) {
+/* The display: a bright desktop (our pixel sky as the wallpaper, a light
+   menu bar, a dock) with the build open in a browser window. */
+/* The display: a bright desktop with two windows side by side. On the
+   left an editor (file tree, code, and a terminal running a Claude Code
+   session that is building the thing); on the right the build itself,
+   live in a browser. */
+const SYN = { kw: '#c586c0', fn: '#4fc1ff', str: '#ce9178', com: '#6a9955', num: '#b5cea8', txt: '#d4d4d4', ty: '#4ec9b0' };
+function drawCode(x, lines, left, top, lh) {
+  x.font = '400 25px "Geist Mono Variable", monospace';
+  lines.forEach((ln, i) => {
+    x.fillStyle = '#5a5a5a'; x.textAlign = 'right'; x.fillText(String(i + 1), left + 34, top + i * lh); x.textAlign = 'left';
+    let cx = left + 64;
+    ln.forEach(([t, c]) => { x.fillStyle = SYN[c] || SYN.txt; x.fillText(t, cx, top + i * lh); cx += x.measureText(t).width; });
+  });
+}
+function screenTexture(src, sc) {
   return new Promise((resolve) => {
     const c = document.createElement('canvas');
     c.width = 2560; c.height = 1664;
     const x = c.getContext('2d');
     const img = new Image();
     img.onload = () => {
-      x.fillStyle = '#0b0b0c'; x.fillRect(0, 0, c.width, c.height);
-      // menu bar + window chrome, then the build's screenshot
-      x.fillStyle = '#1b1b1d'; x.fillRect(0, 0, c.width, 64);
-      const pad = 90, top = 130, ww = c.width - pad * 2, wh = c.height - top - 70;
-      x.fillStyle = '#f2f2f2'; x.beginPath(); x.roundRect(pad, top, ww, wh, 26); x.fill();
-      x.save(); x.beginPath(); x.roundRect(pad, top + 56, ww, wh - 56, [0, 0, 26, 26]); x.clip();
-      const s = Math.max(ww / img.width, (wh - 56) / img.height);
-      x.drawImage(img, pad + (ww - img.width * s) / 2, top + 56, img.width * s, img.height * s);
+      // wallpaper: the site's five-tone pixel sky
+      const cell = 64, tones = ['#ffffff', '#d6f0ff', '#77ccff', '#33b9ff', '#00aaff'];
+      for (let j = 0; j < c.height / cell; j++) for (let i = 0; i < c.width / cell; i++) {
+        const v = 0.5 + 0.35 * Math.sin(i * 0.23 + j * 0.11) * Math.cos(j * 0.19 - i * 0.07) + (j / (c.height / cell)) * 0.35 - 0.15;
+        x.fillStyle = tones[Math.max(0, Math.min(4, Math.floor(v * 5)))];
+        x.fillRect(i * cell, j * cell, cell, cell);
+      }
+      // menu bar
+      x.fillStyle = 'rgba(255,255,255,.8)'; x.fillRect(0, 0, c.width, 58);
+      x.fillStyle = '#111'; x.font = '600 28px "Geist Variable", sans-serif'; x.fillText('Code', 120, 39);
+      x.font = '400 28px "Geist Variable", sans-serif';
+      ['File', 'Edit', 'Selection', 'View', 'Terminal'].forEach((t, i) => x.fillText(t, 230 + i * 130, 39));
+      x.textAlign = 'right'; x.fillText('Mon 9:41', c.width - 80, 39); x.textAlign = 'left';
+
+      const win = (X, Y, W, H, bg) => {
+        x.save(); x.shadowColor = 'rgba(0,40,80,.35)'; x.shadowBlur = 70; x.shadowOffsetY = 26;
+        x.fillStyle = bg; x.beginPath(); x.roundRect(X, Y, W, H, 24); x.fill(); x.restore();
+        ['#ff5f57', '#febc2e', '#28c840'].forEach((col, i) => { x.fillStyle = col; x.beginPath(); x.arc(X + 34 + i * 30, Y + 30, 10, 0, Math.PI * 2); x.fill(); });
+      };
+
+      /* editor */
+      const EX = 70, EY = 100, EW = 1330, EH = 1360;
+      win(EX, EY, EW, EH, '#1e1e1e');
+      x.fillStyle = '#9d9d9d'; x.font = '500 22px "Geist Variable", sans-serif'; x.textAlign = 'center';
+      x.fillText(`${sc.repo} — ${sc.file}`, EX + EW / 2, EY + 38); x.textAlign = 'left';
+      // activity bar + explorer
+      x.fillStyle = '#333333'; x.fillRect(EX, EY + 60, 64, EH - 84);
+      [0, 1, 2, 3].forEach((i) => { x.fillStyle = i === 0 ? '#d4d4d4' : '#6b6b6b'; x.fillRect(EX + 20, EY + 90 + i * 70, 24, 24); });
+      x.fillStyle = '#252526'; x.fillRect(EX + 64, EY + 60, 300, EH - 84);
+      x.fillStyle = '#bbbbbb'; x.font = '600 20px "Geist Variable", sans-serif'; x.fillText('EXPLORER', EX + 88, EY + 100);
+      x.font = '400 22px "Geist Variable", sans-serif';
+      sc.tree.forEach((f, i) => {
+        const on = f.trim() === sc.file;
+        if (on) { x.fillStyle = '#37373d'; x.fillRect(EX + 64, EY + 120 + i * 40, 300, 38); }
+        x.fillStyle = on ? '#ffffff' : '#c5c5c5'; x.fillText(f, EX + 92, EY + 146 + i * 40);
+      });
+      // tab
+      x.fillStyle = '#2d2d2d'; x.fillRect(EX + 364, EY + 60, EW - 364, 52);
+      x.fillStyle = '#1e1e1e'; x.fillRect(EX + 364, EY + 60, 280, 52);
+      x.fillStyle = '#fff'; x.font = '400 22px "Geist Variable", sans-serif'; x.fillText(sc.file, EX + 392, EY + 94);
+      x.fillStyle = '#00aaff'; x.fillRect(EX + 364, EY + 60, 280, 3);
+      drawCode(x, sc.code, EX + 370, EY + 160, 38);
+      // terminal: a Claude Code session
+      const TY = EY + 760, TH = EH - 760 - 24;
+      x.fillStyle = '#181818'; x.fillRect(EX + 364, TY, EW - 364, TH + 24 - 24);
+      x.fillStyle = '#2b2b2b'; x.fillRect(EX + 364, TY, EW - 364, 2);
+      x.fillStyle = '#e7e7e7'; x.font = '600 20px "Geist Variable", sans-serif'; x.fillText('TERMINAL', EX + 392, TY + 36);
+      x.fillStyle = '#8a8a8a'; x.font = '400 20px "Geist Variable", sans-serif'; x.fillText('claude', EX + 520, TY + 36);
+      // session box
+      const bx = EX + 392, by = TY + 62, bw = EW - 364 - 56;
+      x.strokeStyle = '#d97757'; x.lineWidth = 2; x.beginPath(); x.roundRect(bx, by, bw, 74, 10); x.stroke();
+      x.fillStyle = '#d97757'; x.font = '600 24px "Geist Mono Variable", monospace'; x.fillText('✻', bx + 20, by + 46);
+      x.fillStyle = '#e7e7e7'; x.font = '500 24px "Geist Mono Variable", monospace'; x.fillText('Claude Code', bx + 54, by + 46);
+      x.fillStyle = '#8a8a8a'; x.font = '400 22px "Geist Mono Variable", monospace'; x.fillText(`~/${sc.repo}`, bx + 260, by + 46);
+      x.font = '400 23px "Geist Mono Variable", monospace';
+      let ty = by + 124;
+      sc.session.forEach(([kind, t]) => {
+        const col = kind === 'you' ? '#ffffff' : kind === 'tool' ? '#4fc1ff' : kind === 'ok' ? '#89d185' : '#c8c8c8';
+        const pre = kind === 'you' ? '> ' : kind === 'tool' ? '⏺ ' : kind === 'ok' ? '  ✓ ' : '  ';
+        x.fillStyle = kind === 'you' ? '#8a8a8a' : col; x.fillText(pre, bx, ty);
+        x.fillStyle = col; x.fillText(t, bx + x.measureText(pre).width, ty);
+        ty += 38;
+      });
+      x.fillStyle = '#e7e7e7'; x.fillText('> ', bx, ty + 6); x.fillStyle = '#d4d4d4'; x.fillRect(bx + 30, ty - 16, 13, 28);
+      // status bar
+      x.fillStyle = '#007acc'; x.beginPath(); x.roundRect(EX, EY + EH - 24, EW, 24, [0, 0, 24, 24]); x.fill();
+
+      /* browser with the build */
+      const BX = 1450, BY = 160, BW = 1040, BH = 1240;
+      win(BX, BY, BW, BH, '#ffffff');
+      x.fillStyle = '#f3f3f3'; x.beginPath(); x.roundRect(BX, BY, BW, 64, [24, 24, 0, 0]); x.fill();
+      ['#ff5f57', '#febc2e', '#28c840'].forEach((col, i) => { x.fillStyle = col; x.beginPath(); x.arc(BX + 34 + i * 30, BY + 32, 10, 0, Math.PI * 2); x.fill(); });
+      x.fillStyle = '#fff'; x.beginPath(); x.roundRect(BX + 160, BY + 12, BW - 200, 40, 10); x.fill();
+      x.fillStyle = '#555'; x.font = '500 22px "Geist Variable", sans-serif'; x.textAlign = 'center'; x.fillText(sc.url, BX + 160 + (BW - 200) / 2, BY + 40); x.textAlign = 'left';
+      x.save(); x.beginPath(); x.roundRect(BX, BY + 64, BW, BH - 64, [0, 0, 24, 24]); x.clip();
+      const s = Math.max(BW / img.width, (BH - 64) / img.height);
+      x.drawImage(img, BX + (BW - img.width * s) / 2, BY + 64, img.width * s, img.height * s);
       x.restore();
-      ['#ff5f57', '#febc2e', '#28c840'].forEach((col, i) => { x.fillStyle = col; x.beginPath(); x.arc(pad + 34 + i * 30, top + 28, 9, 0, Math.PI * 2); x.fill(); });
-      x.fillStyle = '#888'; x.font = '500 26px "Geist Variable", sans-serif'; x.textAlign = 'center';
-      x.fillText('fin-mcp-eight.vercel.app', c.width / 2, top + 37);
+
+      // dock
+      const dw = 760, dx = (c.width - dw) / 2, dy = c.height - 136;
+      x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.roundRect(dx, dy, dw, 112, 32); x.fill();
+      ['#007acc', '#111', '#d97757', '#00aaff', '#44cc88', '#ff9900', '#fff', '#8800ff'].forEach((col, i) => {
+        x.fillStyle = col; x.beginPath(); x.roundRect(dx + 24 + i * 92, dy + 14, 84, 84, 20); x.fill();
+      });
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
       resolve(t);
     };
@@ -55,7 +143,7 @@ function screenTexture(src) {
   });
 }
 
-export async function createMac(el, { shotSrc = '/work/finmcp.webp', finish = 'sky' } = {}) {
+export async function createMac(el, { shots = [], finish = 'sky' } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -72,8 +160,13 @@ export async function createMac(el, { shotSrc = '/work/finmcp.webp', finish = 's
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   camera.position.set(0, 3.2, 7.4);
 
-  const key = new THREE.DirectionalLight(0xffffff, 1.4);
-  key.position.set(2.5, 6, 4);
+  scene.environmentIntensity = 0.75;
+  // key from the front left, a soft fill from the right so no edge blows out
+  const fill = new THREE.DirectionalLight(0xeef4ff, 0.35);
+  fill.position.set(5, 2, 2);
+  scene.add(fill);
+  const key = new THREE.DirectionalLight(0xffffff, 1.2);
+  key.position.set(-3, 6, 4);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 12; key.shadow.blurSamples = 24;
   Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
@@ -207,7 +300,7 @@ export async function createMac(el, { shotSrc = '/work/finmcp.webp', finish = 's
   lid.add(bezel);
 
   const SW = 2.89, SH = 1.88;
-  const screenMat = new THREE.MeshBasicMaterial({ color: '#000' });
+  const screenMat = new THREE.MeshBasicMaterial({ color: '#000', toneMapped: false });
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), screenMat);
   screen.rotation.x = Math.PI / 2;
   screen.position.set(0, -0.0012, LD - 0.07 - SH / 2);
@@ -229,8 +322,10 @@ export async function createMac(el, { shotSrc = '/work/finmcp.webp', finish = 's
     q.rotation.x = -Math.PI / 2; q.position.set((i - 2) * 0.06, LID + 0.0006, LD / 2 + (j - 2) * 0.06); lid.add(q);
   }));
 
-  const shot = await screenTexture(shotSrc);
-  if (shot) { screenMat.map = shot; screenMat.color.set('#000'); screenMat.needsUpdate = true; }
+  const texs = (await Promise.all(shots.map((s) => screenTexture(s.src, s)))).filter(Boolean);
+  let shown = -1;
+  const show = (i) => { if (i === shown || !texs[i]) return; shown = i; screenMat.map = texs[i]; screenMat.needsUpdate = true; };
+  show(0);
 
   /* ---- progress ---- */
   let p = 0;
@@ -246,7 +341,8 @@ export async function createMac(el, { shotSrc = '/work/finmcp.webp', finish = 's
     mac.rotation.x = lerp(0.18, 0, turn);
     mac.position.y = lerp(0.35, 0, turn);
     lid.rotation.x = -opn * THREE.MathUtils.degToRad(112);
-    screenMat.color.setScalar(glow);
+    screenMat.color.setScalar(0.08 + glow * 0.92);
+    if (texs.length) show(Math.min(texs.length - 1, Math.floor(clamp01((p - 0.66) / 0.34) * texs.length)));
     camera.position.set(0, lerp(3.2, 2.5, push), lerp(7.4, 6.3, push));
     camera.lookAt(0, lerp(0.35, 0.72, opn), 0);
   }
@@ -272,6 +368,7 @@ export async function createMac(el, { shotSrc = '/work/finmcp.webp', finish = 's
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); pmrem.dispose();
       renderer.domElement.remove(); renderer.dispose();
       scene.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { m.map?.dispose(); m.dispose(); }); });
+      texs.forEach((t) => t.dispose());
     },
   };
 }
