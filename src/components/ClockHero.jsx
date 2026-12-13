@@ -50,6 +50,8 @@ export default function ClockHero({ label, title, sub }) {
     const loop = () => {
       x += (tx - x) * 0.08; y += (ty - y) * 0.08;
       el.style.setProperty('--mx', x.toFixed(2)); el.style.setProperty('--my', y.toFixed(2));
+      // scrolling away racks focus: the near digits blur out first, then the disc
+      el.style.setProperty('--sp', Math.min(1, Math.max(0, scrollY / innerHeight)).toFixed(3));
       raf = requestAnimationFrame(loop);
     };
     window.addEventListener('pointermove', move);

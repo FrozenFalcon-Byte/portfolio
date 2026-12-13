@@ -31,7 +31,29 @@ function useLenis() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(500, 33);
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
-    return () => { gsap.ticker.remove(tick); lenis.destroy(); window.lenis = null; };
+
+    /* Motion blur: a vertical-only gaussian on the page, scaled by scroll
+       speed, eased in and out, and switched off entirely at rest. */
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    svg.innerHTML = '<filter id="mblur" x="0" y="-2%" width="100%" height="104%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0" /></filter>';
+    document.body.appendChild(svg);
+    const blurEl = svg.querySelector('feGaussianBlur');
+    let amt = 0, on = false;
+    const blur = () => {
+      const target = Math.min(Math.abs(lenis.velocity) * 0.32, 9);
+      amt += (target - amt) * (target > amt ? 0.35 : 0.18);
+      const want = amt > 0.35;
+      if (want) blurEl.setAttribute('stdDeviation', `0 ${amt.toFixed(2)}`);
+      if (want !== on) {
+        on = want;
+        document.querySelectorAll('main, footer').forEach((el) => { el.style.filter = on ? 'url(#mblur)' : ''; });
+      }
+    };
+    gsap.ticker.add(blur);
+    return () => { gsap.ticker.remove(tick); gsap.ticker.remove(blur); svg.remove(); lenis.destroy(); window.lenis = null; };
   }, []);
 }
 

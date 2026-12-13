@@ -343,7 +343,12 @@ export async function createShelf(el, projects, looks, { onChange, onRead } = {}
       gsap.to(b.scale, { x: face ? S : 1, y: face ? S : 1, z: face ? S : 1, duration: dur, ease: 'expo.out', overwrite: 'auto' });
       gsap.to(b.userData.hinge.rotation, { y: face && open ? -Math.PI * 0.97 : 0, duration: face && open ? 1.4 : 0.9, ease: 'power3.inOut', overwrite: 'auto' });
     });
-    gsap.to(camera.position, { z: open ? 7.4 : 8.2, y: open ? 1.35 : 1.25, duration: 1.2, ease: 'expo.out', overwrite: 'auto' });
+    // open: come in close enough that the spread fills the stage and reads
+    const S2 = 1.12, t = Math.tan((camera.fov / 2) * Math.PI / 180);
+    const fitW = (W * S2 * 2 * 1.12) / (2 * t * camera.aspect), fitH = (H * S2 * 1.1) / (2 * t);
+    const zOpen = 0.55 + Math.max(fitW, fitH);
+    gsap.to(camera.position, { z: open ? zOpen : 8.2, y: open ? H * S2 / 2 + 0.05 : 1.25, duration: 1.3, ease: 'expo.inOut', overwrite: 'auto' });
+    gsap.to(look, { y: open ? H * S2 / 2 : 1.0, duration: 1.3, ease: 'expo.inOut', overwrite: 'auto' });
     onChange?.({ sel, open });
   }
 
@@ -379,7 +384,13 @@ export async function createShelf(el, projects, looks, { onChange, onRead } = {}
     layout();
   };
   renderer.domElement.addEventListener('pointermove', onMove);
-  renderer.domElement.addEventListener('click', onClick);
+  // a press and release in (nearly) the same spot counts as a click, so a
+  // smooth-scroll or a tiny drag never swallows it
+  let down = null;
+  const onDown = (e) => { down = { x: e.clientX, y: e.clientY }; };
+  const onUp = (e) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8) onClick(e); down = null; };
+  renderer.domElement.addEventListener('pointerdown', onDown);
+  renderer.domElement.addEventListener('pointerup', onUp);
 
   let raf = 0, visible = true;
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) loop(); });

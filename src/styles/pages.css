@@ -1,18 +1,18 @@
 /* ---------- clock hero (petrillo layout, our pixels) ---------- */
 .ch { --mx: 0; --my: 0; position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: var(--blue); color: #000; }
-.ch-grid {
+.ch-grid { filter: blur(.8px); 
   position: absolute; inset: -40px; pointer-events: none; opacity: .45;
   background: conic-gradient(at 6px 6px, transparent 75%, #003a57 0) calc(100vw / 19.2) calc(100vw / 19.2) / calc(100vw / 9.6) calc(100vw / 9.6);
   translate: calc(var(--mx) * -0.013px) calc(var(--my) * -0.013px);
 }
-.ch-deep { position: absolute; left: 50%; top: 50%; width: 73.4vh; height: 73.4vh; margin: -36.7vh 0 0 -36.7vh; translate: calc(var(--mx) * -0.005px) calc(var(--my) * -0.005px); }
+.ch-deep { filter: blur(calc(var(--sp, 0) * 3px)); scale: calc(1 - var(--sp, 0) * .12); position: absolute; left: 50%; top: 50%; width: 73.4vh; height: 73.4vh; margin: -36.7vh 0 0 -36.7vh; translate: calc(var(--mx) * -0.005px) calc(var(--my) * -0.005px); }
 .ch-disc { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ch-hands { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #000; stroke-width: 3.83; fill: #000; overflow: visible; }
 .ch-title { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
 .ch-h { font: italic 600 clamp(80px, 15vh, 170px)/.9 var(--serif); letter-spacing: -.03em; color: #000; translate: calc(var(--mx) * 0.012px) calc(var(--my) * 0.012px); }
 .ch-time { font: 500 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #000; background: #fff; padding: 6px 10px; border-radius: 6px; }
 .ch-hands g { transition: transform .5s cubic-bezier(.4, 2.2, .5, 1); }
-.ch-dig { position: absolute; inset: 0; translate: calc(var(--mx) * -0.03px) calc(var(--my) * -0.03px); pointer-events: none; }
+.ch-dig { position: absolute; inset: 0; translate: calc(var(--mx) * -0.07px) calc(var(--my) * -0.07px); scale: calc(1.04 + var(--sp, 0) * .25); filter: blur(calc(1.6px + var(--sp, 0) * 10px)); opacity: calc(1 - var(--sp, 0) * .6); pointer-events: none; }
 .ch-digits { position: absolute; display: flex; font: 700 33.5vh/1 var(--clash); letter-spacing: -.01em; }
 .ch-digits.tl { left: 20px; top: -.07em; }
 .ch-digits.tr { right: 18px; top: -.07em; }
@@ -80,9 +80,11 @@
 .in-band { position: relative; height: clamp(280px, 38vh, 380px); border-radius: 28px; overflow: hidden; background: #0af; color: #fff; }
 .in-band .sky { position: absolute; inset: 0; width: 100%; height: 100%; }
 .in-band-in { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; padding: 26px 30px; pointer-events: none; }
+.in-mono { position: absolute; right: 34px; bottom: 32px; height: 52%; max-width: 40%; width: auto; }
+@media (max-width: 900px) { .in-mono { display: none; } }
 .in-band-top { display: flex; justify-content: space-between; gap: 20px; }
 .in-tag { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; background: #fff; color: #000; padding: 6px 10px; border-radius: 6px; }
-.in-org { align-self: end; font: 700 clamp(64px, 9.5vw, 150px)/.85 var(--head); letter-spacing: -.045em; font-variation-settings: 'opsz' 96; color: #000; mix-blend-mode: normal; }
+.in-org { max-width: 58%; align-self: end; font: 700 clamp(64px, 9.5vw, 150px)/.85 var(--head); letter-spacing: -.045em; font-variation-settings: 'opsz' 96; color: #000; mix-blend-mode: normal; }
 .in-num { font: 700 clamp(64px, 9.5vw, 150px)/.85 var(--head); letter-spacing: -.04em; color: #fff; justify-self: end; align-self: end; grid-row: 3; margin-top: -.85em; }
 .in-body { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 60px; margin-top: 44px; }
 .in-lead { font: italic 600 clamp(30px, 2.9vw, 44px)/1.05 var(--serif); letter-spacing: -.01em; }

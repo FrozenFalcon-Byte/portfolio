@@ -64,7 +64,9 @@ export default function Shelf() {
           ))}
         </div>
       </div>
-      <div ref={stage} className="sh-stage" />
+      <div ref={stage} className="sh-stage">
+        <button className={`pill sh-read${st.open ? ' on' : ''}`} onClick={() => nav(`/work/${cur.id}`)} tabIndex={st.open ? 0 : -1}>Read {cur.title} <span aria-hidden="true">→</span></button>
+      </div>
       <div className="sh-bar">
         <button className="label sh-cur" onClick={() => api.current?.select(st.sel + 1)}>[▸] {cur.title.toUpperCase()} — {cur.kind.toUpperCase()}</button>
         <div className="sh-acts">
