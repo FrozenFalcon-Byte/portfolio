@@ -6,6 +6,7 @@
   --serif: 'Cormorant Garamond', 'Newsreader', Georgia, serif;
   --black: 'Grenze Gotisch Variable', 'UnifrakturMaguntia', serif;
   --sans: 'Geist Variable', system-ui, -apple-system, sans-serif;
+  --head: 'Bricolage Grotesque Variable', 'Geist Variable', sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, monospace;
   --clash: 'Clash Grotesk', 'Archivo Black', var(--sans);
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -41,7 +42,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .muted { color: var(--b60); }
 
 /* andreas.vision section heads: Geist 500 at 106.9 / 61.16 */
-.h-sans { font: 500 clamp(56px, 7.27vw, 106.9px)/.86 var(--sans); letter-spacing: -.01em; }
+.h-sans { font: 600 clamp(56px, 7.27vw, 106.9px)/.88 var(--head); letter-spacing: -.035em; font-variation-settings: 'opsz' 96; }
 .h-sans--md { font-size: clamp(40px, 4.16vw, 61.16px); line-height: 1; }
 
 /* ---------- controls ---------- */
