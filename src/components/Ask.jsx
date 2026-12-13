@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { FAQ } from '../content/site';
 import { useReveal, refreshSoon } from '../lib/hooks';
+import { Mark } from './Nav';
 
 /* andreas.vision's "Small talk": the short answers in an accordion, and
    for anything else, ask the cloud (the /api/ask assistant, grounded in
@@ -57,36 +58,42 @@ export default function Ask() {
     refreshSoon();
   };
 
+  const Me = () => <span className="tk-me" aria-hidden="true"><Mark size={22} /></span>;
   return (
     <section ref={ref} className="sec tk">
       <div className="wrap tk-grid">
         <div className="tk-head">
-          <h2 className="h-sans rv">Small talk</h2>
-          <p className="rv" style={{ '--d': '80ms' }}>The short ones are here.<br />For anything else, ask the cloud.</p>
+          <h2 className="h-sans rv">Things you<br /><span className="tk-blue">might ask</span></h2>
+          <p className="rv" style={{ '--d': '80ms' }}>The short ones are here. For anything else, ask the cloud below.</p>
         </div>
         <div className="tk-list">
           {FAQ.map((f, i) => (
-            <div key={f.q} className={`tk-row rv${open === i ? ' open' : ''}`} style={{ '--d': `${i * 50}ms` }}>
-              <button className="tk-q" onClick={() => { setOpen(open === i ? -1 : i); refreshSoon(); }} aria-expanded={open === i}>
-                <span>{f.q}</span><i className="tk-x" aria-hidden="true" />
-              </button>
-              <div className="tk-a"><div><p>{f.a}</p></div></div>
+            <div key={f.q} className="rv" style={{ '--d': `${i * 50}ms` }}>
+              <div className={`tk-row${open === i ? ' open' : ''}`}>
+                <button className="tk-q" onClick={() => { setOpen(open === i ? -1 : i); refreshSoon(); }} aria-expanded={open === i}>
+                  <span>{f.q}</span><i className="tk-x" aria-hidden="true" />
+                </button>
+                <div className="tk-a"><div><div className="tk-ans"><p>{f.a}</p><Me /></div></div></div>
+              </div>
             </div>
           ))}
           {turns.map((t, i) => (
             <div key={i} className="tk-row tk-turn open">
               <div className="tk-q"><span>{t.q}</span></div>
-              <div className="tk-a"><div>
-                <p>{t.a || <span className="tk-dots"><i /><i /><i /></span>}</p>
-                {t.a && t.src?.length > 0 && <div className="tk-src">{t.src.map((s) => <span key={s.n}>[{s.n}] {s.title}</span>)}</div>}
-              </div></div>
+              <div className="tk-a"><div><div className="tk-ans">
+                <div>
+                  <p>{t.a || <span className="tk-dots"><i /><i /><i /></span>}</p>
+                  {t.a && t.src?.length > 0 && <div className="tk-src">{t.src.map((s) => <span key={s.n}>[{s.n}] {s.title}</span>)}</div>}
+                </div>
+                <Me />
+              </div></div></div>
             </div>
           ))}
           <form className="tk-ask rv" onSubmit={ask}>
             <Cloud />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask the cloud anything else" maxLength={400} aria-label="Ask a question" />
             <button disabled={busy || !q.trim()} aria-label="Send">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </form>
         </div>

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { AGENT_PROMPT } from '../content/v3';
-import { BADGES } from '../content/site';
 import { gsap } from '../lib/motion';
 import { useReveal } from '../lib/hooks';
 import { Arrow } from './Icons';
@@ -14,19 +13,19 @@ const TARGETS = [
   { id: 'chatgpt', name: 'ChatGPT', href: `https://chatgpt.com/?q=${enc}` },
   { id: 'gemini', name: 'Gemini', href: 'https://gemini.google.com/app', copy: true },
 ];
-// x, y in % of the stage, w in px, depth 0..1 (deeper = smaller, slower, fainter)
+// x (vw %), y (% of the tall stage), w px, aspect, depth: near cards are big
+// and travel fast, far ones are small, soft and slow, so the heading floats
 const CARDS = [
-  { src: '/work/swarm.webp', x: 4, y: 22, w: 230, z: 0.2 },
-  { src: '/work/finmcp.webp', x: 13, y: 52, w: 260, z: 0.9 },
-  { src: BADGES[0].img, x: 9, y: 6, w: 120, z: 0.5, badge: true },
-  { src: '/work/trailhead.webp', x: 74, y: 12, w: 220, z: 0.4 },
-  { src: BADGES[1].img, x: 80, y: 46, w: 128, z: 0.8, badge: true },
-  { src: '/work/risk.webp', x: 68, y: 62, w: 250, z: 1 },
-  { src: BADGES[2].img, x: 28, y: 76, w: 110, z: 0.3, badge: true },
-  { src: '/work/nature.webp', x: 30, y: 2, w: 170, z: 0.15 },
-  { src: BADGES[3].img, x: 58, y: 80, w: 116, z: 0.6, badge: true },
-  { src: '/work/signal.webp', x: 57, y: 0, w: 150, z: 0.1 },
+  { src: '/work/swarm.webp', x: 6, y: 8, w: 300, r: 4 / 3, d: 'near' },
+  { src: '/work/finmcp.webp', x: 70, y: 4, w: 250, r: 4 / 5, d: 'mid' },
+  { src: '/work/trailhead.webp', x: 76, y: 44, w: 320, r: 4 / 3, d: 'near' },
+  { src: '/work/risk.webp', x: 4, y: 52, w: 230, r: 4 / 5, d: 'mid' },
+  { src: '/work/nature.webp', x: 30, y: 0, w: 170, r: 4 / 3, d: 'far' },
+  { src: '/work/signal.webp', x: 52, y: 74, w: 190, r: 4 / 5, d: 'far' },
+  { src: '/work/fleet.webp', x: 24, y: 78, w: 280, r: 4 / 3, d: 'near' },
+  { src: '/work/swarm.webp', x: 86, y: 80, w: 150, r: 1, d: 'far' },
 ];
+const SPEED = { near: 1.4, mid: 0.8, far: 0.4 };
 
 export default function Agents() {
   const ref = useRef(null);
@@ -35,8 +34,8 @@ export default function Agents() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.utils.toArray('.bw-card').forEach((el) => {
-        const z = Number(el.dataset.z);
-        gsap.fromTo(el, { y: 160 * (0.4 + z) }, { y: -160 * (0.4 + z), ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: true } });
+        const k = SPEED[el.dataset.depth];
+        gsap.fromTo(el, { y: 240 * k }, { y: -240 * k, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: true } });
       });
     }, ref);
     return () => ctx.revert();
@@ -49,8 +48,8 @@ export default function Agents() {
     <section ref={ref} className="bw">
       <div className="bw-cards" aria-hidden="true">
         {CARDS.map((c, i) => (
-          <div key={i} className={`bw-card${c.badge ? ' bw-card--badge' : ''}`} data-z={c.z}
-            style={{ left: `${c.x}%`, top: `${c.y}%`, width: c.w, '--s': 0.78 + c.z * 0.22, opacity: 0.55 + c.z * 0.45, zIndex: Math.round(c.z * 10) }}>
+          <div key={i} className="bw-card" data-depth={c.d}
+            style={{ left: `min(${c.x}%, calc(100% - ${(c.w / 14.4).toFixed(2)}vw - 2vw))`, top: `${c.y}%`, width: `${(c.w / 14.4).toFixed(2)}vw`, aspectRatio: c.r, zIndex: c.d === 'near' ? 30 : c.d === 'mid' ? 10 : 1 }}>
             <img src={c.src} alt="" loading="lazy" />
           </div>
         ))}
