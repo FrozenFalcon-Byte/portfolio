@@ -40,6 +40,7 @@ export default function Hero() {
   useEffect(() => {
     if (!ready) return undefined;
     const measure = () => {
+      if (!sticky.current) return; // unmounted mid-scroll (leaving the page)
       const vw = innerWidth, vh = innerHeight;
       const w = Math.round(Math.min(304, vh * 0.36, vw * 0.6));
       st.current.square = { x: (vw - w) / 2, y: vh * 0.415 - w / 2, w };

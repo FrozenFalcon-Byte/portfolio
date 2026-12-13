@@ -23,8 +23,7 @@ const LABEL = { '/': 'Home', '/work': 'Work', '/about': 'About', '/industry': 'I
 function useLenis() {
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    if (reduced()) return undefined;
-    const lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)) });
+    const lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, touchMultiplier: 1.4, smoothWheel: true, syncTouch: false });
     window.lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time) => lenis.raf(time * 1000);

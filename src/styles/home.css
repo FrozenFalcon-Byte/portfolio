@@ -61,7 +61,7 @@
 
 /* ---------- emerson: the globe stage (andreas.vision map) ---------- */
 .em { position: relative; color: #fff; }
-.em-stage { position: relative; height: 520vh; }
+.em-stage { position: relative; height: 400vh; }
 .em-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--b10); }
 .em-globe { position: absolute; inset: 0; width: 100%; height: 100%; }
 .em-pins { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; will-change: transform; }

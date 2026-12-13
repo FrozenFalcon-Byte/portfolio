@@ -22,16 +22,18 @@ function view(p, vw, vh) {
   const a = ease(clamp(p / 0.14));
   const t = ease(clamp((p - 0.1) / 0.24));
   const z = ease(clamp((p - 0.32) / 0.2));
-  const d = ease(clamp((p - 0.62) / 0.24));
+  const d = ease(clamp((p - 0.56) / 0.22));
+  const e = clamp((p - 0.8) / 0.2);              // the tail never holds still: keep turning, drift up and out
   const R0 = Math.min(vw * 0.42, vh * 0.62), R1 = Math.max(vw, vh) * 1.45, R2 = vh * 0.3;
   let R = R0 * Math.pow(R1 / R0, z);           // geometric zoom feels even
   R = lerp(R, R2, d);
   let cy = lerp(vh + R0 * 0.9, vh * 0.5, a);
   cy = lerp(cy, vh * 0.36, d);
+  cy = lerp(cy, vh * 0.2, e * e);
   return {
-    lat: lerp(88, PUNE.lat, t), lon: lerp(PUNE.lon + 40, PUNE.lon, t), R, cx: vw / 2, cy,
+    lat: lerp(88, PUNE.lat, t), lon: lerp(PUNE.lon + 40, PUNE.lon, t) - d * 18 - e * 22, R, cx: vw / 2, cy,
     cell: 10,
-    bg: mix(clamp((p - 0.6) / 0.14)),
+    bg: mix(clamp((p - 0.54) / 0.14)),
   };
 }
 
@@ -43,7 +45,7 @@ export default function Emerson() {
     let globe, trig, alive = true, raf = 0, cur = 0, target = 0, last = -1;
     const frame = () => {
       raf = requestAnimationFrame(frame);
-      cur += (target - cur) * 0.14;
+      cur += (target - cur) * 0.32;
       if (Math.abs(target - cur) < 0.0004) cur = target;
       if (cur === last) return;
       last = cur;
@@ -51,9 +53,9 @@ export default function Emerson() {
       globe.draw(v);
       const pt = globe.project(v, PUNE.lat, PUNE.lon);
       const show = pt.front && cur > 0.4 ? clamp((cur - 0.42) / 0.06) : 0;
-      const end = clamp((cur - 0.84) / 0.08);
+      const end = clamp((cur - 0.7) / 0.1), out = clamp((cur - 0.8) / 0.2);
       if (pins.current) { pins.current.style.opacity = show; pins.current.style.transform = `translate(${pt.x}px, ${pt.y}px)`; pins.current.style.setProperty('--s', 0.6 + show * 0.4); }
-      if (endRef.current) { endRef.current.style.opacity = end; endRef.current.style.transform = `translateY(${(1 - end) * 40}px)`; }
+      if (endRef.current) { endRef.current.style.opacity = end; endRef.current.style.transform = `translateY(${(1 - end) * 40 - out * 70}px)`; }
     };
     (async () => {
       const { createGlobe } = await import('../lib/globe');
