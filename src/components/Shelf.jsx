@@ -18,7 +18,7 @@ export default function Shelf() {
     const boot = async () => {
       const { createShelf } = await import('../three/shelf');
       if (!alive) return;
-      shelf = await createShelf(stage.current, BOOKS, SHELF.books, { onChange: (s) => setSt({ ...s }) });
+      shelf = await createShelf(stage.current, BOOKS, SHELF.books, { onChange: (s) => setSt({ ...s }), onRead: (id) => nav(`/work/${id}`) });
       if (!alive) { shelf.destroy(); return; }
       api.current = shelf;
     };

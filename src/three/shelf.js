@@ -211,7 +211,11 @@ function pageTex(p, look) {
   x.fillStyle = '#444'; x.font = '400 30px "Geist Variable", sans-serif';
   y = wrapText(x, p.lead, 90, y, 840, 44) + 40;
   x.fillStyle = look.cloth; x.font = '500 24px "Geist Mono Variable", monospace';
-  wrapText(x, p.tech.join('  ·  ').toUpperCase(), 90, Math.min(y, 1300), 840, 38);
+  wrapText(x, p.tech.join('  ·  ').toUpperCase(), 90, Math.min(y, 1240), 840, 38);
+  x.fillStyle = '#000'; x.fillRect(90, 1316, 844, 2);
+  x.font = '500 30px "Geist Mono Variable", monospace';
+  x.fillText('CLICK TO SEE MORE', 90, 1376);
+  x.textAlign = 'right'; x.font = '400 44px "Geist Variable", sans-serif'; x.fillText('→', 934, 1380);
   return tex(c);
 }
 
@@ -278,7 +282,7 @@ function makeBook(p, look) {
 }
 
 /* ---------- the scene ---------- */
-export async function createShelf(el, projects, looks, { onChange } = {}) {
+export async function createShelf(el, projects, looks, { onChange, onRead } = {}) {
   await Promise.all([
     document.fonts?.load('italic 600 100px "Cormorant Garamond"'),
     document.fonts?.load('400 30px "Geist Variable"'),
@@ -322,21 +326,24 @@ export async function createShelf(el, projects, looks, { onChange } = {}) {
 
   /* stripe.press layout: spines in a row, the chosen book face-on in the gap */
   function layout(instant) {
-    const GAP = 0.1;
-    const widths = books.map((_, i) => (i === sel ? W : D));
+    const GAP = 0.1, S = 1.12;
+    // an open book is two covers wide; its neighbours make room for both
+    const widths = books.map((_, i) => (i === sel ? W * S * (open ? 2 : 1) : D));
     const xs = []; let cur = 0;
     widths.forEach((w, i) => { xs.push(cur + w / 2); cur += w + (i === sel || i + 1 === sel ? 0.42 : GAP); });
     const shift = xs[sel];
     books.forEach((b, i) => {
       const face = i === sel;
-      const x = xs[i] - shift + (face && open ? W / 2 : 0);
+      // the group origin is the spine side of the front cover: when open the
+      // spread runs from -1.5W to +0.5W around it, so centre the spread
+      const x = xs[i] - shift + (face && open ? (W * S) / 2 : 0);
       const dur = instant ? 0 : 1.0;
-      gsap.to(b.position, { x, z: face ? 0.55 : 0, y: !face && hover === b ? 0.09 : 0, duration: dur, ease: 'expo.out' });
-      gsap.to(b.rotation, { y: face ? (open ? 0 : -0.05) : Math.PI / 2, duration: dur * 1.1, ease: 'expo.out' });
-      gsap.to(b.scale, { x: face ? 1.12 : 1, y: face ? 1.12 : 1, z: face ? 1.12 : 1, duration: dur, ease: 'expo.out' });
-      gsap.to(b.userData.hinge.rotation, { y: face && open ? -Math.PI * 0.97 : 0, duration: face && open ? 1.4 : 0.9, ease: 'power3.inOut' });
+      gsap.to(b.position, { x, z: face ? 0.55 : 0, y: !face && hover === b ? 0.09 : 0, duration: dur, ease: 'expo.out', overwrite: 'auto' });
+      gsap.to(b.rotation, { y: face ? (open ? 0 : -0.05) : Math.PI / 2, duration: dur * 1.1, ease: 'expo.out', overwrite: 'auto' });
+      gsap.to(b.scale, { x: face ? S : 1, y: face ? S : 1, z: face ? S : 1, duration: dur, ease: 'expo.out', overwrite: 'auto' });
+      gsap.to(b.userData.hinge.rotation, { y: face && open ? -Math.PI * 0.97 : 0, duration: face && open ? 1.4 : 0.9, ease: 'power3.inOut', overwrite: 'auto' });
     });
-    gsap.to(camera.position, { z: open ? 6.6 : 8.2, y: open ? 1.35 : 1.25, duration: 1.2, ease: 'expo.out' });
+    gsap.to(camera.position, { z: open ? 7.4 : 8.2, y: open ? 1.35 : 1.25, duration: 1.2, ease: 'expo.out', overwrite: 'auto' });
     onChange?.({ sel, open });
   }
 
@@ -367,7 +374,8 @@ export async function createShelf(el, projects, looks, { onChange } = {}) {
   const onClick = (e) => {
     const b = pick(e); if (!b) return;
     const i = books.indexOf(b);
-    if (i === sel) { open = !open; } else { sel = i; open = false; }
+    if (i === sel && open) { onRead?.(projects[i].id); return; } // the open page links on
+    if (i === sel) { open = true; } else { sel = i; open = false; }
     layout();
   };
   renderer.domElement.addEventListener('pointermove', onMove);
