@@ -4,7 +4,8 @@
    project summary. Everything is drawn into canvas textures, no assets. */
 import * as THREE from 'three';
 import { gsap } from '../lib/motion';
-import { hash } from '../lib/pixels';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { hash, fbm } from '../lib/pixels';
 
 const W = 1.42, H = 2.02, D = 0.36, T = 0.035; // cover width, height, thickness, board
 
@@ -12,65 +13,177 @@ const W = 1.42, H = 2.02, D = 0.36, T = 0.035; // cover width, height, thickness
 const tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 
-function cloth(x, w, h, color) {
-  x.fillStyle = color; x.fillRect(0, 0, w, h);
-  // woven grain
-  for (let i = 0; i < w * h / 90; i++) {
-    const px = Math.random() * w, py = Math.random() * h;
-    x.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)';
-    x.fillRect(px, py, 2 + Math.random() * 3, 1);
+/* Book cloth, after stripe.press: a fine linen weave (warp and weft
+   threads alternating over and under), slubs along single threads, a slow
+   mottle in the dye, and lighter wear along the edges. The same weave is
+   written into a bump map so light catches it. Foil lettering is drawn
+   into all three maps at once: colour, bump (pressed in) and metalness. */
+function makeSheets(w, h) {
+  const [c, x] = canvas(w, h), [bc, bx] = canvas(w, h), [mc, mx] = canvas(w, h);
+  return { c, x, bc, bx, mc, mx, w, h };
+}
+const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+
+function weave(S, color, seed, { wear = 1 } = {}) {
+  const { w, h, x, bx, mx } = S;
+  const img = x.createImageData(w, h), bump = bx.createImageData(w, h);
+  const [r0, g0, b0] = rgb(color);
+  const lum = (r0 * 0.3 + g0 * 0.59 + b0 * 0.11) / 255;
+  const P = 4; // thread pitch in px
+  for (let y = 0; y < h; y++) {
+    const rowSlub = (hash(0, Math.floor(y / P), seed) - 0.5) * 0.10;
+    for (let X = 0; X < w; X++) {
+      const cx = Math.floor(X / P), cy = Math.floor(y / P);
+      const over = (cx + cy) & 1; // which thread is on top here
+      const fx = (X % P) / P, fy = (y % P) / P;
+      const prof = over ? Math.sin(fx * Math.PI) : Math.sin(fy * Math.PI); // rounded thread
+      const slub = over ? (hash(cx, 1, seed) - 0.5) * 0.10 : rowSlub;
+      const mott = (fbm(X / 160, y / 160, seed) - 0.5) * 0.16 + (hash(X, y, seed) - 0.5) * 0.05;
+      const ex = Math.min(X, w - 1 - X) / w, ey = Math.min(y, h - 1 - y) / h;
+      const edge = Math.max(0, 1 - Math.min(ex, ey) * 40) * 0.16 * wear;
+      let k = 0.84 + prof * 0.2 + slub + mott;
+      const i = (y * w + X) * 4;
+      const lift = edge * (lum < 0.5 ? 1 : 0.35);
+      img.data[i] = Math.min(255, r0 * k + 255 * lift);
+      img.data[i + 1] = Math.min(255, g0 * k + 255 * lift);
+      img.data[i + 2] = Math.min(255, b0 * k + 255 * lift);
+      img.data[i + 3] = 255;
+      const bv = 120 + prof * 70 + slub * 200;
+      bump.data[i] = bump.data[i + 1] = bump.data[i + 2] = bv; bump.data[i + 3] = 255;
+    }
   }
+  x.putImageData(img, 0, 0); bx.putImageData(bump, 0, 0);
+  mx.fillStyle = '#000'; mx.fillRect(0, 0, w, h);
 }
 
-function pixelOrnament(x, cx, cy, size, color, seed) {
-  // a dithered pixel cluster, our stand-in for each book's cover art
-  const cell = size / 14;
-  for (let j = 0; j < 14; j++) for (let i = 0; i < 14; i++) {
-    const dx = i - 6.5, dy = j - 6.5;
-    const r = Math.hypot(dx, dy) / 7 + (hash(i, j, seed) - 0.5) * 0.55;
-    if (r > 1) continue;
-    x.globalAlpha = r < 0.45 ? 1 : r < 0.75 ? 0.55 : 0.25;
-    x.fillStyle = color;
-    x.fillRect(cx - size / 2 + i * cell, cy - size / 2 + j * cell, cell - 2, cell - 2);
-  }
-  x.globalAlpha = 1;
+/* draw(ctx) paints shapes with the current fillStyle; foil puts them in all maps */
+function foil(S, ink, draw, { deboss = true } = {}) {
+  const { x, bx, mx, w, h } = S;
+  const g = x.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, ink); g.addColorStop(0.5, shade(ink, 0.82)); g.addColorStop(1, ink);
+  x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 2; x.shadowOffsetY = 1.5; x.fillStyle = g; x.strokeStyle = g; draw(x); x.restore();
+  bx.save(); bx.fillStyle = deboss ? '#3a3a3a' : '#e0e0e0'; bx.strokeStyle = bx.fillStyle; bx.shadowColor = '#000'; bx.shadowBlur = 3; draw(bx); bx.restore();
+  mx.save(); mx.fillStyle = '#505050'; mx.strokeStyle = '#505050'; draw(mx); mx.restore();
 }
+function shade(hex, k) { const [r, g, b] = rgb(hex); return `rgb(${r * k | 0},${g * k | 0},${b * k | 0})`; }
+
+/* Each flagship gets its own pixel engraving: a swarm of agents, a rising
+   ledger, a ridge with a trail. Drawn as dithered cells. */
+const MOTIF = {
+  swarm(u, v) {
+    const nodes = [[0.5, 0.18], [0.18, 0.5], [0.82, 0.5], [0.5, 0.82], [0.5, 0.5]];
+    let f = 0;
+    nodes.forEach(([a, b], i) => { const d = Math.hypot(u - a, v - b); f = Math.max(f, d < (i === 4 ? 0.13 : 0.09) ? 1 : 0); });
+    for (let i = 0; i < 4; i++) { // spokes to the centre
+      const [a, b] = nodes[i], t = Math.max(0, Math.min(1, ((u - a) * (0.5 - a) + (v - b) * (0.5 - b)) / ((0.5 - a) ** 2 + (0.5 - b) ** 2)));
+      if (Math.hypot(u - (a + (0.5 - a) * t), v - (b + (0.5 - b) * t)) < 0.022) f = Math.max(f, 0.6);
+    }
+    const ring = Math.abs(Math.hypot(u - 0.5, v - 0.5) - 0.32);
+    if (ring < 0.012) f = Math.max(f, 0.35);
+    return f;
+  },
+  finmcp(u, v) {
+    let f = 0;
+    const bars = [0.28, 0.42, 0.36, 0.55, 0.5, 0.72, 0.86];
+    bars.forEach((hgt, i) => { const x0 = 0.1 + i * 0.115; if (u > x0 && u < x0 + 0.08 && v > 0.92 - hgt * 0.8 && v < 0.92) f = i === bars.length - 1 ? 1 : 0.6; });
+    // the trend line
+    const ty = 0.92 - (0.25 + u * 0.62) * 0.8 - 0.06;
+    if (Math.abs(v - ty) < 0.016 && u > 0.08 && u < 0.92) f = 1;
+    if (Math.abs(v - 0.93) < 0.008) f = Math.max(f, 0.35);
+    return f;
+  },
+  trailhead(u, v) {
+    const ridge = 0.62 - Math.max(0, 0.42 - Math.abs(u - 0.42) * 1.1) - Math.max(0, 0.22 - Math.abs(u - 0.78) * 0.9) + (hash(Math.floor(u * 40), 3, 9) - 0.5) * 0.02;
+    let f = v > ridge ? 0.6 : 0;
+    if (v > ridge && v < ridge + 0.05) f = 1; // snow line
+    if (Math.hypot(u - 0.8, v - 0.2) < 0.08) f = 1; // sun
+    // switchback trail
+    const tx = 0.42 + Math.sin(v * 26) * 0.07 * (v - 0.3);
+    if (v > 0.45 && Math.abs(u - tx) < 0.014) f = 0.25;
+    return v > 0.95 ? 0 : f;
+  },
+};
+function engraving(S, cx, cy, size, ink, id) {
+  const N = 40, cell = size / N, fn = MOTIF[id] || MOTIF.swarm;
+  foil(S, ink, (c) => {
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const f = fn((i + 0.5) / N, (j + 0.5) / N);
+      if (!f) continue;
+      // dither: full cells for solid, checkerboard for mid, sparse for light
+      if (f < 0.99 && f >= 0.5 && (i + j) & 1) continue;
+      if (f < 0.5 && (i % 2 || j % 2)) continue;
+      c.fillRect(cx - size / 2 + i * cell + 1, cy - size / 2 + j * cell + 1, cell - 2, cell - 2);
+    }
+  });
+}
+function rules(S, ink, inset) {
+  const { w, h } = S;
+  foil(S, ink, (c) => {
+    c.lineWidth = 3; c.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
+    c.lineWidth = 1.5; c.strokeRect(inset + 12, inset + 12, w - inset * 2 - 24, h - inset * 2 - 24);
+  });
+}
+const maps = (S) => {
+  const t = tex(S.c);
+  const b = new THREE.CanvasTexture(S.bc), m = new THREE.CanvasTexture(S.mc);
+  [b, m].forEach((q) => { q.anisotropy = 8; });
+  return { map: t, bumpMap: b, metalnessMap: m };
+};
 
 function coverTex(p, look) {
-  const [c, x] = canvas(1024, 1456);
-  cloth(x, 1024, 1456, look.cloth);
-  x.fillStyle = look.ink;
-  x.font = '500 30px "Geist Mono Variable", monospace';
-  x.fillText(p.n, 84, 120);
-  x.textAlign = 'right'; x.fillText('AC', 940, 120); x.textAlign = 'left';
-  x.font = 'italic 600 148px "Cormorant Garamond", serif';
-  x.fillText(p.title, 80, 330);
-  x.font = '400 34px "Geist Variable", sans-serif';
-  x.globalAlpha = 0.8; x.fillText(p.kind, 84, 400); x.globalAlpha = 1;
-  pixelOrnament(x, 512, 900, 560, look.ink, p.title.length * 7);
-  x.font = '500 26px "Geist Mono Variable", monospace';
-  x.fillText('AJINKYA CHAVAN', 84, 1370);
-  return tex(c);
+  const S = makeSheets(1024, 1456);
+  weave(S, look.cloth, p.title.length * 13);
+  rules(S, look.ink, 54);
+  foil(S, look.ink, (c) => {
+    c.font = '500 26px "Geist Mono Variable", monospace';
+    c.fillText(p.n, 104, 140);
+    c.textAlign = 'right'; c.fillText('AC', 920, 140); c.textAlign = 'left';
+    c.font = 'italic 600 150px "Cormorant Garamond", serif';
+    c.fillText(p.title, 100, 330);
+    c.font = '400 32px "Geist Variable", sans-serif';
+    c.fillText(p.kind, 104, 395);
+    c.font = '500 24px "Geist Mono Variable", monospace';
+    c.fillText('AJINKYA CHAVAN', 104, 1350);
+    c.textAlign = 'right'; c.fillText('PUNE · 2026', 920, 1350);
+  });
+  engraving(S, 512, 860, 560, look.ink, p.id);
+  return maps(S);
 }
 
 function spineTex(p, look) {
-  const [c, x] = canvas(256, 1456);
-  cloth(x, 256, 1456, look.cloth);
-  x.fillStyle = look.ink;
-  x.save(); x.translate(128, 140); x.rotate(Math.PI / 2);
-  x.font = 'italic 600 96px "Cormorant Garamond", serif';
-  x.fillText(p.title, 0, 30);
-  x.restore();
-  x.font = '500 34px "Geist Mono Variable", monospace'; x.textAlign = 'center';
-  x.fillText(p.n, 128, 1380);
-  return tex(c);
+  const S = makeSheets(256, 1456);
+  weave(S, look.cloth, p.title.length * 13 + 1);
+  foil(S, look.ink, (c) => {
+    // raised bands top and bottom, title, number, publisher mark
+    [70, 84, 1372, 1386].forEach((y) => c.fillRect(30, y, 196, 4));
+    c.save(); c.translate(150, 170); c.rotate(Math.PI / 2);
+    c.font = 'italic 600 92px "Cormorant Garamond", serif';
+    c.fillText(p.title, 0, 0);
+    c.restore();
+    c.font = '500 30px "Geist Mono Variable", monospace'; c.textAlign = 'center';
+    c.fillText(p.n, 128, 1250);
+    ['01110', '00001', '01111', '10001', '01111'].forEach((row, j) => [...row].forEach((q, i) => { if (q === '1') c.fillRect(103 + i * 10, 1290 + j * 10, 9, 9); }));
+  });
+  return maps(S);
+}
+
+function backTex(p, look) {
+  const S = makeSheets(512, 728);
+  weave(S, look.cloth, p.title.length * 13 + 2);
+  return maps(S);
 }
 
 function edgeTex(look, horizontal) {
-  const [c, x] = canvas(256, 256);
-  x.fillStyle = look.edge; x.fillRect(0, 0, 256, 256);
-  x.fillStyle = 'rgba(0,0,0,.07)';
-  for (let i = 0; i < 256; i += 3) horizontal ? x.fillRect(0, i, 256, 1) : x.fillRect(i, 0, 1, 256);
+  // the page block: hundreds of leaves, slightly uneven, darker where they press together
+  const [c, x] = canvas(512, 512);
+  x.fillStyle = look.edge; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 512; i += 2) {
+    x.fillStyle = `rgba(60,50,30,${0.04 + hash(i, 7, 3) * 0.08})`;
+    horizontal ? x.fillRect(0, i, 512, 1) : x.fillRect(i, 0, 1, 512);
+  }
+  const g = horizontal ? x.createLinearGradient(0, 0, 0, 512) : x.createLinearGradient(0, 0, 512, 0);
+  g.addColorStop(0, 'rgba(0,0,0,.12)'); g.addColorStop(0.08, 'rgba(0,0,0,0)'); g.addColorStop(0.92, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.12)');
+  x.fillStyle = g; x.fillRect(0, 0, 512, 512);
   return tex(c);
 }
 
@@ -105,7 +218,8 @@ function pageTex(p, look) {
 function insideTex(p, look) {
   const [c, x] = canvas(1024, 1456);
   x.fillStyle = '#efeadf'; x.fillRect(0, 0, 1024, 1456);
-  pixelOrnament(x, 512, 640, 420, look.cloth, p.title.length * 3);
+  const S = { x, bx: canvas(1024, 1456)[1], mx: canvas(1024, 1456)[1], w: 1024, h: 1456 };
+  engraving(S, 512, 640, 420, look.cloth === '#111111' ? '#111111' : look.cloth, p.id);
   x.fillStyle = look.cloth; x.textAlign = 'center';
   x.font = 'italic 600 90px "Cormorant Garamond", serif';
   x.fillText(p.title, 512, 1060);
@@ -117,33 +231,42 @@ function insideTex(p, look) {
 /* ---------- a book ---------- */
 function makeBook(p, look) {
   const g = new THREE.Group();
-  const clothM = new THREE.MeshStandardMaterial({ color: look.cloth, roughness: 0.85 });
+  const clothMat = (m) => new THREE.MeshStandardMaterial({ ...m, roughness: 0.92, metalness: 1, bumpScale: 1.4 });
+  const backMaps = backTex(p, look);
+  const clothM = clothMat(backMaps);
+  const plainM = new THREE.MeshStandardMaterial({ color: look.cloth, roughness: 0.9 });
   const edgeV = new THREE.MeshStandardMaterial({ map: edgeTex(look, false), roughness: 0.95 });
   const edgeH = new THREE.MeshStandardMaterial({ map: edgeTex(look, true), roughness: 0.95 });
   const page = new THREE.MeshStandardMaterial({ map: pageTex(p, look), roughness: 0.9 });
 
-  // page block: +x fore-edge, +-y top/bottom, +z first page
-  const block = new THREE.Mesh(new THREE.BoxGeometry(W - 0.05, H - 0.05, D - T * 2), [edgeV, clothM, edgeH, edgeH, page, clothM]);
+  // page block: +x fore-edge, +-y top/bottom, +z first page (sits inside the boards)
+  const block = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, H - 0.06, D - T * 2), [edgeV, plainM, edgeH, edgeH, page, plainM]);
   block.position.set(0.0, H / 2, 0);
   block.castShadow = true;
   g.add(block);
 
-  const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), clothM);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [plainM, plainM, plainM, plainM, plainM, clothM]);
   back.position.set(0.02, H / 2, -D / 2 + T / 2);
   back.castShadow = true;
   g.add(back);
 
-  const spineM = new THREE.MeshStandardMaterial({ map: spineTex(p, look), roughness: 0.85 });
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(T, H, D), [clothM, spineM, clothM, clothM, clothM, clothM]);
-  spine.position.set(-W / 2 + T / 2, H / 2, 0);
+  // a rounded spine: half a squashed cylinder, cloth all the way round
+  const spineM = clothMat(spineTex(p, look));
+  const spineGeo = new THREE.CylinderGeometry(D / 2, D / 2, H, 32, 1, true, Math.PI, Math.PI);
+  const spine = new THREE.Mesh(spineGeo, spineM);
+  spine.scale.set(0.32, 1, 1);
+  spine.position.set(-W / 2 + T, H / 2, 0);
   spine.castShadow = true;
   g.add(spine);
+  // headbands peeking out top and bottom
+  const bandM = new THREE.MeshStandardMaterial({ color: look.ink, roughness: 0.6 });
+  [0.028, H - 0.028].forEach((y) => { const hb = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, D - T * 2), bandM); hb.position.set(-W / 2 + T + 0.015, y, 0); g.add(hb); });
 
   const hinge = new THREE.Group();
   hinge.position.set(-W / 2 + T, 0, D / 2 - T / 2);
-  const coverM = new THREE.MeshStandardMaterial({ map: coverTex(p, look), roughness: 0.8 });
+  const coverM = clothMat(coverTex(p, look));
   const insideM = new THREE.MeshStandardMaterial({ map: insideTex(p, look), roughness: 0.9 });
-  const cover = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [clothM, clothM, clothM, clothM, coverM, insideM]);
+  const cover = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [plainM, plainM, plainM, plainM, coverM, insideM]);
   cover.position.set(W / 2 - T / 2 + 0.02, H / 2, 0);
   cover.castShadow = true;
   hinge.add(cover);
@@ -167,16 +290,19 @@ export async function createShelf(el, projects, looks, { onChange } = {}) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.95;
   el.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.3;
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
   camera.position.set(0, 1.25, 8.2);
   const look = new THREE.Vector3(0, 1.0, 0);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d6cc, 1.6));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d6cc, 1.2));
   const sun = new THREE.DirectionalLight(0xffffff, 2.2);
   sun.position.set(-3.5, 6, 6);
   sun.castShadow = true;

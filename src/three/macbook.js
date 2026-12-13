@@ -100,33 +100,86 @@ export async function createMac(el, { shotSrc = '/work/finmcp.webp', finish = 's
   const well = new THREE.Mesh(new THREE.PlaneGeometry(2.72, 1.13), dark);
   well.rotation.x = -Math.PI / 2; well.position.set(0, deckY, -DEP / 2 + 0.2 + 1.13 / 2);
   mac.add(well);
-  const keyGeo = new THREE.BoxGeometry(1, 0.012, 1);
-  const keys = new THREE.InstancedMesh(keyGeo, keyM, 90);
+  // rounded keycaps, instanced from one unit cap (scaled per key)
+  const capGeo = new THREE.ExtrudeGeometry(rounded(1, 1, 0.16), { depth: 0.008, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.03, bevelSegments: 2, curveSegments: 6 });
+  capGeo.rotateX(-Math.PI / 2);
+  const keys = new THREE.InstancedMesh(capGeo, keyM, 90);
   const m4 = new THREE.Matrix4();
   let n = 0;
   const P = 0.185, kz0 = -DEP / 2 + 0.25;
-  const rows = [
-    { y: 0, h: 0.09, keys: Array(14).fill(1) },
-    { y: 1, h: 0.165, keys: [...Array(13).fill(1), 1.5] },
-    { y: 2, h: 0.165, keys: [1.5, ...Array(13).fill(1)] },
-    { y: 3, h: 0.165, keys: [1.8, ...Array(11).fill(1), 1.8] },
-    { y: 4, h: 0.165, keys: [2.35, ...Array(10).fill(1), 2.35] },
-    { y: 5, h: 0.165, keys: [1, 1, 1, 1.25, 5.1, 1.25, 1, 1, 1] },
+  const LEG = [
+    ['esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', ''],
+    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'delete'],
+    ['tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
+    ['caps lock', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'return'],
+    ['shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'shift'],
+    ['fn', 'control', 'option', 'command', '', 'command', 'option', '◀', '▲▼'],
   ];
+  const rows = [
+    { h: 0.09, keys: Array(14).fill(1) },
+    { h: 0.165, keys: [...Array(13).fill(1), 1.5] },
+    { h: 0.165, keys: [1.5, ...Array(13).fill(1)] },
+    { h: 0.165, keys: [1.8, ...Array(11).fill(1), 1.8] },
+    { h: 0.165, keys: [2.35, ...Array(10).fill(1), 2.35] },
+    { h: 0.165, keys: [1, 1, 1, 1.25, 5.1, 1.25, 1, 1, 1] },
+  ];
+  // legends are printed on one transparent sheet laid over the caps
+  const WELL_W = 2.72, WELL_D = 1.13, wellZ = -DEP / 2 + 0.2 + WELL_D / 2;
+  const lc = document.createElement('canvas'); lc.width = 2720; lc.height = 1130;
+  const lx = lc.getContext('2d');
+  lx.fillStyle = '#d9d9dc'; lx.textBaseline = 'middle';
+  const toPx = (X, Z) => [(X + WELL_W / 2) * 1000, (Z - (wellZ - WELL_D / 2)) * 1000];
   rows.forEach((row, ri) => {
     const total = row.keys.reduce((a, b) => a + b, 0);
     const scale = 2.62 / (total * P);
     let x = -1.31;
     const z = ri === 0 ? kz0 : kz0 + 0.13 + (ri - 1) * P;
-    row.keys.forEach((u) => {
+    row.keys.forEach((u, ki) => {
       const w = u * P * scale - 0.02;
-      m4.compose(new THREE.Vector3(x + w / 2, deckY - 0.004, z), new THREE.Quaternion(), new THREE.Vector3(w, 1, row.h));
+      m4.compose(new THREE.Vector3(x + w / 2, deckY - 0.006, z), new THREE.Quaternion(), new THREE.Vector3(w, 1, row.h));
       keys.setMatrixAt(n++, m4);
+      const label = LEG[ri][ki] || '';
+      const [px, pz] = toPx(x + w / 2, z);
+      if (ri === 0 && ki === 13) { // Touch ID
+        lx.strokeStyle = '#3a3a3e'; lx.lineWidth = 5; lx.beginPath(); lx.roundRect(px - w * 500 + 14, pz - 33, w * 1000 - 28, 66, 14); lx.stroke();
+      } else if (label) {
+        const word = label.length > 2;
+        lx.font = `${word ? 400 : 500} ${word ? 24 : ri === 0 ? 22 : 38}px "Geist Variable", sans-serif`;
+        lx.textAlign = word ? (ki === 0 ? 'left' : 'right') : 'center';
+        const tx = word ? (ki === 0 ? px - w * 500 + 18 : px + w * 500 - 18) : px;
+        lx.fillText(label, tx, word ? pz + row.h * 500 - 26 : pz);
+      }
       x += w + 0.02;
     });
   });
   keys.count = n;
+  keys.castShadow = false;
   mac.add(keys);
+  const legT = new THREE.CanvasTexture(lc); legT.colorSpace = THREE.SRGBColorSpace; legT.anisotropy = 8;
+  const legend = new THREE.Mesh(new THREE.PlaneGeometry(WELL_W, WELL_D), new THREE.MeshBasicMaterial({ map: legT, transparent: true, depthWrite: false }));
+  legend.rotation.x = -Math.PI / 2; legend.position.set(0, deckY + 0.0045, wellZ);
+  mac.add(legend);
+
+  // ports: MagSafe and two USB-C on the left, headphone jack on the right
+  const portM = new THREE.MeshStandardMaterial({ color: '#0d0d0f', roughness: 0.6 });
+  const port = (len, h, z, side) => {
+    const g = new THREE.Mesh(new THREE.CapsuleGeometry(h / 2, len - h, 4, 12), portM);
+    g.rotation.x = Math.PI / 2; g.scale.set(1, 1, 0.5);
+    g.position.set(side * (W / 2 - 0.004), BASE * 0.5, z);
+    mac.add(g);
+  };
+  port(0.17, 0.035, 0.42, -1); port(0.09, 0.03, 0.12, -1); port(0.09, 0.03, -0.04, -1);
+  const jack = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.01, 20), portM);
+  jack.rotation.z = Math.PI / 2; jack.position.set(W / 2 - 0.003, BASE * 0.5, 0.55); mac.add(jack);
+  // rubber feet
+  const footM = new THREE.MeshStandardMaterial({ color: '#2b2c30', roughness: 0.9 });
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.008, 24), footM);
+    f.position.set(sx * (W / 2 - 0.25), -0.003, sz * (DEP / 2 - 0.22)); mac.add(f);
+  });
+  // thumb scoop on the front edge
+  const scoop = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.02, 48, 1, false, -Math.PI / 2, Math.PI), new THREE.MeshPhysicalMaterial({ color: ALU[finish], metalness: 1, roughness: 0.25 }));
+  scoop.scale.set(1, 1, 0.12); scoop.position.set(0, BASE - 0.008, DEP / 2 - 0.001); mac.add(scoop);
 
   // trackpad: 12 x 8 cm, a slightly smoother patch of the deck
   const pad = new THREE.Mesh(new THREE.ShapeGeometry(rounded(1.2, 0.78, 0.04)), new THREE.MeshPhysicalMaterial({ color: ALU[finish], metalness: 1, roughness: 0.22 }));
@@ -162,6 +215,19 @@ export async function createMac(el, { shotSrc = '/work/finmcp.webp', finish = 's
   const notch = new THREE.Mesh(new THREE.ShapeGeometry(rounded(0.32, 0.07, 0.02)), new THREE.MeshBasicMaterial({ color: '#000' }));
   notch.rotation.x = Math.PI / 2; notch.position.set(0, -0.0016, LD - 0.07 - 0.03);
   lid.add(notch);
+
+  // camera in the notch, rubber gasket along the bottom of the display
+  const cam = new THREE.Mesh(new THREE.CircleGeometry(0.011, 24), new THREE.MeshPhysicalMaterial({ color: '#10131c', roughness: 0.05, clearcoat: 1 }));
+  cam.rotation.x = Math.PI / 2; cam.position.set(0, -0.0022, LD - 0.07 - 0.035); lid.add(cam);
+  const gasket = new THREE.Mesh(new THREE.BoxGeometry(W - 0.22, 0.004, 0.035), new THREE.MeshStandardMaterial({ color: '#1a1a1c', roughness: 0.8 }));
+  gasket.position.set(0, -0.002, 0.07); lid.add(gasket);
+  // the mark on the back of the lid, mirror-polished
+  const markM = new THREE.MeshPhysicalMaterial({ color: '#eef2f5', metalness: 1, roughness: 0.04 });
+  ['01110', '00001', '01111', '10001', '01111'].forEach((row, j) => [...row].forEach((c, i) => {
+    if (c !== '1') return;
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.06), markM);
+    q.rotation.x = -Math.PI / 2; q.position.set((i - 2) * 0.06, LID + 0.0006, LD / 2 + (j - 2) * 0.06); lid.add(q);
+  }));
 
   const shot = await screenTexture(shotSrc);
   if (shot) { screenMat.map = shot; screenMat.color.set('#000'); screenMat.needsUpdate = true; }

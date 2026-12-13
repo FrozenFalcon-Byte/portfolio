@@ -15,7 +15,7 @@ export default function Industry() {
             <article key={r.id} className={`in-role${r.pending ? ' in-role--pending' : ''}`}>
               <div className="in-side rv">
                 <span className="label">{String(i + 1).padStart(2, '0')} · {r.when}</span>
-                <h2 className="blk">{r.org}</h2>
+                <h2 className="h-sans">{r.org}</h2>
                 <span className="chip chip--mono">{r.role}</span>
                 {r.where !== '—' && <span className="label">{r.where}</span>}
               </div>

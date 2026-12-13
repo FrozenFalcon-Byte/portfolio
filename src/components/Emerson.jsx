@@ -13,21 +13,23 @@ import { Arrow } from './Icons';
 const PUNE = { lat: 18.52, lon: 73.86 };
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
-const mix = (t) => `rgb(${Math.round(255 - 255 * t)},${Math.round(255 - 85 * t)},255)`;
+const mix = (t) => `rgb(${Math.round(248 - 248 * t)},${Math.round(248 - 78 * t)},${Math.round(248 + 7 * t)})`;
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 function view(p, vw, vh) {
-  const a = ease(clamp(p / 0.14));              // rise
-  const b = ease(clamp((p - 0.12) / 0.38));     // tilt + zoom in
-  const d = ease(clamp((p - 0.62) / 0.24));     // pull back
-  const R0 = vw * 0.62, R1 = Math.max(vw, vh) * 1.45, R2 = vh * 0.3;
-  let R = lerp(R0, R1, b);
+  // 1 rise from below (pole view)  2 turn the whole globe down to India
+  // 3 zoom in on India              4 pull back to the planet on blue
+  const a = ease(clamp(p / 0.14));
+  const t = ease(clamp((p - 0.1) / 0.24));
+  const z = ease(clamp((p - 0.32) / 0.2));
+  const d = ease(clamp((p - 0.62) / 0.24));
+  const R0 = Math.min(vw * 0.42, vh * 0.62), R1 = Math.max(vw, vh) * 1.45, R2 = vh * 0.3;
+  let R = R0 * Math.pow(R1 / R0, z);           // geometric zoom feels even
   R = lerp(R, R2, d);
-  const cyStart = lerp(vh + R0 * 1.05, vh * 0.42 + R0, a);
-  let cy = lerp(cyStart, vh * 0.5, b);
+  let cy = lerp(vh + R0 * 0.9, vh * 0.5, a);
   cy = lerp(cy, vh * 0.36, d);
   return {
-    lat: lerp(88, PUNE.lat, b), lon: PUNE.lon, R, cx: vw / 2, cy,
+    lat: lerp(88, PUNE.lat, t), lon: lerp(PUNE.lon + 40, PUNE.lon, t), R, cx: vw / 2, cy,
     cell: 10,
     bg: mix(clamp((p - 0.6) / 0.14)),
   };

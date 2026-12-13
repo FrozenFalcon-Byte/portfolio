@@ -1,7 +1,7 @@
 /* ---------- tokens (docs/v3-design.md) ---------- */
 :root {
   --b0: #fff; --b10: #f8f8f8; --b20: #cacaca; --b40: #9b9b9b; --b60: #646464; --b80: #333; --b100: #000;
-  --blue: #0af; --blue-l: #7cf; --paper: #e8e7e0;
+  --blue: #0af; --blue-l: #7cf; --paper: #f8f8f8;
   --line: rgba(0, 0, 0, .1);
   --serif: 'Cormorant Garamond', 'Newsreader', Georgia, serif;
   --black: 'Grenze Gotisch Variable', 'UnifrakturMaguntia', serif;
@@ -20,7 +20,7 @@ html { -webkit-text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
-  margin: 0; background: var(--b10); color: var(--b100);
+  margin: 0; background: #fff; color: var(--b100);
   font: 400 14px/21px var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
@@ -34,9 +34,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* ---------- type ---------- */
 .display { font: italic 600 clamp(60px, 10.5vw, 150px)/.92 var(--serif); letter-spacing: -.035em; }
-.display--md { font-size: clamp(44px, 6.2vw, 92px); line-height: 1.04; }
+.display--md { font-size: clamp(48px, 6.6vw, 100px); line-height: .95; }
 .blk { font-family: var(--black); font-weight: 800; font-size: clamp(48px, 5.6vw, 80px); line-height: 1; letter-spacing: -.01em; }
-.lead { font-size: 20px; line-height: 29px; color: var(--b80); }
+.lead { font-size: 18px; line-height: 27px; color: var(--b80); }
 .label { font: 500 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--b60); }
 .muted { color: var(--b60); }
 
@@ -127,7 +127,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .flood { position: fixed; inset: 0; z-index: 90; width: 100vw; height: 100vh; pointer-events: none; }
 .flood-label {
   position: fixed; inset: 0; z-index: 91; display: grid; place-items: center; pointer-events: none;
-  font: italic 400 clamp(48px, 8vw, 110px)/1 var(--serif); color: #fff; letter-spacing: -.04em; opacity: 0;
+  font: italic 600 clamp(48px, 8vw, 110px)/1 var(--serif); color: #fff; letter-spacing: -.04em; opacity: 0;
   transition: opacity 220ms var(--ease);
 }
 .flood-label.on { opacity: 1; }

@@ -17,7 +17,7 @@ export default function About() {
           </div>
           <div className="sm-copy">
             <span className="label">{ABOUT.kicker}</span>
-            <h1 className="blk">{ABOUT.title[0]}<br />{ABOUT.title[1]}</h1>
+            <h1 className="h-sans">{ABOUT.title[0]}<br />{ABOUT.title[1]}</h1>
             {ABOUT.intro.map((p, i) => <p key={i} className="sm-p">{p}</p>)}
             <dl className="ab-facts">{ABOUT.facts.map(([k, v]) => <div key={k}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>
           </div>
@@ -43,7 +43,7 @@ export default function About() {
           {ABOUT_PAGE.story.map((s, i) => (
             <div key={s.title} className="ab-story rv">
               <span className="label">{String(i + 1).padStart(2, '0')} · {s.kicker}</span>
-              <h2 className="display display--md">{s.title}</h2>
+              <h2 className="h-sans h-sans--md">{s.title}</h2>
               <p className="lead">{s.body}</p>
             </div>
           ))}
@@ -52,7 +52,7 @@ export default function About() {
       <section className="sec ab-sec">
         <div className="wrap">
           <span className="label rv">How I work</span>
-          <ol className="ab-rules">{ABOUT_PAGE.rules.map((r) => <li key={r.t} className="rv"><b className="display">{r.t}</b><span>{r.d}</span></li>)}</ol>
+          <ol className="ab-rules">{ABOUT_PAGE.rules.map((r) => <li key={r.t} className="rv"><b className="h-sans h-sans--md">{r.t}</b><span>{r.d}</span></li>)}</ol>
           <div className="ab-badges rv">{BADGES.map((b) => <img key={b.t} src={b.img} alt={b.t} title={b.t} />)}</div>
         </div>
       </section>

@@ -40,7 +40,7 @@ export default function Case() {
         </div>
         <Link to={`/work/${next.id}`} className="cs-next lift rv">
           <span className="label">Next</span>
-          <b className="display display--md">{next.title}</b>
+          <b className="h-sans h-sans--md">{next.title}</b>
           <span className="round"><Arrow className="arr arr--lift" /></span>
         </Link>
       </div>

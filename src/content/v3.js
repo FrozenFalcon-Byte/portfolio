@@ -44,9 +44,9 @@ export const SHELF = {
   flagships: ['swarm', 'finmcp', 'trailhead'],
   /* Book cloth colours and lettering, one per flagship. */
   books: {
-    swarm: { cloth: '#1f3b2d', ink: '#e8c46a', edge: '#f1ece0' },
-    finmcp: { cloth: '#0d3a63', ink: '#9fd8ff', edge: '#f3f0e6' },
-    trailhead: { cloth: '#7a2e1f', ink: '#f5d9a8', edge: '#efe9db' },
+    swarm: { cloth: '#0090d8', ink: '#ffffff', edge: '#f6f6f3' },
+    finmcp: { cloth: '#111111', ink: '#77ccff', edge: '#f6f6f3' },
+    trailhead: { cloth: '#5fbfef', ink: '#0a0a0a', edge: '#f6f6f3' },
   },
 };
 
