@@ -7,7 +7,7 @@ import { CELL, fills, fitCanvas, hash } from '../lib/pixels';
 const Reel = ({ value, cls }) => (
   <div className={`ch-digits ${cls}`}>
     {String(value).split('').map((d, i) => (
-      <span key={i} className="ch-reel"><span style={{ transform: `translateY(${-Number(d) * 10}%)` }}>{'0123456789'.split('').map((n) => <i key={n}>{n}</i>)}</span></span>
+      <span key={i} className="ch-reel"><b className="ch-size">{d}</b><span style={{ transform: `translateY(${-Number(d) * 10}%)` }}>{'0123456789'.split('').map((n) => <i key={n}>{n}</i>)}</span></span>
     ))}
   </div>
 );

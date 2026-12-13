@@ -15,8 +15,9 @@
 .ch-digits.tr { right: 18px; top: -.07em; }
 .ch-digits.bl { left: 10px; bottom: -.07em; }
 .ch-digits.br { right: 18px; bottom: -.07em; }
-.ch-reel { display: inline-block; height: 1em; overflow: hidden; }
-.ch-reel > span { display: flex; flex-direction: column; transition: transform .8s var(--ease); }
+.ch-reel { position: relative; display: inline-block; height: 1em; overflow: hidden; margin-right: -.02em; }
+.ch-size { visibility: hidden; display: block; height: 0; font: inherit; }
+.ch-reel > span { position: absolute; left: 50%; top: 0; translate: -50% 0; display: flex; align-items: center; flex-direction: column; transition: transform .8s var(--ease); }
 .ch-reel i { font-style: normal; height: 1em; display: block; }
 .ch-chrome { position: absolute; inset: 0; translate: calc(var(--mx) * -0.04px) calc(var(--my) * -0.04px); }
 .ch-label { position: absolute; top: 88px; left: 50%; translate: -50% 0; color: #000; }
