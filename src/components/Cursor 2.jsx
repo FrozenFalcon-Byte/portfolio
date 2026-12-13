@@ -52,7 +52,7 @@ const Cursor = () => {
         sw.v += 260; // a small nod as it lands on something clickable
       }
       const on = m === 'label' || m === 'arrow';
-      gsap.to(tag.current, { scale: on ? 1 : 0, duration: on ? 0.45 : 0.25, ease: on ? 'back.out(2.4)' : 'power2.in', overwrite: true });
+      gsap.to(tag.current, { scale: on ? 1 : 0, duration: on ? 0.45 : 0.25, ease: on ? 'back.out(2.4)' : 'power2.in' });
     };
 
     const read = (t) => {
@@ -87,15 +87,6 @@ const Cursor = () => {
         }
       }
     };
-    // What is under the pointer also changes when the page scrolls or
-    // re-renders under a still mouse, so look again on scroll and on a
-    // light timer; otherwise a label could hang on after its element left.
-    const recheck = () => {
-      if (!shown) return;
-      const t = document.elementFromPoint(target.x, target.y);
-      if (t) read(t); else setMode('');
-    };
-    let since = 0;
     const down = () => { press = 0.86; };
     const up = () => { press = 1; };
     const leave = () => { el.classList.remove('is-on'); shown = false; };
@@ -109,8 +100,6 @@ const Cursor = () => {
     let vx = 0;
     const tick = (_t, dtMs) => {
       const dt = Math.min(dtMs, 40) / 1000;
-      since += dtMs;
-      if (since > 180) { since = 0; recheck(); }
       // The tip is exactly where the pointer is, like a real cursor.
       tip.x = target.x; tip.y = target.y;
       vx += (((target.x - lastX) / Math.max(dt, 0.001)) - vx) * Math.min(1, dt * 12);
@@ -132,9 +121,7 @@ const Cursor = () => {
     window.addEventListener('pointerdown', down);
     window.addEventListener('pointerup', up);
     document.addEventListener('pointerleave', leave);
-    window.addEventListener('scroll', recheck, { passive: true });
     return () => {
-      window.removeEventListener('scroll', recheck);
       gsap.ticker.remove(tick);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerdown', down);

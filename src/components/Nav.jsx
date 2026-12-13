@@ -1,74 +1,60 @@
-import React, { useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Button, SignMark, LinkedIn, GitHub, Doc, useMagnet } from '../ds';
-import { PAGES, PERSON, SOCIALS } from '../content/site';
-import { ui, useUI } from '../lib/ui';
-import { gsap, reduced } from '../lib/motion';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { NAV } from '../content/v3';
 
-/* two26's nav: page pills on the left, the logo in the middle, and on the
-   right, in place of their office hours, the links people actually
-   want: LinkedIn, GitHub, the résumé, then Let's talk. */
-/* A round icon link that leans to the pointer and spins its icon on hover. */
-const IconLink = ({ href, label, children }) => {
-  const ref = useRef(null);
-  useMagnet(ref, { pull: 0.4, inner: 0.2 });
-  return <a ref={ref} className="nav-ico" href={href} target="_blank" rel="noreferrer" aria-label={label} data-cursor={label}><span data-magnet-inner>{children}</span></a>;
-};
-const resume = SOCIALS.find((x) => x.label === 'Résumé')?.href;
+/* Our mark: an "a" drawn on a 5x5 pixel grid. */
+const CELLS = ['01110', '00001', '01111', '10001', '01111'];
+export const Mark = ({ size = 26 }) => (
+  <svg width={size} height={size} viewBox="0 0 5 5" shapeRendering="crispEdges" aria-hidden="true">
+    {CELLS.flatMap((row, y) => [...row].map((c, x) => (c === '1' ? <rect key={`${x}${y}`} x={x} y={y} width="1" height="1" /> : null)))}
+  </svg>
+);
+const Up = () => (
+  <svg className="arr arr--up" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+    <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
-const Nav = () => {
+/* On the clock-hero pages the pills would sit on the digits, so while the
+   hero is on screen the nav is a single bare mono row between the reels. */
+const BARE = ['/work', '/industry'];
+
+const Dl = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
+export default function Nav() {
   const { pathname } = useLocation();
-  const loaded = useUI((s) => s.loaded);
-  const ref = useRef(null);
-
+  const [top, setTop] = useState(true);
   useEffect(() => {
-    const el = ref.current;
-    const parts = el.querySelectorAll('.nav-in');
-    const intro = () => {
-      if (reduced()) return;
-      gsap.fromTo(parts, { y: -40, opacity: 0, scale: 0.6 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, stagger: 0.08, ease: 'back.out(2)' });
-    };
-    if (document.documentElement.classList.contains('is-revealed')) intro();
-    else window.addEventListener('site:reveal', intro, { once: true });
-
-    let hidden = false;
-    const DARK = '.on-dark';
-    const tone = () => {
-      const hit = document.elementsFromPoint(window.innerWidth / 2, 40).some((n) => n.matches?.(DARK) && !el.contains(n));
-      el.classList.toggle('on-violet', hit);
-    };
-    const onScroll = ({ scroll, direction }) => {
-      tone();
-      const hide = scroll > 200 && direction === 1;
-      if (hide === hidden) return;
-      hidden = hide;
-      el.classList.toggle('is-hidden', hide);
-    };
-    const t = setInterval(() => window.lenis?.on && (clearInterval(t), window.lenis.on('scroll', onScroll)), 100);
-    return () => { clearInterval(t); window.lenis?.off('scroll', onScroll); window.removeEventListener('site:reveal', intro); };
-  }, []);
-
+    const on = () => setTop(window.scrollY < innerHeight * 0.8);
+    on();
+    addEventListener('scroll', on, { passive: true });
+    return () => removeEventListener('scroll', on);
+  }, [pathname]);
+  if (BARE.includes(pathname) && top) {
+    return (
+      <header className="nav-bare">
+        <Link to="/" className="nb-home"><Mark size={18} /> Ajinkya Chavan</Link>
+        <span className="nb-sep" />
+        {NAV.map((p) => <NavLink key={p.path} to={p.path} className={({ isActive }) => (isActive ? 'on' : '')}>{p.label}</NavLink>)}
+        <a href="/resume.pdf" download="Ajinkya-Chavan-Resume.pdf">Résumé ↓</a>
+        <span className="nb-sep" />
+        <a href="mailto:frozenfalcon8494@gmail.com">Let’s talk ↗</a>
+      </header>
+    );
+  }
   return (
-    <header ref={ref} className={`nav ${loaded ? '' : 'is-pre'}`}>
-      <nav className="nav-l" aria-label="Pages">
-        {PAGES.filter((p) => p.nav).map((p) => (
-          <span className="nav-in" key={p.path}>
-            <Button to={p.path} size="sm" current={pathname === p.path || pathname.startsWith(`${p.path}/`)}>{p.label}</Button>
-          </span>
-        ))}
+    <header className="nav">
+      <nav className="nav-pill" aria-label="Pages">
+        <Link to="/" className="nav-mark" aria-label="Home"><Mark /></Link>
+        {NAV.map((p) => <NavLink key={p.path} to={p.path} className={({ isActive }) => (isActive ? 'on' : '')}>{p.label}</NavLink>)}
+        <a className="nav-cv" href="/resume.pdf" download="Ajinkya-Chavan-Resume.pdf"><Dl /> Résumé</a>
       </nav>
-      <Link to="/" className="nav-logo" aria-label={`${PERSON.first} ${PERSON.last}, home`} data-cursor="Home">
-        <SignMark />
-      </Link>
-      <div className="nav-r">
-        {SOCIALS.filter((x) => x.label !== 'Résumé').map((x) => (
-          <span className="nav-in" key={x.label}><IconLink href={x.href} label={x.label}>{x.label === 'LinkedIn' ? <LinkedIn size={18} /> : <GitHub size={18} />}</IconLink></span>
-        ))}
-        <span className="nav-in"><Button href={resume} target="_blank" rel="noreferrer" size="sm" icon={Doc}>Résumé</Button></span>
-        <span className="nav-in"><Button variant="ink" size="sm" arrow onClick={ui.openTalk}>Let’s talk</Button></span>
-      </div>
+      <a className="nav-cta lift" href="mailto:frozenfalcon8494@gmail.com">
+        <span className="pill">Let’s talk</span>
+        <span className="round"><Up /></span>
+      </a>
     </header>
   );
-};
-
-export default Nav;
+}

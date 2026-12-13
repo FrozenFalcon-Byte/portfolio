@@ -1,79 +1,55 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Display, WiggleText, LinkedIn, GitHub, Doc, Mail } from '../ds';
-import { PAGES, PERSON, SOCIALS } from '../content/site';
-import { ui } from '../lib/ui';
-import { gsap, ScrollTrigger, reduced } from '../lib/motion';
+import { NAV } from '../content/v3';
+import { Mark } from './Nav';
 
-const LOOPS = 'M-60 140 C 80 -20, 220 280, 330 120 C 420 -10, 300 -40, 280 60 C 260 170, 520 230, 600 110 S 760 -40, 860 120 C 940 250, 1060 230, 1080 120 C 1100 10, 960 0, 980 110 C 1000 220, 1240 260, 1320 120 S 1460 -10, 1520 80';
-const ICON = { LinkedIn, GitHub, Résumé: Doc };
+/* andreas.vision's footer: the italic name, social chips, the nav, three
+   city clocks, and the mark drawn huge in hatching. */
+const CITIES = [
+  ['Pune, IN', 'Asia/Kolkata', 'GMT+5:30', '◐'],
+  ['London, UK', 'Europe/London', 'GMT+0', '○'],
+  ['San Francisco, US', 'America/Los_Angeles', 'GMT−8', '◑'],
+];
+const fmt = (tz, d) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(d);
+const CHIPS = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ajinkyachavan4829/', icon: 'in' },
+  { label: 'GitHub', href: 'https://github.com/FrozenFalcon-Byte', icon: 'gh' },
+  { label: 'Download résumé', href: '/resume.pdf', icon: '↓', download: 'Ajinkya-Chavan-Resume.pdf' },
+  { label: 'Email', href: 'mailto:frozenfalcon8494@gmail.com', icon: '@' },
+];
+const MARK = ['01110', '00001', '01111', '10001', '01111'];
 
-/* two26's footer: a coloured slab with a thin looping texture, a sign-off
-   headline, the menus, and the logotype across the whole width. The
-   logotype starts squashed flat and grows with the scroll (faster when
-   you scroll faster), then bounces fully upright near the bottom. */
-const Footer = () => {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    const big = el.querySelector('.ft-big');
-    if (reduced()) return undefined;
-    let done = false;
-    const ctx = gsap.context(() => {
-      gsap.set(big, { scaleY: 0.15, transformOrigin: '50% 100%' });
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top bottom',
-        end: 'bottom bottom',
-        onUpdate: (self) => {
-          if (done) return;
-          const v = Math.min(0.25, Math.abs(self.getVelocity()) / 12000);
-          if (self.progress > 0.9) {
-            done = true;
-            gsap.to(big, { scaleY: 1, duration: 1.2, ease: 'elastic.out(1.2, 0.35)', overwrite: true });
-            return;
-          }
-          gsap.to(big, { scaleY: 0.15 + self.progress * 0.6 + v, duration: 0.4, ease: 'power2.out', overwrite: true });
-        },
-        onLeaveBack: () => { done = false; gsap.to(big, { scaleY: 0.15, duration: 0.4, overwrite: true }); },
-      });
-      gsap.fromTo(el.querySelectorAll('.ft-loop path'), { strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', end: 'bottom bottom', scrub: 1 } });
-    }, el);
-    return () => ctx.revert();
-  }, []);
-
+export default function Footer() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 10000); return () => clearInterval(t); }, []);
   return (
-    <footer ref={ref} className="ft on-dark">
-      <svg className="ft-loop" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path d={LOOPS} pathLength="1" /></svg>
-      <div className="ft-top">
-        <div className="ft-sign">
-          <Display size="l" tone="paper" lines={['Okay, that’s', 'enough website']} />
-          <div className="ft-cta">
-            <Button variant="white" size="lg" arrow onClick={ui.openTalk}>Let’s talk</Button>
-            <a className="ft-mail" href={`mailto:${PERSON.email}`}><Mail size={18} /><WiggleText>{PERSON.email}</WiggleText></a>
+    <footer className="ft">
+      <div className="ft-top wrap">
+        <div>
+          <p className="ft-name">Ajinkya<br />Chavan</p>
+          <div className="ft-chips">
+            {CHIPS.map((c) => <a key={c.label} href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" download={c.download} className="ft-chip"><i>{c.icon}</i>{c.label}</a>)}
           </div>
         </div>
-        <nav className="ft-cols" aria-label="Footer">
-          <div>
-            <span className="ds-label">Pages</span>
-            <ul>{PAGES.map((p) => <li key={p.path}><Link to={p.path}><WiggleText>{p.label}</WiggleText></Link></li>)}</ul>
-          </div>
-          <div>
-            <span className="ds-label">Elsewhere</span>
-            <ul>{SOCIALS.map((s) => {
-              const Ic = ICON[s.label];
-              return <li key={s.label}><a href={s.href} target="_blank" rel="noreferrer">{Ic && <Ic size={16} />}<WiggleText>{s.label}</WiggleText></a></li>;
-            })}</ul>
-          </div>
+        <nav className="ft-nav" aria-label="Footer">
+          <Link to="/">Home</Link>
+          {NAV.map((p) => <Link key={p.path} to={p.path}>{p.label}</Link>)}
         </nav>
+        <ul className="ft-clocks">
+          {CITIES.map(([c, tz, off, ic], i) => (
+            <li key={c} className={i === 0 ? 'here' : ''}><span className="ft-ic">{ic}</span><span>{c}</span><b>{fmt(tz, now)}</b><span className="ft-off">{off}</span></li>
+          ))}
+        </ul>
       </div>
-      <div className="ft-base">
-        <span>© {new Date().getFullYear()} {PERSON.first} {PERSON.last}</span>
-        <span>Handmade in {PERSON.city}, no templates harmed</span>
-      </div>
-      <div className="ft-big" aria-hidden="true">Ajinkya<i /></div>
+      <svg className="ft-mark" viewBox="0 0 5 5" aria-hidden="true">
+        <defs>
+          <pattern id="ft-hatch" width="0.06" height="0.06" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="0.022" height="0.06" fill="#77ccff" />
+          </pattern>
+        </defs>
+        {MARK.flatMap((row, y) => [...row].map((c, x) => (c === '1' ? <rect key={`${x}${y}`} x={x} y={y} width="1.002" height="1.002" fill="url(#ft-hatch)" /> : null)))}
+      </svg>
+      <div className="ft-legal wrap"><span>© 2026 Ajinkya Chavan</span><span className="ft-m"><Mark size={14} /> Built from scratch in Pune</span></div>
     </footer>
   );
-};
-
-export default Footer;
+}

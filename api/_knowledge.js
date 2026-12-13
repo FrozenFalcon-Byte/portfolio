@@ -41,6 +41,12 @@ export const CHUNKS = [
     text: `The S&OP Agent is a production LangGraph multi-agent pipeline that turns a natural-language Sales and Operations Planning question into validated SQL over Azure PostgreSQL. The graph runs a guardrail, a conversation router, typed intent extraction, an orchestrator, a planner, a SQL generator, an AST-level validator built on sqlglot, a data executor and an output agent. Validation happens before execution, so structurally wrong queries never reach the database. Answers stream to a React and TypeScript front end over server-sent events, deployed on Azure App Service. Ajinkya also used TimeGPT for demand and resource forecasting, benchmarked against classical SARIMA and SARIMAX baselines. The architecture is described on the case-study page of this site; the queries, schema and business content stay inside Emerson.`,
   },
   {
+    id: 'tcs',
+    title: 'TCS — Industry Project: LLM Fine-Tuning Web Studio (February 2026 to May 2026)',
+    section: 'Experience',
+    text: `From February to May 2026 Ajinkya did an industry project with TCS: the LLM Fine-Tuning Web Studio, a full-stack platform for fine-tuning language models. The backend is FastAPI with PyTorch and Hugging Face PEFT/LoRA; it validates datasets before training, runs LoRA training with live progress streamed over server-sent events, and offers a chat playground for trying the tuned model. He added ROUGE-L and BERTScore evaluation, and export as an adapter or a merged-model ZIP, with GGUF conversion through llama.cpp and publishing to the Hugging Face Hub. The React dashboard covers model setup, dataset upload, training, evaluation and export, with live status streaming throughout.`,
+  },
+  {
     id: 'education',
     title: 'Education — B.Tech CSE (AI/ML), VIIT Pune',
     section: 'Education',
