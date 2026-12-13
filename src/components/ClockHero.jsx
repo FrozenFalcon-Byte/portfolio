@@ -58,20 +58,15 @@ export default function ClockHero({ label, title, sub }) {
   }, []);
 
   const p2 = (n) => String(n).padStart(2, '0');
-  const s = now.getSeconds(), m = now.getMinutes() + s / 60, h = (now.getHours() % 12) + m / 60;
-  const hand = (deg, len) => (
-    <g style={{ transform: `rotate(${deg}deg)`, transformOrigin: '0 0' }}>
-      <line x1="0" y1="0" x2="0" y2={-len} /><circle cx="0" cy={-len} r="4.6" /><circle r="4.6" />
-    </g>
-  );
   return (
     <>
     <section ref={root} className="ch" aria-label={label}>
       <div className="ch-grid" aria-hidden="true" />
       <div className="ch-deep"><Disc />
-        <svg className="ch-hands" viewBox="-300 -300 600 600" aria-hidden="true">
-          {hand(h * 30, 147)}{hand(m * 6, 196)}{hand(s * 6, 245)}
-        </svg>
+        <div className="ch-title">
+          <h1 className="ch-h">{label}</h1>
+          <span className="ch-time">Pune · {p2(now.getHours())}:{p2(now.getMinutes())}:{p2(now.getSeconds())}</span>
+        </div>
       </div>
       <div className="ch-dig" aria-hidden="true">
         <Reel value={p2(now.getHours())} cls="tl" />
@@ -84,7 +79,7 @@ export default function ClockHero({ label, title, sub }) {
     </section>
     <div className="ch-intro">
       <div className="wrap">
-        <h1 className="display display--md">{title}</h1>
+        <h2 className="display display--md">{title}</h2>
         {sub && <p className="lead">{sub}</p>}
       </div>
     </div>
