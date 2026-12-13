@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 're
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger, reduced } from './lib/motion';
+import { initButtonFx } from './lib/buttonfx';
 import { createFlood } from './lib/pixels';
 import Nav from './components/Nav';
 import Loader from './components/Loader';
@@ -110,6 +111,7 @@ function Pages() {
 
 export default function App() {
   useLenis();
+  useEffect(() => initButtonFx(), []);
   return (
     <BrowserRouter>
       <Loader />
