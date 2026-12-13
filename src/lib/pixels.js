@@ -175,8 +175,9 @@ export function createSky(canvas, opts = {}) {
 export function createFlood(canvas) {
   const ctx = canvas.getContext('2d');
   let size = fitCanvas(canvas);
+  let pal; // the palette of the page being entered; undefined = the site's blues
   let F = fills(ctx, size.dpr);
-  const onResize = () => { size = fitCanvas(canvas); F = fills(ctx, size.dpr); };
+  const onResize = () => { size = fitCanvas(canvas); F = fills(ctx, size.dpr, pal); };
   window.addEventListener('resize', onResize);
 
   const draw = (p, dir) => {
@@ -207,7 +208,7 @@ export function createFlood(canvas) {
     requestAnimationFrame(step);
   });
   return {
-    cover: (ms = 620) => { onResize(); return run(1, ms); },
+    cover: (ms = 620, palette) => { pal = palette; onResize(); return run(1, ms); },
     reveal: (ms = 620) => run(-1, ms),
     destroy: () => window.removeEventListener('resize', onResize),
   };

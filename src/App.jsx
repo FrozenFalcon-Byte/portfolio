@@ -18,6 +18,8 @@ const Industry = lazy(loadIndustry);
 const Case = lazy(loadCase);
 const CODE = { '/work': loadWork, '/about': loadAbout, '/industry': loadIndustry, '/case': loadCase };
 const pageOf = (p) => (p.startsWith('/work/') ? '/case' : p);
+// the flood takes the colours of the page it opens onto (see .theme-work / .theme-ind)
+const FLOOD = { '/work': ['#ffffff', '#ff9b91', '#ff3b2f'], '/industry': ['#ffffff', '#82dfae', '#10b866'] };
 const LABEL = { '/': 'Home', '/work': 'Work', '/about': 'About', '/industry': 'Industry', '/case': 'Reading' };
 
 function useLenis() {
@@ -65,7 +67,7 @@ function Pages() {
     (async () => {
       window.lenis?.stop();
       setLabel(LABEL[pageOf(location.pathname)] || '');
-      await Promise.all([flood.current.cover(), CODE[pageOf(location.pathname)]?.()]);
+      await Promise.all([flood.current.cover(620, FLOOD[pageOf(location.pathname)]), CODE[pageOf(location.pathname)]?.()]);
       if (alive) setShown(location);
     })();
     return () => { alive = false; };
