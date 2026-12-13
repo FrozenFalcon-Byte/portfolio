@@ -8,7 +8,8 @@ export default function Seam({ flip = false, seed = 2 }) {
     const draw = () => drawSeam(ref.current, { flip, seed });
     draw();
     const ro = new ResizeObserver(draw); ro.observe(ref.current);
-    return () => ro.disconnect();
+    addEventListener('themechange', draw);
+    return () => { ro.disconnect(); removeEventListener('themechange', draw); };
   }, [flip, seed]);
   return <canvas ref={ref} className={`seam${flip ? ' seam--flip' : ''}`} aria-hidden="true" />;
 }

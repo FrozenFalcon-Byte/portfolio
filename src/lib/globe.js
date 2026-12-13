@@ -79,7 +79,9 @@ export function createGlobe(canvas) {
   const ctx = canvas.getContext('2d');
   let size = fitCanvas(canvas);
   let F = fills(ctx, size.dpr);
-  const ro = new ResizeObserver(() => { size = fitCanvas(canvas); F = fills(ctx, size.dpr); });
+  const refit = () => { size = fitCanvas(canvas); F = fills(ctx, size.dpr); };
+  const ro = new ResizeObserver(refit);
+  window.addEventListener('themechange', refit);
   ro.observe(canvas);
 
   function draw(v) {
@@ -121,5 +123,5 @@ export function createGlobe(canvas) {
     return { x: v.cx + v.R * Math.cos(p) * Math.sin(l), y: v.cy - v.R * (cl * Math.sin(p) - sl * Math.cos(p) * Math.cos(l)), front: cosc > 0 };
   };
 
-  return { draw, project, destroy: () => ro.disconnect() };
+  return { draw, project, destroy: () => { ro.disconnect(); window.removeEventListener('themechange', refit); } };
 }

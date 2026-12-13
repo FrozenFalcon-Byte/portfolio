@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger, reduced } from './lib/motion';
 import { initButtonFx } from './lib/buttonfx';
+import Contact from './components/Contact';
 import { createFlood } from './lib/pixels';
 import Nav from './components/Nav';
 import Loader from './components/Loader';
@@ -105,6 +106,7 @@ function Pages() {
         </Suspense>
       </main>
       <Footer />
+      <Contact />
     </>
   );
 }

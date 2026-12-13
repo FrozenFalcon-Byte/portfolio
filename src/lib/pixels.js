@@ -39,8 +39,10 @@ export function checker(ctx, a, b, dpr) {
 }
 
 /* The five fills, lightest first. `palette` can be inverted for blue rooms. */
-export function fills(ctx, dpr, pal = [TONES.white, TONES.light, TONES.blue]) {
-  const [w, l, b] = pal;
+export function fills(ctx, dpr, pal) {
+  // no palette = the site's blues on the current page colour (white, or night in dark mode)
+  const [w0, l, b] = pal || [TONES.white, TONES.light, TONES.blue];
+  const w = w0 === '#ffffff' && document.documentElement.dataset.theme === 'dark' ? '#0b0c0e' : w0;
   return [w, checker(ctx, w, l, dpr), l, checker(ctx, l, b, dpr), b];
 }
 
@@ -109,6 +111,7 @@ export function createSky(canvas, opts = {}) {
 
   const resize = () => { size = fitCanvas(canvas); F = fills(ctx, size.dpr, opts.palette); };
   const ro = new ResizeObserver(resize); ro.observe(canvas);
+  window.addEventListener('themechange', resize);
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); });
   io.observe(canvas);
 
@@ -165,7 +168,7 @@ export function createSky(canvas, opts = {}) {
   return {
     set level(v) { level = v; },
     get level() { return level; },
-    destroy() { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ptr?.destroy(); },
+    destroy() { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ptr?.destroy(); window.removeEventListener('themechange', resize); },
   };
 }
 
@@ -243,7 +246,9 @@ export function createHeroSky(canvas, state, { seed = 3, speed = 0.05, bloomMs =
   const ctx = canvas.getContext('2d');
   let size = fitCanvas(canvas);
   let F = fills(ctx, size.dpr);
-  const ro = new ResizeObserver(() => { size = fitCanvas(canvas); F = fills(ctx, size.dpr); });
+  const refit = () => { size = fitCanvas(canvas); F = fills(ctx, size.dpr); };
+  const ro = new ResizeObserver(refit);
+  window.addEventListener('themechange', refit);
   ro.observe(canvas);
   let raf = 0, visible = true, t0 = performance.now(), bloom0 = null;
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); });
@@ -320,5 +325,5 @@ export function createHeroSky(canvas, state, { seed = 3, speed = 0.05, bloomMs =
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
-  return { destroy() { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ptr.destroy(); } };
+  return { destroy() { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ptr.destroy(); window.removeEventListener('themechange', refit); } };
 }

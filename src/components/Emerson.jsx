@@ -13,7 +13,12 @@ import { Arrow } from './Icons';
 const PUNE = { lat: 18.52, lon: 73.86 };
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
-const mix = (t) => `rgb(${Math.round(248 - 248 * t)},${Math.round(248 - 78 * t)},${Math.round(248 + 7 * t)})`;
+// the stage starts on the page colour and floods to blue (night start in dark mode)
+const mix = (t) => {
+  const d = document.documentElement.dataset.theme === 'dark';
+  const r0 = d ? 21 : 248, g0 = d ? 23 : 248, b0 = d ? 26 : 248;
+  return `rgb(${Math.round(r0 - r0 * t)},${Math.round(g0 + (170 - g0) * t)},${Math.round(b0 + (255 - b0) * t)})`;
+};
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 function view(p, vw, vh) {
@@ -66,6 +71,7 @@ export default function Emerson() {
       raf = requestAnimationFrame(frame);
     })();
     const onResize = () => { last = -1; };
+    addEventListener('themechange', onResize);
     addEventListener('resize', onResize);
     return () => { alive = false; cancelAnimationFrame(raf); trig?.kill(); globe?.destroy(); removeEventListener('resize', onResize); };
   }, []);

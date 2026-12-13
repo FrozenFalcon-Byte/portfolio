@@ -10,8 +10,8 @@
    - on click, a burst of pixel squares from the cursor */
 const SEL = [
   '.pill', '.round', '.ft-chips a', '.nav-cv',
-  '.nav-pill a:not(.nav-mark)', '.nav-bare a', '.ft-nav a',
-  '.sh-acts button', '.sh-cur', '.sh-all', '.tk-q', '.cs-back',
+  '.nav-pill a:not(.nav-mark)', '.nav-bare a', '.nav-bare button', '.ft-nav a',
+  '.sh-acts button', '.sh-cur', '.sh-all', '.tk-q', '.cs-back', '.ct-link',
 ].join(', ');
 const GLYPHS = '▖▗▘▙▚▛▜▝▞▟█▓▒░';
 const CELL = 6;
