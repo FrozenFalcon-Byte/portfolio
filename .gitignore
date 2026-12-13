@@ -6,3 +6,6 @@ dist
 !.env.example
 node_modules.nosync
 .vite
+
+# reference recon (other sites' assets; never commit)
+clone-workspace/
