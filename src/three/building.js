@@ -221,14 +221,14 @@ void main() {
 /* Moving parts. o: object, r: rest position, t: seconds, k: 0..1       */
 
 const cycle = (t, period) => 0.5 - 0.5 * Math.cos((t / period) * Math.PI * 2);
-const NODES = [35, 145, 215, 325].map((d) => [Math.cos(d * RAD) * 1.25, -Math.sin(d * RAD) * 1.25]);
-const _axis = new Vector3();
+const NODES = [-18, 52, 118, 180].map((d) => [Math.cos(d * RAD) * 1.25, -Math.sin(d * RAD) * 1.25]);
 
 const MOTION = {
-  arm(o, r, t, k, n) {
-    const d = [35, 145, 215, 325][n - 1] + 90;
-    _axis.set(Math.cos(d * RAD), 0, -Math.sin(d * RAD));
-    o.quaternion.setFromAxisAngle(_axis, k * (0.45 + 0.4 * Math.sin(t * 3.4 + n * 1.6)));
+  // the shape holding the message stands up; it sinks again once it has passed it on
+  solid(o, r, t, k, n) {
+    const s = t / 0.85, i = Math.floor(s), u = smooth(clamp((s - i) * 1.35));
+    const up = (i + 1) % 4 === n - 1 ? u : i % 4 === n - 1 ? 1 - u : 0;
+    o.position.y = r.y + k * 0.7 * up;
   },
   message(o, r, t, k) {
     const s = t / 0.85, i = Math.floor(s), u = smooth(clamp((s - i) * 1.35));

@@ -9,24 +9,23 @@ def bez(a, b, c, d, n=14):
     return [tuple((1-t)**3*a[j] + 3*(1-t)**2*t*b[j] + 3*(1-t)*t*t*c[j] + t**3*d[j] for j in (0, 1))
             for t in (i / n for i in range(n + 1))]
 
-# 1 ---- agent systems: four robots around the table, their graph on top of it
+# 1 ---- agent systems: four plain solids around the table, their graph on top of it
 TOP = 1.15
-bots, graph = Mesh(), Mesh()
-for i, a in enumerate((35, 145, 215, 325)):
+bases, graph = Mesh(), Mesh()
+for i, a in enumerate((-18, 52, 118, 180)):
     ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
     m = place(5 + ca * 3.15, 5 + sa * 3.15, 0, a + 90)       # local +y looks at the table
-    bots.cyl(0, 0, 0, .52, .22, 24, m=m)
-    bots.box(0, 0, .22, .92, .66, .86, m=m)
-    bots.box(0, 0, 1.16, .66, .56, .5, m=m)
-    bots.cyl(0, 0, 1.66, .045, .3, 8, m=m).cyl(0, 0, 1.96, .11, .1, 12, m=m)
-    bots.box(0, .29, 1.3, .5, .03, .22, m=m)                 # visor and eyes
-    bots.box(-.11, .31, 1.36, .08, .02, .1, m=m).box(.11, .31, 1.36, .08, .02, .1, m=m)
+    bases.cyl(0, 0, 0, .78, .16, 32, m=m)
+    solid = Mesh()
+    if i == 0: solid.cyl(0, 0, .16, .52, 1.25, 32, m=m)
+    elif i == 1: solid.box(0, 0, .16, .96, .96, .96, m=m)
+    elif i == 2: solid.prism([(-.62, -.42), (.62, -.42), (0, .62)], .16, 1.25, m=m)
+    else: solid.prism(arc(0, -.28, .62, 0, 180, 28), .16, 1.1, m=m)
+    move(1, f'solid_{i+1}', solid, m @ Vector((0, 0, .16)))
     graph.cyl(5 + ca * 1.25, 5 + sa * 1.25, TOP, .24, .12, 20)
     graph.box(5 + ca * .67, 5 + sa * .67, TOP, .62, .07, .05, rot=a)
-    arm = Mesh().box(.62, .42, .84, .2, 1.0, .16, m=m).box(.62, 1.0, .78, .3, .16, .28, m=m)
-    move(1, f'arm_{i+1}', arm, m @ Vector((.62, 0, .92)))
 graph.cyl(5, 5, TOP, .36, .2, 24)
-prop(1, 'robots', bots)
+prop(1, 'bases', bases)
 prop(1, 'graph', graph)
 move(1, 'message', Mesh().box(5, 5, TOP + .2, .34, .34, .3), (5, 5, TOP + .2))
 
@@ -165,7 +164,8 @@ prop(7, 'laptop', Mesh().box(5, 4.65, TOP, 1.7, 1.1, .1).box(5, 4.85, TOP + .1, 
      .box(5, 4.3, TOP + .1, .5, .28, .03).cyl(6.3, 5.5, TOP, .22, .36, 18))
 lm = place(5, 5.22, TOP + .1, -18, 'X')
 lid = Mesh().box(0, 0, 0, 1.7, .08, 1.15, m=lm).box(0, -.05, .12, 1.48, .02, .9, m=lm)
-lid.box(-.22, -.07, .62, .1, .02, .18, m=lm).box(.22, -.07, .62, .1, .02, .18, m=lm).box(0, -.07, .34, .5, .02, .08, m=lm)
+for u, z, w, h in ((-.12, .82, 1.0, .06), (-.12, .66, 1.0, .06), (-.32, .5, .6, .06), (.4, .24, .44, .16)):   # a short letter and a send button
+    lid.box(u, -.07, z, w, .02, h, m=lm)
 move(7, 'lid', lid, (5, 5.22, TOP + .1))
 prop(7, 'chair', Mesh().cyl(5, 2.05, 0, .42, .6, 24).box(5, 1.6, .6, .8, .1, .75))
 lx, ly = 9.2, 7.0
