@@ -39,7 +39,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), assistantApi(env)],
     // One pre-bundle pass for GSAP and its plugins, so they share one core.
-    optimizeDeps: { include: ['gsap', 'gsap/ScrollTrigger', 'lenis', 'react', 'react-dom', 'react-router-dom'] },
+    optimizeDeps: { include: ['gsap', 'gsap/ScrollTrigger', 'gsap/CustomEase', 'three', 'lenis', 'react', 'react-dom', 'react-router-dom'] },
     resolve: { dedupe: ['gsap', 'react', 'react-dom'] },
     build: {
       target: 'es2020',

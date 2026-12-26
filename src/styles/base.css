@@ -1,6 +1,60 @@
-:root { --bg: #f0f0f0; --ink: #000; color-scheme: light; }
+/* Tokens. The why behind each is in docs/design-system.md */
+:root {
+  --bg: #f0f0f0; --white: #fff; --ink: #000; --ink-2: #6b6b6b; --line: #d0d0d0;
+  --lime: #c4f041; --lime-l: #e0f661; --coral: #fa8e66; --apricot: #f3bd77;
+  --sky: #bce6fa; --steel: #9ec3d5; --sage: #aac2aa;
+  --sans: 'Instrument Sans Variable', Arial, sans-serif;
+  --hand: 'Caveat Variable', cursive;
+  --ease: cubic-bezier(.84, 0, .16, 1); --out: cubic-bezier(.22, 1, .36, 1);
+  --gut: 2rem; --r: .95rem; --r-l: 2.8rem;
+  color-scheme: light;
+}
+/* everything scales with the window: 1rem = 16px at 1440 */
+html { font-size: clamp(13.4px, 1.1111vw, 25px); background: var(--bg); -webkit-text-size-adjust: 100%; }
+@media (max-width: 900px) { html { font-size: 16px; } :root { --gut: 1.25rem; } }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 500 20px/1.4 system-ui, sans-serif; }
-.soon { padding: 32px; }
-.soon h1 { font-size: clamp(44px, 5.6vw, 80px); line-height: 1; letter-spacing: -.04em; margin: 0 0 24px; max-width: 12ch; }
-.soon p { max-width: 44ch; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: clip; }
+html.is-locked { overflow: clip; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 1rem/1.4 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; font-weight: inherit; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+svg, canvas, img { display: block; }
+::selection { background: var(--lime); color: #000; }
+:focus-visible { outline: 2px solid #000; outline-offset: 4px; border-radius: 4px; }
+main:focus { outline: none; }
+
+.h1 { font: 600 clamp(2.7rem, 4.7rem, 11.5vw)/1 var(--sans); letter-spacing: -.045em; text-wrap: balance; }
+.h2 { font: 500 clamp(2.05rem, 3.45rem, 9vw)/1 var(--sans); letter-spacing: -.035em; }
+.lead { font: 500 1.35rem/1.36 var(--sans); letter-spacing: -.03em; }
+.hand { font: 700 1.55rem/1.1 var(--hand); }
+.wrap { padding-inline: var(--gut); }
+.skip { position: fixed; top: -4rem; left: 1rem; z-index: 200; background: #000; color: #fff; padding: .6rem 1rem; border-radius: 9px; }
+.skip:focus { top: 1rem; }
+
+/* split text: the box clips, the letter moves. Padding keeps descenders whole. */
+.wd { display: inline-block; white-space: pre; }
+.ch-box { display: inline-block; overflow: clip; overflow-clip-margin: 0; padding: .12em .05em .22em; margin: -.12em -.05em -.22em; }
+.ch { display: inline-block; will-change: transform; }
+.clip { overflow: clip; padding-block: .1em .2em; margin-block: -.1em -.2em; }
+.clip > * { display: inline-block; }
+
+/* grid lines and the black squares where they meet */
+.sq { position: absolute; width: 6px; height: 6px; margin: -3px; background: var(--ink); z-index: 1; }
+.ln-x, .ln-y { position: absolute; background: var(--line); }
+.ln-x { left: 0; right: 0; top: 0; height: 1px; }
+.ln-y { top: 0; bottom: 0; width: 1px; }
+
+.sq-list li { border-bottom: 1px solid var(--line); }
+.sq-list a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 0 .85rem 1.3rem; transition: padding .5s var(--out); }
+.sq-list a::before { content: ''; position: absolute; left: 0; width: .45rem; height: .45rem; background: currentColor; transition: rotate .5s var(--out), scale .5s var(--out); }
+.sq-list a[href]:hover { padding-left: 1.9rem; }
+.sq-list a[href]:hover::before { rotate: 135deg; scale: 1.5; }
+.sq-list span { color: var(--ink-2); }
+.sq-list svg { width: .7rem; }
+.ul { background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat; transition: background-size .5s var(--ease); }
+.ul:hover { background-size: 100% 1px; background-position: 0 100%; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
