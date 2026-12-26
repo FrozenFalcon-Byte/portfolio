@@ -34,33 +34,10 @@ function assistantApi(env) {
   };
 }
 
-/* The two Latin font files are needed by every page's first paint, but
- * the browser only discovers them after the CSS has downloaded and
- * parsed. Preloading them from the HTML starts both downloads at once,
- * so headings stop swapping fonts after they have already been laid out. */
-function preloadFonts() {
-  return {
-    name: 'preload-fonts',
-    apply: 'build',
-    transformIndexHtml: {
-      order: 'post',
-      handler(_html, ctx) {
-        return Object.keys(ctx.bundle || {})
-          .filter((f) => /(bricolage-grotesque-latin-standard|host-grotesk-latin-wght)-normal-[\w-]+\.woff2$/.test(f))
-          .map((f) => ({
-            tag: 'link',
-            attrs: { rel: 'preload', href: `/${f}`, as: 'font', type: 'font/woff2', crossorigin: '' },
-            injectTo: 'head',
-          }));
-      },
-    },
-  };
-}
-
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    plugins: [react(), assistantApi(env), preloadFonts()],
+    plugins: [react(), assistantApi(env)],
     // One pre-bundle pass for GSAP and its plugins, so they share one core.
     optimizeDeps: { include: ['gsap', 'gsap/ScrollTrigger', 'lenis', 'react', 'react-dom', 'react-router-dom'] },
     resolve: { dedupe: ['gsap', 'react', 'react-dom'] },
