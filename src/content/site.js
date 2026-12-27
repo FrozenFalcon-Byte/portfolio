@@ -107,17 +107,17 @@ export const EMERSON = {
   kicker: "Now · Emerson",
   title: "Built to answer",
   role: "PMO AI/ML Intern · Dec 2025 – now",
-  lead: "At Emerson’s PMO in Pune I build agent systems people use every day: a LangGraph command centre that replaced two drifting reporting codebases, and an S&OP agent that turns planners’ questions into validated SQL.",
+  lead: "At Emerson in Pune I build multi-agent systems on LangGraph: small agents with one job each, a validator that can send work back, and SQL that is checked before it runs.",
   systems: [
     {
-      name: "PMO Command Centre",
-      sub: "POR / PPR reporting",
-      text: "One LangGraph graph serves both reporting products. Extraction and SQL agents do one job each, a validator can send work back, and new reports plug in from config."
+      name: "Command Centre",
+      sub: "One configurable graph",
+      text: "One configurable LangGraph graph. Extraction and SQL agents do one job each, a validator can send work back, and new modules plug in from config."
     },
     {
-      name: "S&OP Agent",
-      sub: "Sales & Operations Planning",
-      text: "Plain-English planning questions become a typed intent, then SQL that is checked at the syntax-tree level before it runs, streamed back with forecasts from TimeGPT."
+      name: "Sales Agent",
+      sub: "Question to checked SQL",
+      text: "A plain-English question becomes a typed intent, then SQL that is checked at the syntax-tree level before it runs. The answer streams back, with forecasts from TimeGPT."
     }
   ],
   learnt: [
@@ -143,12 +143,12 @@ export const INDUSTRY = [
     role: "PMO AI/ML Intern",
     when: "Dec 2025 – now",
     where: "Pune",
-    lead: "Two agent systems inside the Project Management Office, both in daily use.",
+    lead: "Two multi-agent systems, and how they are put together.",
     points: [
-      "PMO Command Centre: rebuilt two drifting POR/PPR reporting codebases as one configurable LangGraph graph. Each module declares what it needs in config and the loader assembles the graph at runtime.",
+      "Command Centre: one configurable LangGraph graph. Each module declares what it needs in config and the loader assembles the graph at runtime.",
       "Dedicated Extraction and SQL agents on Azure OpenAI over Azure SQL, with a validator that can route bad results back for a retry inside the run.",
-      "S&OP Agent: guardrail, typed intent, planner, SQL generation, AST validation with sqlglot, then execution on Azure PostgreSQL. Answers stream to React over server-sent events.",
-      "Demand and resource forecasting on TimeGPT, benchmarked against SARIMA and SARIMAX baselines rather than adopted on faith."
+      "Sales Agent: guardrail, typed intent, planner, SQL generation, AST validation with sqlglot, then execution on Azure PostgreSQL. Answers stream to React over server-sent events.",
+      "Forecasting on TimeGPT, benchmarked against SARIMA and SARIMAX baselines rather than adopted on faith."
     ],
     stack: [
       "LangGraph",
@@ -415,11 +415,11 @@ export const PROJECTS = [
 
 export const RECORDS = [
   {
-    head: "Two agent systems, built inside Emerson’s PMO.",
+    head: "Two multi-agent systems, built at Emerson.",
     mark: "EM",
     org: "Emerson",
     role: "PMO AI/ML Intern · Dec 2025 – now",
-    body: "A PMO command centre that replaced two drifting reporting codebases with one LangGraph graph, and an S&OP agent that turns planners’ plain questions into validated SQL."
+    body: "A Command Centre that runs on one configurable LangGraph graph, and a Sales Agent that turns plain questions into validated SQL."
   },
   {
     head: "A published paper on knowing when a model doesn’t know.",
@@ -487,7 +487,7 @@ export const STORY = [
   {
     kicker: "Now",
     title: "Building agents at Emerson",
-    body: "At Emerson I build agent graphs for the PMO and S&OP teams: extraction, SQL and validation agents that retry inside the run instead of throwing, with config-loaded modules so new reports plug in without touching shared code."
+    body: "At Emerson I build agent graphs: extraction, SQL and validation agents that retry inside the run instead of throwing, with config-loaded modules so new ones plug in without touching shared code."
   },
   {
     kicker: "On the side",
@@ -619,7 +619,7 @@ export const FAQ = [
   },
   {
     q: "What do you build at Emerson?",
-    a: "Two agent systems: one for PMO reporting and one that answers S&OP planning questions with validated SQL."
+    a: "Two multi-agent systems on LangGraph: a Command Centre and a Sales Agent. I can tell you how they are built; what runs through them stays inside Emerson."
   },
   {
     q: "Can I see the code?",
@@ -636,7 +636,7 @@ export const ASK_AI = {
   text: "Open your assistant with my résumé and this site already in context, then ask it whatever you’d ask me."
 };
 
-export const AGENT_PROMPT = "I'm looking at Ajinkya Chavan's portfolio (https://ajinkya-chavan.vercel.app). Here is his context; use it to answer my questions about him, and be honest about what it does not cover.\n\nAjinkya Chavan, Pune, India. B.Tech CSE (AI & ML) at Vishwakarma Institute of Information Technology, 2023-2027, CGPA 9.55. Email: frozenfalcon8494@gmail.com. GitHub: github.com/FrozenFalcon-Byte. LinkedIn: linkedin.com/in/ajinkyachavan4829.\n\nExperience: PMO AI/ML Intern at Emerson (Dec 2025-now): built the PMO Command Centre (one LangGraph graph replacing two POR/PPR reporting codebases; extraction, SQL and validator agents with in-graph retries; config-loaded modules; Azure OpenAI, Azure SQL) and the S&OP Agent (natural language to AST-validated SQL on Azure PostgreSQL, streamed over SSE, TimeGPT forecasts benchmarked against SARIMA). Industry project with TCS (Feb-May 2026): LLM Fine-Tuning Web Studio, a FastAPI + PyTorch + Hugging Face PEFT/LoRA platform with dataset validation, live SSE training progress, a chat playground, ROUGE-L/BERTScore evaluation, and export to adapters, merged models, GGUF (llama.cpp) or the Hugging Face Hub. Full-stack developer for SimpleSight Solutions (business billing platform: RBAC tenant isolation, Postgres analytics, PDF invoices). Tech Lead, AIMSS club (2024-2026). Co-author, IEEE ICICIS 2026 paper on intrinsic uncertainty modelling for pre-output truthfulness control in LLMs.\n\nProjects: Swarm (four A2A agents triage, fix, test and review flaky tests; sandboxed Docker; humans merge; also an MCP server). FinMCP (personal finance platform whose business logic is an MCP server with 34 tools; Postgres row-level security; elicitation and sampling). Trailhead (onboards you to any GitHub repo with cited answers, reading tours and good first issues). Also a construction-risk RAG predictor, an image processor and a CNN scene classifier.\n\nSkills: Python, TypeScript, SQL, LangGraph, LangChain, RAG, MCP, A2A, Azure OpenAI, FastAPI, React, PostgreSQL, Supabase, Docker, Azure, Vercel. Anthropic Academy badges: Claude 101, Claude Code 101, Intro to MCP, MCP Advanced.\n\nStart by giving me a two-line summary of who he is and what he'd be good at.";
+export const AGENT_PROMPT = "I'm looking at Ajinkya Chavan's portfolio (https://ajinkya-chavan.vercel.app). Here is his context; use it to answer my questions about him, and be honest about what it does not cover.\n\nAjinkya Chavan, Pune, India. B.Tech CSE (AI & ML) at Vishwakarma Institute of Information Technology, 2023-2027, CGPA 9.55. Email: frozenfalcon8494@gmail.com. GitHub: github.com/FrozenFalcon-Byte. LinkedIn: linkedin.com/in/ajinkyachavan4829.\n\nExperience: PMO AI/ML Intern at Emerson (Dec 2025-now): built the Command Centre (one configurable LangGraph graph; extraction, SQL and validator agents with in-graph retries; config-loaded modules; Azure OpenAI, Azure SQL) and the Sales Agent (natural language to AST-validated SQL on Azure PostgreSQL, streamed over SSE, TimeGPT forecasts benchmarked against SARIMA). Industry project with TCS (Feb-May 2026): LLM Fine-Tuning Web Studio, a FastAPI + PyTorch + Hugging Face PEFT/LoRA platform with dataset validation, live SSE training progress, a chat playground, ROUGE-L/BERTScore evaluation, and export to adapters, merged models, GGUF (llama.cpp) or the Hugging Face Hub. Full-stack developer for SimpleSight Solutions (business billing platform: RBAC tenant isolation, Postgres analytics, PDF invoices). Tech Lead, AIMSS club (2024-2026). Co-author, IEEE ICICIS 2026 paper on intrinsic uncertainty modelling for pre-output truthfulness control in LLMs.\n\nProjects: Swarm (four A2A agents triage, fix, test and review flaky tests; sandboxed Docker; humans merge; also an MCP server). FinMCP (personal finance platform whose business logic is an MCP server with 34 tools; Postgres row-level security; elicitation and sampling). Trailhead (onboards you to any GitHub repo with cited answers, reading tours and good first issues). Also a construction-risk RAG predictor, an image processor and a CNN scene classifier.\n\nSkills: Python, TypeScript, SQL, LangGraph, LangChain, RAG, MCP, A2A, Azure OpenAI, FastAPI, React, PostgreSQL, Supabase, Docker, Azure, Vercel. Anthropic Academy badges: Claude 101, Claude Code 101, Intro to MCP, MCP Advanced.\n\nStart by giving me a two-line summary of who he is and what he'd be good at.";
 
 export const CONTACT = {
   title: "Let’s talk",
