@@ -2,6 +2,7 @@ import Building from '../home/Building';
 import Teaser from '../work/Teaser';
 import HowIWork from '../sections/HowIWork';
 import Skills from '../sections/Skills';
+import Ask from '../sections/Ask';
 import '../styles/home.css';
 
 export default function Home() {
@@ -12,6 +13,7 @@ export default function Home() {
       <Teaser />
       <HowIWork />
       <Skills />
+      <Ask />
     </>
   );
 }

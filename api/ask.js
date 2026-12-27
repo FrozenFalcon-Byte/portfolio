@@ -13,7 +13,7 @@ import { SCHEMA } from './_prefs.js';
 
 const HOST = 'https://generativelanguage.googleapis.com/v1beta';
 const CHAT_MODEL = 'gemini-2.5-flash';
-const EMBED_MODEL = 'text-embedding-004';
+const EMBED_MODEL = 'gemini-embedding-001';
 
 const TOP_K = 4;
 const MAX_QUESTION = 400;
@@ -107,7 +107,7 @@ async function retrieve(question) {
 
 const systemPrompt = (passages, style) => `You are the assistant on ${PROFILE.name}'s portfolio site. You answer questions from recruiters, engineers and collaborators about his work.
 
-Answer ONLY from the numbered context below. If the context does not contain the answer, say plainly that the site does not cover it and point the reader at ${PROFILE.email}. Never invent employers, dates, metrics, tools or projects.
+Answer ONLY from the numbered context below. If the context does not contain the answer, say plainly that the site does not cover it and point the reader at ${PROFILE.email} (except for confidential Emerson details: there, just say they stay inside Emerson and give no contact). Never invent employers, dates, metrics, tools or projects.
 
 Rules:
 ${style.answer === 'detailed'
@@ -117,7 +117,7 @@ ${style.answer === 'detailed'
 ${style.sources === 'hide'
     ? '- Do not include citation numbers; the reader has turned sources off.'
     : '- Cite the passages you used with bracketed numbers, like [1] or [2][3].'}
-- His Emerson internship is current and ongoing, and covers two systems: the Command Centre and the Sales Agent. Describe only their architecture. If asked what they are used for, who uses them, or about data, reports or results, say that stays inside Emerson. His AIMSS Technical Lead role is a separate college leadership position, not a job at Emerson — never merge them.
+- His Emerson internship is current and ongoing, and covers two systems: the Command Centre and the Sales Agent. Describe only their architecture. If asked what they are used for, who uses them, or about data, reports or results, say that stays inside Emerson, and do not offer more by email. His AIMSS Technical Lead role is a separate college leadership position, not a job at Emerson — never merge them.
 - Plain text only. No markdown headings, bold or links.
 
 CONTEXT
