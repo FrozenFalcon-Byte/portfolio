@@ -382,7 +382,8 @@ export function createBuilding(canvas, options = {}) {
   };
   const pal = Object.fromEntries(Object.entries({ ...PALETTE, ...opt.palette }).map(([k, v]) => [k, raw(v)]));
 
-  const renderer = new WebGLRenderer({ canvas, antialias: true, stencil: true, alpha: opt.transparent, powerPreference: 'high-performance' });
+  // Lines, floors and tiles smooth their own edges, so on a sharp screen multisampling only costs time (two thirds of a frame).
+  const renderer = new WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 1.5, stencil: true, alpha: opt.transparent, powerPreference: 'high-performance' });
   renderer.sortObjects = true;
   renderer.setClearColor(new Color(({ ...PALETTE, ...opt.palette }).background), opt.transparent ? 0 : 1);
   const scene = new Scene();
@@ -413,6 +414,7 @@ export function createBuilding(canvas, options = {}) {
     fly: null, focus: null, hover: null, tapUntil: 0,
     pointer: null, par: new Vector2(), parT: new Vector2(), pick: false, frame: 0,
     reduced: false,
+    sharp: 1, late: 0, seen: 0,
     intro: 1, enter: 1, window: null, clock: 0, lift: 0,
   };
   let info = null, keys = null, wordBox = null, tiles = [], flatKey = null, liftKey = null;
@@ -892,9 +894,23 @@ export function createBuilding(canvas, options = {}) {
     return busy;
   }
 
+  /* If frames keep coming late, draw fewer pixels: smooth matters more than sharp here.
+     One slow moment does not count, and it never goes below one pixel per CSS pixel. */
+  function pace(ms) {
+    if (ms > 250) return;                    // the tab was asleep
+    S.seen++;
+    if (ms > 24) S.late++;
+    if (S.seen < 45) return;
+    const slow = S.late > 14;
+    S.seen = S.late = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, opt.maxDpr);
+    if (slow && dpr * S.sharp > 1) { S.sharp = Math.max(1 / dpr, S.sharp * 0.78); resize(); }
+  }
+
   function loop(now) {
     S.raf = 0;
     if (S.dead || !S.active || !S.ready || !S.w) return;
+    if (S.last) pace(now - S.last);
     const dt = S.last ? Math.min(0.05, (now - S.last) / 1000) : 1 / 60;
     S.last = now;
     const busy = step(dt);
@@ -962,7 +978,7 @@ export function createBuilding(canvas, options = {}) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h || S.dead) return;
     S.w = w; S.h = h;
-    const dpr = Math.min(window.devicePixelRatio || 1, opt.maxDpr);
+    const dpr = Math.min(window.devicePixelRatio || 1, opt.maxDpr) * S.sharp;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     U.uRes.value.set(w * dpr, h * dpr);
@@ -1100,7 +1116,7 @@ export function createBuilding(canvas, options = {}) {
       rooms = [];
     },
     /** For tests. */
-    get stats() { return { ...renderer.info.render, ...renderer.info.memory, running: !!S.raf, progress: S.p, focus: S.focus, hover: S.hover, pose: current }; },
+    get stats() { return { sharp: S.sharp, ...renderer.info.render, ...renderer.info.memory, running: !!S.raf, progress: S.p, focus: S.focus, hover: S.hover, pose: current }; },
   };
   return api;
 }
