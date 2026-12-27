@@ -106,7 +106,7 @@ export const ROOMS = [
 export const EMERSON = {
   kicker: "Now · Emerson",
   title: "Built to answer",
-  role: "PMO AI/ML Intern · Dec 2025 – now",
+  role: "AI/ML Intern · Dec 2025 – now",
   lead: "At Emerson in Pune I build multi-agent systems on LangGraph: small agents with one job each, a validator that can send work back, and SQL that is checked before it runs.",
   systems: [
     {
@@ -140,7 +140,7 @@ export const INDUSTRY = [
   {
     id: "emerson",
     org: "Emerson",
-    role: "PMO AI/ML Intern",
+    role: "AI/ML Intern",
     when: "Dec 2025 – now",
     where: "Pune",
     lead: "Two multi-agent systems, and how they are put together.",
@@ -418,7 +418,7 @@ export const RECORDS = [
     head: "Two multi-agent systems, built at Emerson.",
     mark: "EM",
     org: "Emerson",
-    role: "PMO AI/ML Intern · Dec 2025 – now",
+    role: "AI/ML Intern · Dec 2025 – now",
     body: "A Command Centre that runs on one configurable LangGraph graph, and a Sales Agent that turns plain questions into validated SQL."
   },
   {
@@ -469,7 +469,7 @@ export const ABOUT = {
     ],
     [
       "Now",
-      "PMO AI/ML Intern, Emerson"
+      "AI/ML Intern, Emerson"
     ],
     [
       "Looking for",
@@ -636,7 +636,7 @@ export const ASK_AI = {
   text: "Open your assistant with my résumé and this site already in context, then ask it whatever you’d ask me."
 };
 
-export const AGENT_PROMPT = "I'm looking at Ajinkya Chavan's portfolio (https://ajinkya-chavan.vercel.app). Here is his context; use it to answer my questions about him, and be honest about what it does not cover.\n\nAjinkya Chavan, Pune, India. B.Tech CSE (AI & ML) at Vishwakarma Institute of Information Technology, 2023-2027, CGPA 9.55. Email: frozenfalcon8494@gmail.com. GitHub: github.com/FrozenFalcon-Byte. LinkedIn: linkedin.com/in/ajinkyachavan4829.\n\nExperience: PMO AI/ML Intern at Emerson (Dec 2025-now): built the Command Centre (one configurable LangGraph graph; extraction, SQL and validator agents with in-graph retries; config-loaded modules; Azure OpenAI, Azure SQL) and the Sales Agent (natural language to AST-validated SQL on Azure PostgreSQL, streamed over SSE, TimeGPT forecasts benchmarked against SARIMA). Industry project with TCS (Feb-May 2026): LLM Fine-Tuning Web Studio, a FastAPI + PyTorch + Hugging Face PEFT/LoRA platform with dataset validation, live SSE training progress, a chat playground, ROUGE-L/BERTScore evaluation, and export to adapters, merged models, GGUF (llama.cpp) or the Hugging Face Hub. Full-stack developer for SimpleSight Solutions (business billing platform: RBAC tenant isolation, Postgres analytics, PDF invoices). Tech Lead, AIMSS club (2024-2026). Co-author, IEEE ICICIS 2026 paper on intrinsic uncertainty modelling for pre-output truthfulness control in LLMs.\n\nProjects: Swarm (four A2A agents triage, fix, test and review flaky tests; sandboxed Docker; humans merge; also an MCP server). FinMCP (personal finance platform whose business logic is an MCP server with 34 tools; Postgres row-level security; elicitation and sampling). Trailhead (onboards you to any GitHub repo with cited answers, reading tours and good first issues). Also a construction-risk RAG predictor, an image processor and a CNN scene classifier.\n\nSkills: Python, TypeScript, SQL, LangGraph, LangChain, RAG, MCP, A2A, Azure OpenAI, FastAPI, React, PostgreSQL, Supabase, Docker, Azure, Vercel. Anthropic Academy badges: Claude 101, Claude Code 101, Intro to MCP, MCP Advanced.\n\nStart by giving me a two-line summary of who he is and what he'd be good at.";
+export const AGENT_PROMPT = "I'm looking at Ajinkya Chavan's portfolio (https://ajinkya-chavan.vercel.app). Here is his context; use it to answer my questions about him, and be honest about what it does not cover.\n\nAjinkya Chavan, Pune, India. B.Tech CSE (AI & ML) at Vishwakarma Institute of Information Technology, 2023-2027, CGPA 9.55. Email: frozenfalcon8494@gmail.com. GitHub: github.com/FrozenFalcon-Byte. LinkedIn: linkedin.com/in/ajinkyachavan4829.\n\nExperience: AI/ML Intern at Emerson (Dec 2025-now): built the Command Centre (one configurable LangGraph graph; extraction, SQL and validator agents with in-graph retries; config-loaded modules; Azure OpenAI, Azure SQL) and the Sales Agent (natural language to AST-validated SQL on Azure PostgreSQL, streamed over SSE, TimeGPT forecasts benchmarked against SARIMA). Industry project with TCS (Feb-May 2026): LLM Fine-Tuning Web Studio, a FastAPI + PyTorch + Hugging Face PEFT/LoRA platform with dataset validation, live SSE training progress, a chat playground, ROUGE-L/BERTScore evaluation, and export to adapters, merged models, GGUF (llama.cpp) or the Hugging Face Hub. Full-stack developer for SimpleSight Solutions (business billing platform: RBAC tenant isolation, Postgres analytics, PDF invoices). Tech Lead, AIMSS club (2024-2026). Co-author, IEEE ICICIS 2026 paper on intrinsic uncertainty modelling for pre-output truthfulness control in LLMs.\n\nProjects: Swarm (four A2A agents triage, fix, test and review flaky tests; sandboxed Docker; humans merge; also an MCP server). FinMCP (personal finance platform whose business logic is an MCP server with 34 tools; Postgres row-level security; elicitation and sampling). Trailhead (onboards you to any GitHub repo with cited answers, reading tours and good first issues). Also a construction-risk RAG predictor, an image processor and a CNN scene classifier.\n\nSkills: Python, TypeScript, SQL, LangGraph, LangChain, RAG, MCP, A2A, Azure OpenAI, FastAPI, React, PostgreSQL, Supabase, Docker, Azure, Vercel. Anthropic Academy badges: Claude 101, Claude Code 101, Intro to MCP, MCP Advanced.\n\nStart by giving me a two-line summary of who he is and what he'd be good at.";
 
 export const CONTACT = {
   title: "Let’s talk",

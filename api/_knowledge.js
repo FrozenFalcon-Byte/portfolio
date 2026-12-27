@@ -20,13 +20,13 @@ export const CHUNKS = [
     id: 'intro',
     title: 'Who Ajinkya is',
     section: 'About',
-    text: `Ajinkya Chavan is an AI/ML engineering student and developer based in Pune, India. He builds production-grade generative AI systems — multi-agent LangGraph pipelines, retrieval-augmented generation, and MCP and A2A agent services — delivered as full-stack applications with FastAPI and React and deployed on Azure. He is studying B.Tech Computer Science and Engineering (AI/ML) at VIIT Pune with a CGPA of 9.55, is a co-author on an IEEE ICICIS 2026 paper, and is currently a PMO AI/ML intern at Emerson. He is open to further internships and collaboration, and can be reached at frozenfalcon8494@gmail.com.`,
+    text: `Ajinkya Chavan is an AI/ML engineering student and developer based in Pune, India. He builds production-grade generative AI systems — multi-agent LangGraph pipelines, retrieval-augmented generation, and MCP and A2A agent services — delivered as full-stack applications with FastAPI and React and deployed on Azure. He is studying B.Tech Computer Science and Engineering (AI/ML) at VIIT Pune with a CGPA of 9.55, is a co-author on an IEEE ICICIS 2026 paper, and is currently an AI/ML intern at Emerson. He is open to further internships and collaboration, and can be reached at frozenfalcon8494@gmail.com.`,
   },
   {
     id: 'emerson-role',
-    title: 'Emerson — PMO AI/ML Intern (December 2025 to present)',
+    title: 'Emerson — AI/ML Intern (December 2025 to present)',
     section: 'Experience',
-    text: `Ajinkya is currently interning at Emerson as a PMO AI/ML Intern. The internship started in December 2025 and is ongoing — this is his present role, not a past one. He has built two multi-agent systems there: the Command Centre, which runs on one configurable agent graph, and the Sales Agent, which turns natural-language questions into validated SQL. Both run on Azure and share the same agent conventions.`,
+    text: `Ajinkya is currently interning at Emerson as an AI/ML Intern. The internship started in December 2025 and is ongoing — this is his present role, not a past one. He has built two multi-agent systems there: the Command Centre, which runs on one configurable agent graph, and the Sales Agent, which turns natural-language questions into validated SQL. Both run on Azure and share the same agent conventions.`,
   },
   {
     id: 'emerson-command',
