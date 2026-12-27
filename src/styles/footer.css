@@ -1,0 +1,29 @@
+/* mosaic pieces, shared by any plain mosaic */
+.mz { position: relative; width: calc(var(--cell) * var(--w)); height: calc(var(--cell) * var(--h)); }
+.mz-t { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); background: var(--c); translate: var(--x) var(--y); border-radius: var(--rad); transition: translate .75s var(--ease) var(--d), border-radius .7s var(--ease) var(--d); }
+.mz-lime { --c: var(--lime); } .mz-pale { --c: var(--lime-l); } .mz-coral { --c: var(--coral); } .mz-apricot { --c: var(--apricot); }
+.mz-sky { --c: var(--sky); } .mz-steel { --c: var(--steel); } .mz-sage { --c: var(--sage); }
+
+.ft-stick { --cell: 7.5rem; height: 100vh; height: 100svh; min-height: 46rem; display: grid; place-items: center; overflow: clip; }
+.ft-card { z-index: 2; width: min(45rem, calc(100vw - 4 * var(--cell) - 2rem)); }
+.ft-top { min-height: 35rem; padding: 3rem 2rem; align-content: center; }
+.ft-side { position: absolute; bottom: 0; top: 0; width: calc(var(--cell) * 2); }
+.ft-side--a { left: 0; } .ft-side--b { right: 0; }
+/* grid lines, one per cell, counted from the bottom like the pieces */
+.ft-side::before { content: ''; position: absolute; inset: 0 -1px 0 0;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px var(--cell)), repeating-linear-gradient(0deg, transparent 0 calc(var(--cell) - 1px), var(--line) calc(var(--cell) - 1px) var(--cell)); }
+.ft-side .mz { position: absolute; bottom: 0; }
+.ft-side--a .mz { transform: translate3d(0, calc(var(--in, 0) * var(--cell) * -4), 0); }
+.ft-side--b .mz { transform: translate3d(0, calc(var(--in, 0) * var(--cell) * 4), 0); }
+
+/* narrow screens: one band of mosaic above the card and one below */
+@media (max-width: 900px) {
+  .ft-stick { --cell: 25vw; height: auto; min-height: 0; gap: 1.25rem; }
+  .ft-card { width: calc(100vw - 2 * var(--gut)); }
+  .ft-top { min-height: 27rem; }
+  .ft-side { position: relative; width: 100%; height: calc(var(--cell) * 2); overflow: clip; }
+  .ft-side .mz { left: 0; }
+  .ft-side--a .mz { transform: translate3d(calc(var(--in, 0) * var(--cell) * -1), 0, 0); }
+  .ft-side--b .mz { transform: translate3d(calc(var(--in, 0) * var(--cell) * 1), 0, 0); }
+  .ft-low { gap: .2rem 2rem; } .ft-low li a { display: inline-block; padding: .6rem 0; } .ft-low > span { padding: .6rem 0; }
+}

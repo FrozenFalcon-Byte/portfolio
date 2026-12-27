@@ -1,5 +1,7 @@
 import Building from '../home/Building';
 import Teaser from '../work/Teaser';
+import HowIWork from '../sections/HowIWork';
+import Skills from '../sections/Skills';
 import '../styles/home.css';
 
 export default function Home() {
@@ -8,6 +10,8 @@ export default function Home() {
       <Building />
       <div id="after" tabIndex={-1} />
       <Teaser />
+      <HowIWork />
+      <Skills />
     </>
   );
 }

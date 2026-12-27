@@ -2,7 +2,7 @@
 
 The source of truth for the site. Change this file in the same commit as any change to a token, a shared component or a motion rule.
 
-Look and motion follow loopsii.com. The loader's choreography and the work page follow quynh.moe, re-themed to match. We rebuild ideas and behaviour. We never copy their code, images, logos, fonts or characters.
+Look and motion follow loopsii.com. The work page follows quynh.moe, re-themed to match. We rebuild ideas and behaviour. We never copy their code, images, logos, fonts or characters.
 
 ## Rules
 1. Light only. Paper background, black type, flat colour. No gradients, no soft grey shadows.
@@ -67,7 +67,9 @@ Sentence case everywhere.
 |---|---|---|
 | Button | `components/Btn.jsx` | tilted oval and pill, colour wipe, letters swell |
 | Nav | `components/Nav.jsx` | full width at the top, small pill after 80px |
-| Curtain | `lib/curtain.js` | coloured by the page you are going to |
+| Curtain | `lib/curtain.js` | seven tall panels that rise in order, coloured by the page you are going to; every wait has a time limit |
 | Contact | `components/Contact.jsx` | open with `openContact()` |
 | Heading | `components/Title.jsx` | rises when the curtain opens |
-| Building | `three/building.js` | the name as seven rooms, one per item in `ROOMS` |
+| Building | `three/building.js` | the name as seven rooms, one per item in `ROOMS`; floor tiles move on a 2.7s beat, quieter around the room being read |
+| Loader | `components/Loader.jsx` | draws the name's plan with one line, then hands over to the hero; `blender/plan.mjs` makes the drawing |
+| Mosaic | `mosaic/` | flat tiles on a hairline grid, moving one slot per beat; used by Skills, the footer and the rule demos |
