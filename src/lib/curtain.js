@@ -1,82 +1,65 @@
-/* The curtain: two halves of flat colour whose edges are cut from the
-   site's tile shapes. It meets in the middle to hide a page change and
-   tears open from the middle to show the new page. */
+/* The curtain between pages: seven tall panels, one for each room of the name,
+   rise like its walls in the colour of the page you are going to. They keep
+   rising to uncover the new page. */
 import { gsap, reduced } from './motion';
 
-const SHAPES = ['flat', 'half', 'left', 'right', 'triL', 'triR', 'flat', 'leaf'];
+const PANELS = 7;
+const LAG = 0.055;                       // how far each panel trails its neighbour, in screens
+const ease = (t) => { const u = Math.min(1, Math.max(0, t)); return u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2; };
 
 export function createCurtain(canvas) {
   const ctx = canvas.getContext('2d');
-  const s = { p: 0, main: '#c4f041', accents: ['#e0f661'], cols: [] };
-  let W = 0, H = 0, cell = 0, dpr = 1;
+  // p: 0 clear, 1 covered, 2 clear again above the screen
+  const s = { p: 0, main: '#c4f041' };
+  let W = 0, H = 0, dpr = 1;
 
   const size = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    cell = W / (W < 700 ? 9 : 22);
     draw();
-  };
-
-  // each half gets its own cut: how far a column lags, its tip shape, its tip colour
-  const cut = () => {
-    const pick = (a) => a[(Math.random() * a.length) | 0];
-    s.cols = [0, 1].map(() => Array.from({ length: 24 }, () => ({
-      lag: Math.random() * 2.6, tip: pick(SHAPES), color: Math.random() < 0.34 ? pick(s.accents) : null,
-    })));
-  };
-
-  // a tip fills one cell below the column's end, drawn pointing down
-  const tip = (shape, c) => {
-    ctx.beginPath();
-    if (shape === 'half') ctx.ellipse(c / 2, 0, c / 2, c, 0, 0, Math.PI);
-    else if (shape === 'left') { ctx.moveTo(0, 0); ctx.lineTo(c, 0); ctx.arc(0, 0, c, 0, Math.PI / 2); }
-    else if (shape === 'right') { ctx.moveTo(c, 0); ctx.arc(c, 0, c, Math.PI / 2, Math.PI); }
-    else if (shape === 'triL') { ctx.moveTo(0, 0); ctx.lineTo(c, 0); ctx.lineTo(0, c); }
-    else if (shape === 'triR') { ctx.moveTo(0, 0); ctx.lineTo(c, 0); ctx.lineTo(c, c); }
-    else if (shape === 'leaf') { ctx.moveTo(0, 0); ctx.arc(0, c, c, -Math.PI / 2, 0); ctx.arc(c, 0, c, Math.PI / 2, Math.PI); }
-    else ctx.rect(0, 0, c, c);
-    ctx.closePath(); ctx.fill();
   };
 
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    canvas.style.visibility = s.p > 0 ? 'visible' : 'hidden';
-    if (s.p <= 0) return;
-    if (s.p >= 1) { ctx.fillStyle = s.main; ctx.fillRect(0, 0, W, H); return; }
-    const reach = H / 2 + cell * 4.2;
-    s.cols.forEach((cols, half) => {
-      ctx.save();
-      if (half) { ctx.translate(W, H); ctx.rotate(Math.PI); }
-      for (let i = 0; i * cell < W; i++) {
-        const c = cols[i % cols.length];
-        const end = s.p * reach - c.lag * cell;
-        if (end <= -cell) continue;
-        ctx.fillStyle = s.main;
-        if (end > 0) ctx.fillRect(i * cell - 0.5, -1, cell + 1, end + 1.5);
-        ctx.save(); ctx.translate(i * cell, end);
-        if (c.color) ctx.fillStyle = c.color;
-        tip(c.tip, cell);
-        ctx.restore();
-      }
-      ctx.restore();
-    });
+    const shown = s.p > 0 && s.p < 2;
+    canvas.style.visibility = shown ? 'visible' : 'hidden';
+    if (!shown) return;
+    const out = s.p > 1, t = out ? s.p - 1 : s.p, span = 1 - LAG * (PANELS - 1), w = W / PANELS;
+    ctx.lineWidth = 1.25; ctx.strokeStyle = '#141414';
+    for (let i = 0; i < PANELS; i++) {
+      const e = ease((t - i * LAG) / span);
+      const top = out ? -2 : H * (1 - e) - 2 * e, bottom = out ? H * (1 - e) - 2 * e : H + 2;
+      if (bottom - top < 1) continue;
+      ctx.fillStyle = s.main;
+      ctx.fillRect(i * w - 0.5, top, w + 1, bottom - top);
+      ctx.beginPath();
+      ctx.moveTo(i * w, bottom); ctx.lineTo(i * w, top); ctx.lineTo((i + 1) * w, top); ctx.lineTo((i + 1) * w, bottom);
+      if (out) ctx.closePath();
+      ctx.stroke();
+    }
   }
 
-  const to = (p, duration, ease) => new Promise((done) => {
+  const to = (p, duration) => new Promise((done) => {
     gsap.killTweensOf(s, 'p');
-    if (reduced()) { s.p = p; draw(); done(); return; }
-    gsap.to(s, { p, duration, ease, onUpdate: draw, onComplete: done, onInterrupt: done });
+    if (reduced()) { s.p = p % 2; draw(); done(); return; }
+    // the timer covers a tween that never finishes: a stalled ticker must not leave the page covered
+    const late = setTimeout(() => { if (document.hidden) return; gsap.killTweensOf(s, 'p'); s.p = p % 2; draw(); }, duration * 1000 + 2500);
+    const end = () => { clearTimeout(late); done(); };
+    gsap.to(s, { p, duration, ease: 'none', onUpdate: draw, onComplete: () => { s.p = p % 2; draw(); end(); }, onInterrupt: end });
   });
 
   size();
   window.addEventListener('resize', size);
   return {
-    paint(main, accents) { s.main = main; s.accents = accents; },
-    close(duration = 0.7) { if (s.p <= 0) cut(); return to(1, duration, 'loop'); },
-    open(duration = 1) { cut(); if (s.p >= 1) s.p = 0.9999; return to(0, duration, 'loop'); },
-    fill() { s.p = 1; draw(); },
+    paint(main) { s.main = main; },
+    /* From clear, or back down if it was still leaving. */
+    close(duration = 0.62) {
+      if (s.p > 1) { const at = 2 - s.p; return to(1, duration * (1 - at) + 0.05); }
+      return to(1, duration);
+    },
+    open(duration = 0.62) { if (s.p < 1) s.p = Math.max(s.p, 0.999); return to(2, duration); },
     destroy() { gsap.killTweensOf(s); window.removeEventListener('resize', size); },
   };
 }

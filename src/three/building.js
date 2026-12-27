@@ -8,9 +8,9 @@
  * Rooms are numbered 1 to 7 everywhere in this API. */
 
 import {
-  BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedBufferAttribute, InstancedBufferGeometry,
+  AlwaysStencilFunc, BufferAttribute, BufferGeometry, Color, DoubleSide, EqualStencilFunc, Group, InstancedBufferAttribute, InstancedBufferGeometry,
   LinearSRGBColorSpace, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, Raycaster, Scene,
-  ShaderMaterial, Vector2, Vector3, WebGLRenderer,
+  ReplaceStencilOp, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer,
 } from 'three';
 
 export const PALETTE = {
@@ -24,12 +24,90 @@ export const PALETTE = {
   sage: '#A9C1AA',
 };
 
+/* The floors. Every room has slots, a few tiles, and a loop of positions.
+   On each beat its tiles slide to a free slot, turn or change shape; the beat
+   reaches the rooms one after another, so a wave runs through the word.
+   Tiles are cut to the room by the stencil buffer.
+
+   slots: [x, z, size]. loop: the slot of each tile, step by step.
+   shapes: s square, c disc, l and k leaves, u d domes, and quarters named after
+   their solid corner (1 top left, 2 top right, 3 bottom right, 4 bottom left). */
+const bowl = (x) => [[x + 0.4, -10.1, 5.1], [x + 5.5, -10.1, 5.1], [x + 5.5, -5, 5.1], [x + 0.4, -5, 5.1]];
+const FLOORS = {
+  1: {
+    slots: bowl(0), colors: ['lime', 'coral', 'lime'],
+    loop: [[0, 1, 2], [3, 1, 2], [3, 0, 2], [3, 0, 1], [2, 0, 1], [2, 3, 1], [2, 3, 0], [1, 3, 0], [1, 2, 0], [1, 2, 3], [0, 2, 3], [0, 1, 3]],
+    shapes: ['31s3l2', '4s4kc4', '1l1s14'],
+  },
+  2: {
+    slots: [[12.7, -9.7, 3.6], [12.7, -6.1, 3.6], [12.7, -2.5, 3.6], [12.5, 1.3, 4.1], [8.9, 1.6, 3.8], [12.47, -15.83, 4.06]],
+    colors: ['sky', 'lime', 'sky', 'sky'],
+    loop: [[0, 2, 3, 5], [0, 1, 3, 5], [0, 1, 4, 5], [0, 1, 4, 5], [0, 2, 4, 5], [0, 2, 3, 5]],
+    shapes: ['s4su13', 'c4l2sc', '1s1ss1', 'cl1ck3'],
+  },
+  3: {
+    slots: [[18.4, -9.7, 3.6], [18.4, -6.5, 3.4], [18.4, -3.4, 3.5], [18.17, -15.83, 4.06]],
+    colors: ['coral', 'amber', 'amber'],
+    loop: [[0, 2, 3], [1, 2, 3], [1, 0, 3], [1, 0, 3], [2, 0, 3], [2, 1, 3], [0, 1, 3], [0, 2, 3]],
+    shapes: ['s2lsu4', '1cs3cs', 'c3kc1l'],
+  },
+  4: {
+    slots: [[23.9, -3.5, 3.3], [23.9, -6.8, 3.3], [23.9, -9.8, 3.4], [27.2, -9.8, 3.6], [30.8, -9.8, 3.8], [31.1, -6.3, 3.4], [31.1, -3.3, 3.4]],
+    colors: ['paleLime', 'sky', 'coral', 'paleLime'],
+    loop: [[0, 2, 4, 6], [1, 2, 4, 6], [1, 3, 4, 6], [1, 3, 5, 6], [1, 3, 5, 6], [1, 2, 5, 6], [0, 2, 5, 6], [0, 2, 4, 6]],
+    shapes: ['s2ulsd', '3s3cs3', '4c4s4l', 'us1ss2'],
+  },
+  5: {
+    slots: [[36.3, -14.2, 3.6], [36.3, -10.6, 3.6], [36.3, -7, 3.6], [36.3, -3.5, 3.6], [39.9, -7, 3.6], [42.7, -9.9, 4.2], [42.9, -4.2, 4.3]],
+    colors: ['amber', 'lime', 'amber', 'coral'],
+    loop: [[0, 2, 5, 6], [1, 2, 5, 6], [1, 3, 5, 6], [1, 3, 4, 6], [1, 3, 4, 6], [0, 3, 4, 6], [0, 3, 5, 6], [0, 2, 5, 6]],
+    shapes: ['su1s3d', 'c4s2cl', '2s2ls2', '1s14s1'],
+  },
+  6: {
+    slots: [[49.4, -9.8, 3.6], [49.4, -6.3, 3.6], [50.4, -3.9, 3.9], [54.3, -3.8, 3.8], [56.7, -7.6, 3.5], [56.7, -2.4, 3.7], [56.1, 1.3, 4.1], [52.0, 1.6, 4]],
+    colors: ['sage', 'lime', 'sky', 'sage'],
+    loop: [[0, 2, 5, 7], [0, 3, 5, 7], [1, 3, 5, 7], [1, 3, 5, 6], [1, 3, 4, 6], [0, 3, 4, 6], [0, 2, 4, 6], [0, 2, 5, 7]],
+    shapes: ['s1usl4', '2c2s2l', 'sl4scu', 's1ds1s'],
+  },
+  7: {
+    slots: bowl(61.5), colors: ['coral', 'sky', 'coral'],
+    loop: [[1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 1, 2], [3, 1, 2], [3, 0, 2], [3, 0, 1], [2, 0, 1], [2, 3, 1], [2, 3, 0], [1, 3, 0], [1, 2, 0]],
+    shapes: ['4s4k3s', '1c1s1l', '2l2s24'],
+  },
+};
+const BEAT = 2.7, MOVE = 0.95, WAVE = 0.36;   // seconds: between beats, one move, room to room
+
+/* Tiles that belong to no room carry work between them: they start by the first
+   a, run along the grid below the word, go in at a doorway and out in another
+   colour, and are delivered in the last a. The space above the word is for text,
+   so they never go there. [x, z, size, inside] */
+const visit = (x, z) => [[x, 8, 3.4], [x, 3, 1.3], [x, z, 1.3, 1], [x, 3, 1.3]];
+const ROUTE = [
+  [-3, 8, 0], ...visit(5, -1.7), [12, 8, 3.4], ...visit(20.2, -1.7), [26, 8, 3.4], ...visit(32.8, -1.7), [38, 8, 3.4],
+  ...visit(45.4, -1.6), [56, 9, 3.4], [65.5, 8, 3.4], [65.5, 3, 1.3], [65.5, -1.7, 1.3, 1], [65.5, -1.7, 0],
+];
+const STEP = 1.15;                        // seconds from one point to the next
+const CARRY = ['coral', 'lime', 'sky', 'amber', 'paleLime'];
+const CARRIERS = 4;
+
+// corner radii, clockwise from top left; every shape is a square with rounded corners
+const SHAPES = {
+  s: [0, 0, 0, 0], c: [0.5, 0.5, 0.5, 0.5], l: [1, 0, 1, 0], k: [0, 1, 0, 1], u: [0.5, 0.5, 0, 0], d: [0, 0, 0.5, 0.5],
+  1: [0, 0, 1, 0], 2: [0, 0, 0, 1], 3: [1, 0, 0, 0], 4: [0, 1, 0, 0],
+};
+/* The door each room's tiles come in by: outside, then inside. */
+const DOORS = {
+  1: [[5, 3.4], [5, -1.4]], 2: [[6.4, 3.6], [10.4, 3.6]], 3: [[20.2, 3.4], [20.2, -1.6]], 4: [[32.8, 3.4], [32.8, -1.6]],
+  5: [[45.4, 3.4], [45.4, -1.5]], 6: [[48.6, 3.6], [53, 3.6]], 7: [[65.5, 3.4], [65.5, -1.4]],
+};
+
 /* Where setProgress reaches each view: overview, rooms 1 to 7, plan. */
 export const STOPS = [0, 0.13, 0.245, 0.36, 0.475, 0.59, 0.705, 0.82, 1];
 
 const DOT_COLOR = { 2: 'sky', 3: 'amber' };
 const FOV = 24;
 const LINE = 1.25;                       // CSS px
+export const FLAT = 0.34;                // setDraw value where the plan is drawn and flat
 const CREASE = Math.cos(33 * Math.PI / 180);
 const RAD = Math.PI / 180;
 
@@ -38,6 +116,17 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
 const outCubic = (t) => 1 - (1 - t) ** 3;
 const inOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const outBack = (t) => Math.max(0, 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2);
+/* The site's `loop` easing, cubic-bezier(.84, 0, .16, 1). */
+const travel = (t) => {
+  if (t <= 0 || t >= 1) return clamp(t);
+  let u = t;
+  for (let i = 0; i < 5; i++) {
+    const v = 1 - u, x = 3 * v * v * u * 0.84 + 3 * v * u * u * 0.16 + u ** 3 - t;
+    u = clamp(u - x / Math.max(0.05, 3 * v * v * 0.84 + 6 * v * u * -0.68 + 3 * u * u * 0.84), 0, 1);
+  }
+  return u * u * (3 - 2 * u);
+};
 const span = (v, a, b) => clamp((v - a) / (b - a));
 const raw = (c) => new Color().setStyle(c, LinearSRGBColorSpace);   // keep sRGB values as written
 
@@ -202,6 +291,24 @@ void main() {
   if (uRadius <= 0. || a <= 0.) discard;
   gl_FragColor = vec4(uColor, a);
 }`;
+const TILE_VERT = `varying vec2 vQ; uniform vec4 uAt; uniform float uTurn;
+void main() {
+  vQ = position.xz;
+  vec2 p = (position.xz - .5) * uAt.z; float c = cos(uTurn), s = sin(uTurn);
+  gl_Position = projectionMatrix * viewMatrix * vec4(uAt.x + p.x * c - p.y * s, uAt.w, uAt.y + p.x * s + p.y * c, 1.);
+}`;
+const TILE_FRAG = /* glsl */`
+uniform vec3 uColor; uniform vec4 uRound;
+varying vec2 vQ;
+float corner(vec2 q, float r) { return q.x < r && q.y < r ? r - length(r - q) : 1.; }
+void main() {
+  vec2 q = vQ, i = 1. - vQ;
+  float d = min(min(q.x, i.x), min(q.y, i.y));
+  d = min(d, min(min(corner(q, uRound.x), corner(vec2(i.x, q.y), uRound.y)), min(corner(i, uRound.z), corner(vec2(q.x, i.y), uRound.w))));
+  float a = clamp(d / max(length(fwidth(vQ)) * .7071, 1e-5) + .5, 0., 1.);
+  if (a < .004) discard;
+  gl_FragColor = vec4(uColor, a);
+}`;
 const GRID_FRAG = /* glsl */`
 uniform vec3 uInk; uniform vec2 uHalf, uMid; uniform float uPx, uAlpha;
 varying vec2 vP;
@@ -263,15 +370,19 @@ export function createBuilding(canvas, options = {}) {
     progress: 0,
     smoothing: 0.11,          // seconds the camera trails setProgress; 0 locks it to the scroll
     autoFill: true,           // rooms fill as setProgress passes them
+    tiles: true,              // moving shapes on the floors, and the furniture going about its work
+    lowWalls: 1,              // wall height of rooms the camera is not in, 0 to 1
     interactive: true,
     parallax: 1,
-    insets: null,             // { top, right, bottom, left } in CSS px kept clear of the model
+    insets: null,             // { top, right, bottom, left } in CSS px kept clear of the model,
+                              // or one of those for each of { overview, room, plan }
+    planAzimuth: null,        // turn of the plan view; by default it lies on its side on phones
     maxDpr: 2,
     ...options,
   };
   const pal = Object.fromEntries(Object.entries({ ...PALETTE, ...opt.palette }).map(([k, v]) => [k, raw(v)]));
 
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: opt.transparent, powerPreference: 'high-performance' });
+  const renderer = new WebGLRenderer({ canvas, antialias: true, stencil: true, alpha: opt.transparent, powerPreference: 'high-performance' });
   renderer.sortObjects = true;
   renderer.setClearColor(new Color(({ ...PALETTE, ...opt.palette }).background), opt.transparent ? 0 : 1);
   const scene = new Scene();
@@ -282,7 +393,7 @@ export function createBuilding(canvas, options = {}) {
   const U = {
     uRes: { value: new Vector2(1, 1) }, uWidth: { value: LINE }, uPull: { value: 0.999 },
     uInk: { value: pal.ink }, uBg: { value: pal.background }, uPx: { value: 1 },
-    solid: { value: 1 }, props: { value: 1 },
+    solid: { value: 1 }, props: { value: 1 }, grid: { value: opt.grid },
   };
   const disposables = [];
   const keep = (x) => { disposables.push(x); return x; };
@@ -302,8 +413,9 @@ export function createBuilding(canvas, options = {}) {
     fly: null, focus: null, hover: null, tapUntil: 0,
     pointer: null, par: new Vector2(), parT: new Vector2(), pick: false, frame: 0,
     reduced: false,
+    intro: 1, enter: 1, window: null, clock: 0,
   };
-  let info = null, keys = null, wordBox = null;
+  let info = null, keys = null, wordBox = null, tiles = [], flatKey = null;
   let rooms = [];                          // rooms[1..7]
   const hoverFns = new Set(), pickFns = new Set(), frameFns = new Set();
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -357,7 +469,7 @@ export function createBuilding(canvas, options = {}) {
     const ground = new Mesh(keep(new PlaneGeometry(200, 140)), keep(new ShaderMaterial({
       vertexShader: WORLD_VERT, fragmentShader: GRID_FRAG, transparent: true, depthWrite: false,
       uniforms: {
-        uInk: U.uInk, uPx: U.uPx, uAlpha: { value: opt.grid }, uMid: { value: mid },
+        uInk: U.uInk, uPx: U.uPx, uAlpha: U.grid, uMid: { value: mid },
         uHalf: { value: new Vector2((b.max[0] - b.min[0]) / 2 - 2, (b.max[2] - b.min[2]) / 2 - 2) },
       },
     })));
@@ -380,7 +492,7 @@ export function createBuilding(canvas, options = {}) {
         const g = merged(list);
         const face = new Mesh(g, faceMat);
         group.add(face);
-        if (group === shellG) { face.userData.room = r.index; pickable.push(face); }
+        if (group === shellG) { face.userData.room = r.index; pickable.push(face); shellG.userData.face = face; }
         addLines(group, g, mat, chain);
       }
       const floors = p.floor.map(({ m, dot }) => {
@@ -396,6 +508,15 @@ export function createBuilding(canvas, options = {}) {
         f.renderOrder = -1;
         f.userData.room = r.index;
         scene.add(f);
+        if (opt.tiles) {
+          // the same floor, unseen, marks out where this room's tiles may show
+          const mark = new Mesh(g, keep(new ShaderMaterial({
+            vertexShader: FACE_VERT, fragmentShader: FACE_FRAG, uniforms: { uBg: U.uBg }, side: DoubleSide,
+            colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: r.index, stencilFunc: AlwaysStencilFunc, stencilZPass: ReplaceStencilOp,
+          })));
+          mark.renderOrder = -3; mark.raycast = () => {};
+          scene.add(mark);
+        }
         pickable.push(f);
         return { mat, min, max, home: from.clone(), mesh: f };
       });
@@ -407,7 +528,7 @@ export function createBuilding(canvas, options = {}) {
         o.add(new Mesh(g, faceMat));
         addLines(o, g, propLine, false);
         propG.add(o);
-        return { o, rest, run: MOTION[kind], n: +n || 1 };
+        return { o, rest, run: MOTION[kind], n: +n || 1, table: kind === 'message' || kind === 'solid' };
       });
       rooms[r.index] = {
         info: r, shellG, propG, uDraw, floors, movers, pickable,
@@ -415,25 +536,154 @@ export function createBuilding(canvas, options = {}) {
         fill: 0, manual: 0, lit: 0, clock: 0,
       };
     }
+    if (opt.tiles) {
+      const quad = keep(new BufferGeometry());
+      quad.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1]), 3));
+      quad.setIndex([0, 2, 1, 0, 3, 2]);
+      const tile = (room, n, color) => {
+        const u = { uAt: { value: new Vector4() }, uTurn: { value: 0 }, uRound: { value: new Vector4() }, uColor: { value: pal[color].clone() } };
+        const mat = keep(new ShaderMaterial({
+          vertexShader: TILE_VERT, fragmentShader: TILE_FRAG, transparent: true, depthWrite: false, side: DoubleSide, uniforms: u,
+          stencilWrite: false, stencilRef: room, stencilFunc: EqualStencilFunc,
+        }));
+        const mesh = new Mesh(quad, mat);
+        mesh.frustumCulled = false; mesh.renderOrder = room ? -0.5 : -0.4; mesh.raycast = () => {};
+        scene.add(mesh);
+        tiles.push({ room, n, u, mat, mesh, shy: 0, v: 0, p: { x: 0, z: 0, s: 1, turn: 0, round: [0, 0, 0, 0] } });
+      };
+      tiles = [];
+      for (const [room, f] of Object.entries(FLOORS)) {
+        f.colors.forEach((c, n) => tile(+room, n, c));
+        rooms[room].step = 0; rooms[room].at = 1e3;
+      }
+      for (let n = 0; n < CARRIERS; n++) tile(0, n, CARRY[n]);
+    }
     applyDraw();
     for (const r of rooms.slice(1)) poseMovers(r);
   }
 
   function poseMovers(r) {
     const k = smooth(r.lit), t = S.reduced ? 0.7 : r.clock;
-    for (const m of r.movers) m.run?.(m.o, m.rest, t, k, m.n);
+    // the message has to reach its places on the table even at half pace
+    for (const m of r.movers) m.run?.(m.o, m.rest, t, m.table ? clamp(k * 2.2) : k, m.n);
+  }
+
+  /* ---------------- tiles ---------------- */
+
+  const ROUTE_TIME = (ROUTE.length - 1) * STEP;
+  const VISITS = ROUTE.map((q, i) => ROUTE.slice(0, i).filter((o) => o[3]).length);
+  /** Where a tile is in its dance at time t, before the opening or the pointer have their say. */
+  function place(o, t) {
+    const p = o.p;
+    if (!o.room) {
+      const u = ((t / ROUTE_TIME + o.n / CARRIERS + 0.1) % 1) * (ROUTE.length - 1), i = Math.floor(u);
+      const a = ROUTE[i], b = ROUTE[i + 1];
+      const e = travel(clamp((u - i) * 1.22));          // a short rest at every point
+      p.x = mix(a[0], b[0], e); p.z = mix(a[1], b[1], e); p.s = mix(a[2], b[2], e) * (1 - span(current?.el ?? 0, 72, 86)); p.turn = 0;   // off the plan, where the names are
+      const n = VISITS[i], inside = a[3] ? e : 0;       // changes hands indoors
+      o.u.uColor.value.copy(pal[CARRY[(o.n + n) % CARRY.length]]);
+      if (inside > 0.5) o.u.uColor.value.copy(pal[CARRY[(o.n + n + 1) % CARRY.length]]);
+      if (a[3]) p.s *= 1 - 0.85 * Math.sin(Math.PI * clamp(inside));     // the colour changes while it is smallest
+      const q = SHAPES[['c', 's', 'l', '1'][o.n]], g = clamp((3.4 - mix(a[2], b[2], e)) / 2);
+      for (let k = 0; k < 4; k++) p.round[k] = mix(q[k], 0.5, g);
+      return;
+    }
+    const f = FLOORS[o.room], r = rooms[o.room], L = f.loop.length, sh = f.shapes[o.n];
+    const k = r.step, prev = f.loop[(k + L - 1) % L], next = f.loop[k % L];
+    const e = travel(clamp((r.at - o.n * 0.13) / MOVE));
+    const a = f.slots[prev[o.n]], b = f.slots[next[o.n]];
+    p.x = mix(a[0] + a[2] / 2, b[0] + b[2] / 2, e); p.z = mix(a[1] + a[2] / 2, b[1] + b[2] / 2, e); p.s = mix(a[2], b[2], e);
+    const from = SHAPES[sh[(k + sh.length - 1) % sh.length]], to = SHAPES[sh[k % sh.length]];
+    // a tile that keeps its slot turns a quarter as it changes
+    const spin = prev[o.n] === next[o.n] && (k + o.n) % 2 === 0;
+    p.turn = spin ? (e - 1) * Math.PI / 2 : 0;
+    for (let i = 0; i < 4; i++) p.round[i] = mix(spin ? from[(i + 1) % 4] : from[i], to[i], e);
+    if (a !== b) p.s *= 1 - 0.1 * Math.sin(Math.PI * e);  // draws in a little to pass
+  }
+
+  const floorAt = new Vector3();
+  /** Where the pointer meets the floor. */
+  function underPointer() {
+    if (!S.pointer || !opt.interactive || S.reduced) return null;
+    const b = canvas.getBoundingClientRect();
+    ndc.set(((S.pointer.x - b.left) / b.width) * 2 - 1, 1 - ((S.pointer.y - b.top) / b.height) * 2);
+    ray.setFromCamera(ndc, camera);
+    const { origin: o, direction: d } = ray.ray;
+    return d.y < -0.01 ? floorAt.copy(o).addScaledVector(d, -o.y / d.y) : null;
+  }
+
+  function placeTiles(dt = 0) {
+    if (!tiles.length) return;
+    const settled = S.enter >= 1;
+    const hand = settled ? underPointer() : null;
+    for (const o of tiles) {
+      place(o, S.clock);
+      let { x, z, s: size } = o.p;
+      const at = o.u.uAt.value;
+      let within = o.room > 0;
+      if (!settled) {
+        const last = FLOORS[o.room]?.slots.length - 1, f = FLOORS[o.room];
+        const wait = o.room ? (o.room - 1) * 0.055 + o.n * 0.07 : 0.5 + o.n * 0.06;
+        const u = span(S.enter, wait, wait + 0.42);
+        if (o.room && !(f.loop[0][o.n] === last && (o.room === 2 || o.room === 3))) {
+          // in through the doorway, then out to full size on the floor
+          const [a, d] = DOORS[o.room], full = size, e1 = clamp(u / 0.45), e2 = clamp((u - 0.4) / 0.6);
+          const g = 1 - (1 - e2) ** 3, q = smooth(e1);
+          x = mix(mix(a[0], d[0], q), x, g); z = mix(mix(a[1], d[1], q), z, g);
+          size = mix(1.3 * outCubic(clamp(u / 0.12)), full, g);
+          for (let i = 0; i < 4; i++) o.p.round[i] = mix(0.5, o.p.round[i], g);
+          within = e2 > 0;
+        } else size *= outBack(u);
+      }
+      // near the pointer tiles draw in, turn and step aside; a spring brings them back
+      const dx = hand ? x - hand.x : 0, dz = hand ? z - hand.z : 0, dist = Math.hypot(dx, dz);
+      const want = hand ? smooth(clamp(1 - dist / 6.5)) : 0;
+      if (dt && (want || o.shy || o.v)) {
+        for (let n = 0; n < 2; n++) { o.v += ((want - o.shy) * 150 - o.v * 13) * dt / 2; o.shy += o.v * dt / 2; }
+        if (!want && Math.abs(o.shy) < 1e-3 && Math.abs(o.v) < 1e-2) { o.shy = 0; o.v = 0; }
+      }
+      if (hand && dist > 0.01) { o.dx = dx / dist; o.dz = dz / dist; }
+      const y = Math.max(0, o.shy);
+      at.set(x + (o.dx || 0) * o.shy * 0.9, z + (o.dz || 0) * o.shy * 0.9, size * (1 - 0.26 * o.shy), y * 0.35);
+      o.u.uTurn.value = o.p.turn + o.shy * 0.5;
+      o.u.uRound.value.fromArray(o.p.round);
+      o.mat.stencilWrite = within;
+      o.mesh.visible = size > 0.01;
+    }
+  }
+
+  /** The beat, passing from room to room. */
+  function keepTime(dt) {
+    const before = S.clock;
+    S.clock += dt;
+    for (let i = 1; i <= 7; i++) {
+      const r = rooms[i], off = (i - 1) * WAVE;
+      r.at += dt;
+      const n = Math.floor((S.clock - off) / BEAT);
+      // the room being read about keeps every second beat
+      if (n >= 0 && n !== Math.floor((before - off) / BEAT) && !(r.quiet && n % 2)) { r.step += 1; r.at = (S.clock - off) % BEAT; }
+    }
   }
 
   /* ---------------- draw-in ---------------- */
 
+  /** Walls stand low from afar, so the floors show, and rise as the camera comes in. */
+  function wallOf(r) {
+    if (r.wall !== undefined) return r.wall;
+    if (opt.lowWalls >= 1) return 1;
+    const i = r.info.index;
+    const near = S.focus ? (S.focus === i ? 1 : 0) : smooth(clamp(1.25 - Math.abs(S.p - STOPS[i]) / 0.08));
+    return mix(opt.lowWalls, 1, near);
+  }
   function applyDraw() {
     const d = S.draw;
     for (const r of rooms.slice(1)) {
       const s = r.order;
-      r.uDraw.value = d <= 0 ? 0 : d >= 1 ? 1.01 : smooth(span(d, 0.16 * s, 0.34 + 0.16 * s)) * 1.01;
+      r.uDraw.value = d >= FLAT ? 1.01 : d <= 0 ? 0 : d >= 1 ? 1.01 : smooth(span(d, 0.12 * s, 0.22 + 0.12 * s)) * 1.01;
       const up = inOut(span(d, 0.34 + 0.2 * s, 0.64 + 0.2 * s));
       const pr = outCubic(span(d, 0.64 + 0.18 * s, 0.82 + 0.18 * s));
-      r.shellG.scale.y = Math.max(up, 1e-4);
+      r.shellG.scale.y = Math.max(up * wallOf(r), 1e-4);
+      r.shellG.userData.face.visible = up > 0.001;   // flat walls would cut the name out of the tiles
       r.propG.scale.y = Math.max(pr, 1e-4);
       r.propG.visible = pr > 0.001;
     }
@@ -450,15 +700,15 @@ export function createBuilding(canvas, options = {}) {
     up.crossVectors(right, fwd);
   }
 
-  function inner() {
-    const i = { top: 0, right: 0, bottom: 0, left: 0, ...opt.insets };
+  function inner(view = 'overview') {
+    const i = { top: 0, right: 0, bottom: 0, left: 0, ...(opt.insets?.[view] || (opt.insets?.overview ? null : opt.insets)) };
     return { i, w: Math.max(40, S.w - i.left - i.right), h: Math.max(40, S.h - i.top - i.bottom) };
   }
 
   /** Closest pose at this angle that keeps every point in frame. */
-  function fit(points, az, el, margin) {
+  function fit(points, az, el, margin, view) {
     axes(az, el);
-    const { w, h } = inner();
+    const { w, h, i } = view?.i ? view : inner(view);
     const t = Math.tan(FOV * RAD / 2) / margin;
     const ty = t * h / S.h, tx = t * w / S.h;
     let a = -1e9, b = -1e9, c = -1e9, d = -1e9;
@@ -472,7 +722,7 @@ export function createBuilding(canvas, options = {}) {
     const s = -T.y / fwd.y;                // slide the target onto the floor
     T.addScaledVector(fwd, s);
     D += s;
-    return { x: T.x, z: T.z, az, el, d: Math.log(D) };
+    return { x: T.x, z: T.z, az, el, d: Math.log(D), ox: (i.right - i.left) / 2, oy: (i.bottom - i.top) / 2 };
   }
 
   function layout() {
@@ -485,13 +735,22 @@ export function createBuilding(canvas, options = {}) {
     };
     const word = info.rooms.flatMap(box);
     keys = [
-      fit(word, mix(-24, -52, tall), mix(52, 50, tall), 1.06),
-      ...info.rooms.map((r) => fit(box(r), r.camera.azimuth, r.camera.elevation, mix(1.12, 1.1, tall))),
-      fit(word, mix(0, -90, tall), 90, 1.1),
+      fit(word, mix(-24, -60, tall), mix(52, 61, tall), mix(1.06, 1.02, tall), 'overview'),
+      ...info.rooms.map((r) => fit(box(r), r.camera.azimuth, r.camera.elevation, mix(1.12, 1.1, tall), 'room')),
+      fit(word, opt.planAzimuth ?? mix(0, -90, tall), 90, 1.1, 'plan'),
     ];
+    layoutFlat();
   }
 
-  const CH = ['x', 'z', 'az', 'el', 'd'];
+  /** The opening looks straight down at the flat plan, which exactly fills S.window. */
+  function layoutFlat() {
+    const b = info.bounds, W = b.max[0] - b.min[0], H = b.max[2] - b.min[2];
+    const w = S.w * 0.8, win = S.window || { left: S.w * 0.1, top: (S.h - w * H / W) / 2, width: w, height: w * H / W };
+    const i = { left: win.left, top: win.top, right: S.w - win.left - win.width, bottom: S.h - win.top - win.height };
+    flatKey = fit([[b.min[0], b.min[2]], [b.max[0], b.max[2]]].map(([x, z]) => new Vector3(x, 0, z)), 0, 90, 1, { i, w: win.width, h: win.height });
+  }
+
+  const CH = ['x', 'z', 'az', 'el', 'd', 'ox', 'oy'];
   /** Monotone cubic through the stops: slows at each room, never overshoots. */
   function path(p) {
     const n = STOPS.length - 1;
@@ -515,6 +774,11 @@ export function createBuilding(canvas, options = {}) {
   const goal = () => (S.focus ? keys[S.focus] : path(S.p));
   function pose() {
     const g = goal();
+    if (S.intro < 1) {
+      const out = {};
+      for (const c of CH) out[c] = mix(flatKey[c], g[c], S.intro);
+      return out;
+    }
     if (!S.fly) return g;
     const { from, k } = S.fly, e = inOut(k), out = {};
     for (const c of CH) out[c] = mix(from[c], g[c], e);
@@ -538,11 +802,12 @@ export function createBuilding(canvas, options = {}) {
     camera.quaternion.setFromRotationMatrix(basis);
     camera.near = Math.max(1, D * 0.3 - 4);
     camera.far = D * 2 + 120;
-    camera.updateProjectionMatrix();
+    camera.setViewOffset(S.w, S.h, q.ox, q.oy, S.w, S.h);   // also updates the projection
     camera.updateMatrixWorld();
     // furniture recedes while letters are small on screen, so the word reads first
     const ppu = S.h / (2 * Math.tan(FOV * RAD / 2) * D);      // CSS px per unit
-    U.props.value = mix(0.3, 1, span(ppu, 10, 32));
+    U.grid.value = opt.grid * smooth(span(S.intro, 0, 0.35));   // the floor comes up as the plan tilts
+    U.props.value = ppu < 10 ? mix(0.14, 0.3, span(ppu, 6, 10)) : mix(0.3, 1, span(ppu, 10, 32));
     U.uWidth.value = LINE * mix(0.8, 1, span(ppu, 9, 15)) * U.uPx.value;
   }
 
@@ -601,11 +866,19 @@ export function createBuilding(canvas, options = {}) {
         f.mat.uniforms.uRadius.value = r.fill * (R + 0.1);
         f.mesh.visible = r.fill > 0;
       }
-      seek(r, 'lit', S.draw >= 1 && (S.hover === i || (here === i && S.hover === null)) ? 1 : 0, 0.18);
-      if (r.lit > 0) { r.clock += dt; if (!S.reduced) busy = true; }
+      // everyone is at work; the room in focus works hardest
+      const main = S.hover === i || (here === i && S.hover === null);
+      r.quiet = here === i;
+      seek(r, 'lit', S.draw < 1 ? 0 : main ? 1 : opt.tiles ? 0.55 : 0, 0.3);
+      if (r.lit > 0) { r.clock += dt * mix(0.4, 1, r.lit); if (!S.reduced) busy = true; }
       else r.clock = 0;
       if (r.lit > 0 || r.was) poseMovers(r);
       r.was = r.lit > 0;
+    }
+    if (tiles.length && !S.reduced) {
+      if (S.enter >= 1) keepTime(dt);
+      placeTiles(dt);
+      busy = true;
     }
     return busy;
   }
@@ -616,8 +889,9 @@ export function createBuilding(canvas, options = {}) {
     const dt = S.last ? Math.min(0.05, (now - S.last) / 1000) : 1 / 60;
     S.last = now;
     const busy = step(dt);
+    if (opt.lowWalls < 1) applyDraw();
     placeCamera();
-    if (S.pick || (busy && S.pointer && ++S.frame % 6 === 0)) { S.pick = false; hoverTest(); }
+    if (S.pick || (busy && S.pointer && ++S.frame % 12 === 0)) { S.pick = false; hoverTest(); }
     renderer.render(scene, camera);
     for (const f of frameFns) f(api);
     if (busy || S.dirty) { S.dirty = false; S.raf = requestAnimationFrame(loop); } else S.last = 0;
@@ -686,10 +960,9 @@ export function createBuilding(canvas, options = {}) {
     U.uPx.value = dpr;
     U.uPull.value = 1 - 2 * dpr * (2 * Math.tan(FOV * RAD / 2)) / (h * dpr);
     camera.aspect = w / h;
-    const { i } = inner();
-    camera.setViewOffset(w, h, (i.right - i.left) / 2, (i.bottom - i.top) / 2, w, h);
     if (info) {
       layout();
+      placeTiles();
       // draw now, or the cleared canvas would flash
       if (S.ready && S.active) { placeCamera(); renderer.render(scene, camera); for (const f of frameFns) f(api); }
     }
@@ -742,16 +1015,41 @@ export function createBuilding(canvas, options = {}) {
     },
     /** Hold a room's floor at an amount, on top of hover and autoFill. */
     setFill(index, v) { if (rooms[index]) { rooms[index].manual = clamp(v); wake(); } else ready.then(() => rooms[index] && api.setFill(index, v)); },
+    /** The opening. k: 0 looks straight down at the plan, 1 is the normal camera.
+     *  enter: tiles come in through the doors. Pair with setDraw: at FLAT the plan
+     *  is drawn and nothing stands yet. */
+    setOpening({ k = S.intro, enter = S.enter } = {}) {
+      S.intro = clamp(k); S.enter = clamp(enter);
+      if (S.ready && S.w) { applyDraw(); placeTiles(); }
+      S.dirty = true; wake();
+    },
+    /** Where on screen (CSS px) the flat plan lies: { left, top, width, height }. */
+    setWindow(rect) { S.window = rect; if (S.ready && S.w) layoutFlat(); S.dirty = true; wake(); },
+    /** Draw a frame now, for a swap that must not be seen. */
+    paint() { if (S.ready && S.w) { placeCamera(); renderer.render(scene, camera); } },
+    /** Hold one room's walls at a height, 0 to 1. undefined hands it back to the camera. */
+    setWall(index, v) { if (rooms[index]) { rooms[index].wall = v; applyDraw(); S.dirty = true; wake(); } else ready.then(() => rooms[index] && api.setWall(index, v)); },
     setDraw(v) { S.draw = clamp(v); if (S.ready) applyDraw(); S.dirty = true; wake(); },
     onHover: listen(hoverFns),
     onPick: listen(pickFns),
     /** Runs after each rendered frame; use with project() to pin DOM labels. */
     onFrame: listen(frameFns),
-    /** Screen position (CSS px in the canvas) of a point above a room's centre. */
-    project(index, height = info?.wallHeight ?? 0) {
+    /** Screen box (CSS px in the canvas) around a whole room, walls included. */
+    box(index) {
       const r = rooms[index];
       if (!r) return null;
-      const v = new Vector3(r.info.center[0], height, r.info.center[2]).project(camera);
+      const o = { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 }, top = info.wallHeight * r.shellG.scale.y;
+      for (const [x, z] of r.info.outline) for (const y of [0, top]) {
+        const v = new Vector3(x, y, z).project(camera), sx = (v.x + 1) / 2 * S.w, sy = (1 - v.y) / 2 * S.h;
+        o.left = Math.min(o.left, sx); o.right = Math.max(o.right, sx); o.top = Math.min(o.top, sy); o.bottom = Math.max(o.bottom, sy);
+      }
+      return o;
+    },
+    /** Screen position (CSS px in the canvas) of a point above a room's centre. */
+    project(index, height = info?.wallHeight ?? 0, z) {
+      const r = rooms[index];
+      if (!r) return null;
+      const v = new Vector3(r.info.center[0], height, z ?? r.info.center[2]).project(camera);
       return { x: (v.x + 1) / 2 * S.w, y: (1 - v.y) / 2 * S.h, visible: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 };
     },
     setInsets(insets) { opt.insets = insets; resize(); },

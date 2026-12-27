@@ -26,6 +26,7 @@ export function lockScroll(key) {
 }
 
 export function jumpTo(y) {
+  lenis?.resize();                       // it may still know the height of the page before
   window.scrollTo(0, y);
   lenis?.scrollTo(y, { immediate: true, force: true });
 }

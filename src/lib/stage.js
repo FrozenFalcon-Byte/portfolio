@@ -4,6 +4,9 @@ let open = false;
 const waiting = new Set();
 
 export const stage = {
+  /* The hero's 3D scene, while it is mounted: { ready, take(rect) }.
+     The loader's flat drawing hands over to it. */
+  scene: null,
   get open() { return open; },
   close() { open = false; },
   reveal() { open = true; const fns = [...waiting]; waiting.clear(); fns.forEach((f) => f()); },

@@ -52,20 +52,11 @@
 }
 
 /* ---------- loader ---------- */
-.ld { position: fixed; inset: 0; z-index: 90; background: var(--bg); overflow: hidden; }
-.ld-line { position: absolute; background: #0002; }
-.ld-x { left: 0; right: 0; height: 1px; } .ld-y { top: 0; bottom: 0; width: 1px; }
-.ld { --fw: min(43rem, 86vw); --fh: min(21rem, 46vh); }
-.ld-x--a { top: calc(50% - var(--fh) / 2); } .ld-x--b { top: calc(50% + var(--fh) / 2); }
-.ld-y--a { left: calc(50% - var(--fw) / 2); } .ld-y--b { left: calc(50% + var(--fw) / 2); }
-.ld-frame { position: absolute; left: 50%; top: 50%; width: var(--fw); height: var(--fh); translate: -50% -50%; }
-.ld-dot { position: absolute; width: 7px; height: 7px; margin: -3px; background: #000; }
-.ld-dot:nth-child(2) { left: 100%; } .ld-dot:nth-child(3) { top: 100%; } .ld-dot:nth-child(4) { top: 100%; left: 100%; }
-.ld-stage { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: var(--fw); height: 11.5rem; overflow: hidden; }
-.ld-words { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: .26em; font: 600 clamp(1.5rem, 2.4rem, 7vw)/1.25 var(--sans); letter-spacing: -.045em; }
-.ld-w { overflow: hidden; } .ld-w b { display: block; font-weight: 600; padding-right: .05em; }
-.ld-w { flex: 1; } .ld-w--l { text-align: right; }
-.ld-n { position: absolute; left: 50%; bottom: 2rem; translate: -50% 0; }
+.ld { position: fixed; inset: 0; z-index: 90; background: var(--bg); cursor: pointer; }
+.ld svg { position: absolute; overflow: visible; }
+.ld path { fill: none; stroke: #141414; stroke-linecap: round; stroke-linejoin: round; }
+.ld.is-over { background: none; pointer-events: none; }
+.wait { min-height: 100svh; display: grid; place-items: center; }
 
 /* ---------- curtain ---------- */
 .curtain { position: fixed; inset: 0; width: 100vw; height: 100%; z-index: 100; visibility: hidden; pointer-events: none; }

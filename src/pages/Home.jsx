@@ -1,6 +1,13 @@
-import { HERO } from '../content/site';
-import PageHead from '../components/PageHead';
+import Building from '../home/Building';
+import Teaser from '../work/Teaser';
+import '../styles/home.css';
 
 export default function Home() {
-  return <PageHead title={HERO.headline} lead={HERO.lead} />;
+  return (
+    <>
+      <Building />
+      <div id="after" tabIndex={-1} />
+      <Teaser />
+    </>
+  );
 }

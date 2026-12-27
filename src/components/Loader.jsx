@@ -1,66 +1,119 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { gsap } from '../lib/motion';
+import { stage } from '../lib/stage';
+import { BOX, PLAN } from '../home/plan';
 
-/* First visit only. The two names arrive from either side and close up,
-   then the curtain takes over. The count is real: it will not pass 90
-   until the fonts and the first page are here. */
-export default function Loader({ ready, onDone }) {
+/* First visit in a tab. A thin line draws the floor plan of the name, letter
+   after letter, as far as loading has really got. On the home page the 3D
+   scene then takes over the very same lines and the camera tilts into the
+   hero; on other pages the line runs out and the page comes in.
+   A click, a key or a scroll skips it, and it never lasts past LIMIT. */
+const LIMIT = 9000;
+const BASE = 0.3;                        // drawn before anything has arrived, so the line starts at once
+const SPEED = 1 / 1.35;                  // the whole plan takes at least this long
+
+export default function Loader({ ready, home, onOpen, onDone }) {
   const root = useRef(null);
-  const done = useRef(onDone);
-  done.current = onDone;
+  const cb = useRef({});
+  cb.current = { onOpen, onDone };
 
-  useEffect(() => {
-    const q = gsap.utils.selector(root);
-    let live = true, here = false, tl;
-    const n = { v: 0 };
-    const count = q('.ld-n')[0];
-    const write = () => { count.textContent = `${Math.round(n.v)}%`; };
+  // before the first paint, so the finished drawing never shows for a frame
+  useLayoutEffect(() => {
+    const el = root.current, svg = el.querySelector('svg');
+    let live = true, opened = false, over = false, tl = null, done = BASE, drawn = 0, last = 0, raf = 0;
 
-    const ctx = gsap.context(() => {
-      gsap.set(q('.ld-w b'), { yPercent: 110 });
-      const word = (side) => {
-        const el = q(`.ld-w--${side} b`);
-        return gsap.fromTo(el, { yPercent: 110 }, { yPercent: 0, duration: 0.55 });
-      };
-      const gap = window.innerWidth < 700 ? 70 : 118;
-      gsap.set(q('.ld-w--l'), { x: -gap }); gsap.set(q('.ld-w--r'), { x: gap });
+    /* the plan lies in the middle of the page */
+    let rect;
+    const lay = () => {
+      const W = window.innerWidth, H = window.innerHeight, w = Math.min(W * (W < 760 ? 0.9 : 0.72), 1500), h = w * BOX[3] / BOX[2];
+      rect = { left: (W - w) / 2, top: (H - h) / 2, width: w, height: h };
+      Object.assign(svg.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${w}px`, height: `${h}px` });
+      // the weight the 3D lines have here: finer when the word is small, and a touch
+      // heavier than one line because wall tops and bottoms lie on each other
+      const ppu = w / BOX[2], width = 1.25 * (0.8 + 0.2 * Math.min(1, Math.max(0, (ppu - 9) / 6))) + 0.33 / Math.min(2, window.devicePixelRatio || 1);
+      svg.querySelectorAll('path').forEach((p) => { p.style.strokeWidth = width / ppu; });
+    };
+    lay();
+    window.addEventListener('resize', lay);
 
-      tl = gsap.timeline({ onComplete: () => setTimeout(() => live && done.current(), 0) })
-        .fromTo(q('.ld-x'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'loop' }, 0)
-        .fromTo(q('.ld-y'), { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: 'loop' }, 0.08)
-        .fromTo(q('.ld-dot'), { scale: 0 }, { scale: 1, duration: 0.3, stagger: 0.05 }, 0.6)
-        .add(word('r'), 0.75)
-        .add(word('l'), 0.95)
-        .addLabel('gate', 1.7)
-        .add(() => { if (!here) tl.pause(); }, 'gate')
-        .to(q('.ld-w'), { x: 0, duration: 0.6, ease: 'loop' }, 'gate')
-        .to({}, { duration: 0.28 });
-    }, root);
-
-    // 0 to 90 on a clock, the rest once everything has arrived
-    gsap.to(n, { v: 90, duration: 1.5, ease: 'power1.inOut', onUpdate: write, onComplete: () => here && finish() });
-    const finish = () => gsap.to(n, { v: 100, duration: 0.35, onUpdate: write });
-
-    // slow networks wait at the gate; after 8s go anyway rather than trap anyone
-    const slow = new Promise((r) => { setTimeout(r, 8000); });
-    Promise.race([Promise.all([document.fonts.load('600 40px "Instrument Sans Variable"'), ready()]).catch(() => {}), slow]).then(() => {
-      if (!live) return;
-      here = true;
-      if (n.v >= 90) finish();
-      if (tl.paused()) tl.play();
+    /* one pen: every stroke of a letter, one after another, then the next letter */
+    let total = 0;
+    const strokes = [...svg.querySelectorAll('path')].map((p) => { const from = total, len = p.getTotalLength(); total += len; return { p, from, len, at: -1 }; });
+    // v: how much of the whole line is out, off: how much of it has run back in from the start
+    const put = (v, off = 0) => strokes.forEach((s) => {
+      const a = Math.min(1, Math.max(0, (v * total - s.from) / s.len)), z = Math.min(1, Math.max(0, (off * total - s.from) / s.len));
+      if (a - z === s.at) return;
+      s.at = a - z;
+      s.p.style.visibility = s.at > 0 ? 'visible' : 'hidden';
+      s.p.style.strokeDasharray = s.at === 1 ? 'none' : `${s.at * s.len} ${s.len * 2}`;
+      s.p.style.strokeDashoffset = -z * s.len;
     });
-    return () => { live = false; ctx.revert(); gsap.killTweensOf(n); };
+    put(0);
+
+    const open = () => { if (!opened) { opened = true; cb.current.onOpen(); } };
+    const end = () => { if (over || !live) return; over = true; cancelAnimationFrame(raf); open(); cb.current.onDone(); };
+
+    const handOver = () => {
+      if (tl || over) return;
+      const scene = home && stage.scene?.take(rect);
+      if (scene) {
+        // the same lines are now on the canvas below; let go of the paper and the drawing together
+        el.classList.add('is-over'); svg.remove();
+        tl = gsap.timeline({ onComplete: end }).add(open, 0.75).to({}, { duration: 0.1 }, 1.4);
+        return;
+      }
+      const o = { off: 0 };           // the line runs out the way it came
+      tl = gsap.timeline({ onComplete: end })
+        .to(o, { off: 1, duration: 0.65, ease: 'power1.in', onUpdate: () => put(1, o.off) }, 0.15)
+        .add(open, 0.6).to(el, { backgroundColor: 'rgba(240,240,240,0)', duration: 0.2, ease: 'none' }, 0.6);
+    };
+
+    const step = (now) => {
+      if (over) return;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      // slows as it nears what has loaded, so it never sits dead still for long
+      const room = done - drawn;
+      drawn = Math.min(1, drawn + Math.min(dt * SPEED, done >= 1 ? 1 : Math.max(0, room) * dt * 3));
+      put(drawn);
+      if (drawn >= 1) handOver(); else raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+
+    /* what is being waited for, and how much of the line each part is worth */
+    const quiet = (job) => Promise.resolve(job).catch(() => {});
+    const part = (share, job) => quiet(job).then(() => { done = Math.min(1, done + share); });
+    const pageIn = ready();
+    const parts = home ? [0.15, 0.2, 0.35] : [0.3, 0.4, 0];
+    if (home) quiet(import('../three/building'));
+    Promise.all([
+      part(parts[0], Promise.race([document.fonts.load('600 40px "Instrument Sans Variable"'), new Promise((r) => { setTimeout(r, 2500); })])),
+      part(parts[1], pageIn),
+      part(parts[2], home ? quiet(pageIn).then(() => new Promise((r) => { requestAnimationFrame(() => r(stage.scene?.ready)); })) : null),
+    ]).then(() => { done = 1; });
+
+    /* the ways out */
+    const skip = (e) => {
+      if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      if (tl) { tl.timeScale(4); return; }
+      end();
+    };
+    const kinds = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+    kinds.forEach((k) => window.addEventListener(k, skip, { passive: true }));
+    const limit = setTimeout(end, LIMIT);
+
+    return () => {
+      live = false; clearTimeout(limit); cancelAnimationFrame(raf); tl?.kill();
+      window.removeEventListener('resize', lay);
+      kinds.forEach((k) => window.removeEventListener(k, skip));
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div ref={root} className="ld" role="status" aria-label="Loading">
-      <i className="ld-line ld-x ld-x--a" /><i className="ld-line ld-x ld-x--b" />
-      <i className="ld-line ld-y ld-y--a" /><i className="ld-line ld-y ld-y--b" />
-      <div className="ld-frame"><i className="ld-dot" /><i className="ld-dot" /><i className="ld-dot" /><i className="ld-dot" /></div>
-      <div className="ld-stage" aria-hidden="true">
-        <p className="ld-words"><span className="ld-w ld-w--l"><b>Ajinkya</b></span><span className="ld-w ld-w--r"><b>Chavan</b></span></p>
-      </div>
-      <span className="ld-n hand" aria-hidden="true">0%</span>
+      <svg viewBox={BOX.join(' ')} aria-hidden="true">
+        {PLAN.map((strokes, i) => <g key={i}>{strokes.map((d, k) => <path key={k} d={d} />)}</g>)}
+      </svg>
     </div>
   );
 }

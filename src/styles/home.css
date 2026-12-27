@@ -1,0 +1,62 @@
+/* ---------- hero and building ---------- */
+.hb { position: relative; height: calc(100svh + var(--stops) * 82vh); }
+.hb-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.hb-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; }
+.is-live .hb-canvas { opacity: 1; }
+.hb-copy { position: absolute; left: 0; right: 0; top: 7.9rem; display: grid; grid-template-columns: 8fr 4.1fr; align-items: end; gap: 2rem; pointer-events: none; will-change: transform; }
+.hb-copy .h1 { max-width: 9.5em; }
+.hb-copy > * { pointer-events: auto; }
+
+/* one white card; the rooms take turns in it */
+.hb-card { position: absolute; left: var(--gut); bottom: 6rem; width: 23rem; margin: 0; padding: 0; list-style: none; display: grid; background: var(--white); border-radius: var(--r); translate: 0 calc(100% + 8rem); transition: translate .55s var(--ease); }
+.in-room .hb-card { translate: 0 0; }
+.hb-card li { grid-area: 1 / 1; display: flex; flex-direction: column; padding: 1.5rem; min-height: 21.5rem; pointer-events: none; }
+.hb-card li.on { pointer-events: auto; }
+.hb-tile { display: block; width: 2.6rem; height: 2.6rem; }
+.hb-card .hand { margin-top: auto; } .hb-card .h2 { font-size: 2.6rem; margin: .55rem 0 .8rem; } .hb-card .lead { font-size: 1.15rem; min-height: 4.1em; }
+/* the words are there the moment the card is; only a small move plays as they change */
+/* only one room shows, but all stay in reach of the keyboard and screen readers */
+.hb-card li { opacity: 0; } .hb-card li.on { opacity: 1; }
+.hb-card .on > * { animation: hb-in .45s var(--out) both; } .hb-card .on > .hb-tile { animation-name: hb-tile; }
+@keyframes hb-in { from { transform: translateY(.7rem); } } @keyframes hb-tile { from { transform: scale(.55); } }
+
+/* names pinned to the plan */
+.hb-plan { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.hb-plan li { position: absolute; left: 0; top: 0; }
+.hb-plan a, .hb-plan button { display: block; padding: .35rem .2rem; font: 600 .95rem/1.2 var(--sans); letter-spacing: -.02em; white-space: nowrap; opacity: 0; transition: opacity .25s, background-size .5s var(--ease); }
+.in-plan .hb-plan a, .in-plan .hb-plan button { opacity: 1; pointer-events: auto; }
+.hb-plan .hot a, .hb-plan .hot button { opacity: 1; }
+.in-room .hb-plan a, .in-room .hb-plan button { opacity: 0; }
+
+/* where you are, and the way out */
+.hb-rail { position: absolute; left: var(--gut); right: var(--gut); bottom: 1.4rem; display: flex; align-items: center; gap: 2rem; opacity: 0; pointer-events: none; transition: opacity .4s; }
+.hb-rail.on, .hb-rail:focus-within { opacity: 1; pointer-events: auto; }
+.hb-track { position: relative; flex: 1; height: 1px; background: var(--line); }
+.hb-track > i { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; }
+.hb-track button { position: absolute; top: -22px; width: 44px; height: 44px; margin-left: -22px; }
+.hb-track button::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border: 1px solid var(--ink); background: var(--bg); transition: background .3s, scale .3s var(--out); }
+.hb-track button.past::after { background: var(--ink); } .hb-track button:hover::after { scale: 1.6; background: var(--lime); }
+.hb-skip { padding: .7rem 1.1rem; border: 1px solid var(--ink); border-radius: 99px; background: var(--bg); font-weight: 600; font-size: .86rem; line-height: 1.2; transition: background .3s, color .3s; }
+.hb-skip:hover { background: var(--ink); color: #fff; }
+#after { outline: none; }
+
+/* no motion or no WebGL: the same scene as a picture, the rooms as a list */
+.hs .hb-copy { position: static; padding-top: 7.9rem; }
+.hs picture, .hs img { display: block; width: 100%; height: auto; }
+.hs-rooms { margin: 2rem 0 6rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2.4rem 2rem; }
+.hs-rooms li { border-top: 1px solid var(--line); padding-top: 1.2rem; } .hs-rooms .hb-tile { scale: 1; margin-bottom: 1.2rem; }
+.hs-rooms h2 { font: 600 1.5rem/1.1 var(--sans); letter-spacing: -.035em; } .hs-rooms p { margin: .6rem 0 .9rem; } .hs-rooms .ul { font-weight: 600; }
+
+@media (max-width: 760px) {
+  .hb-copy { top: 6.6rem; grid-template-columns: 1fr; gap: 1rem; align-content: start; }
+  .hs .hb-copy { padding-top: 6.6rem; }
+  .hb-copy .lead { font-size: 1.12rem; }
+  .hb-card { right: var(--gut); width: auto; bottom: 5rem; }
+  .hb-card li { min-height: 0; padding: 1.2rem; } .hb-tile { width: 1.7rem; height: 1.7rem; }
+  .hb-card .hand { margin-top: auto; padding-top: .9rem; font-size: 1.35rem; } .hb-card .h2 { font-size: 2.1rem; margin: .35rem 0 .5rem; } .hb-card .lead { font-size: 1.05rem; min-height: 0; margin-bottom: 1rem; }
+  .hb-rail { gap: 1.2rem; bottom: 1rem; }
+  /* the plan's names become a list you can tap */
+  .hb-plan { inset: auto var(--gut) 1.6rem; }
+  .hb-plan li { position: static; border-top: 1px solid transparent; transition: border-color .3s; } .in-plan .hb-plan li { border-color: var(--line); } .hb-plan a, .hb-plan button { width: 100%; padding: .72rem 0; text-align: left; font-size: 1.15rem; }
+  .hb-plan .hot a, .hb-plan .hot button { opacity: 0; } .in-plan .hb-plan a, .in-plan .hb-plan button { opacity: 1 !important; }
+}
