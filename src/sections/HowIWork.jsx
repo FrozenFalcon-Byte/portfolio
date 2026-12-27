@@ -4,8 +4,7 @@ import { gsap, ScrollTrigger, reduced } from '../lib/motion';
 import { glideTo } from '../lib/scroll';
 import Btn from '../components/Btn';
 import Chars from '../components/Chars';
-import Gate from '../mosaic/Gate';
-import { DEMOS } from '../mosaic/ruleDemos';
+import Stage from '../mosaic/Stage';
 import useBeat from '../mosaic/useBeat';
 import '../styles/how.css';
 
@@ -69,88 +68,92 @@ function Drafts() {
   );
 }
 
-const ease = gsap.parseEase('power2.inOut');
-const clamp = (v) => Math.max(0, Math.min(1, v));
-const HOLD = 0.4;      // share of each step where the open rule stands still
+const LAST = RULES.length - 1;
+const shut = gsap.parseEase('power2.inOut');
+const intro = () => window.innerHeight * 0.6;      // scroll spent closing the lime
 
-/* Five rules in order. One is open, the rest wait as strips above and below. */
+/* Five rules in order: the stage plays the active one, the type beside it is
+   the way to the others. Scroll moves through them while the scene is pinned. */
 function Rules() {
-  const root = useRef(null), gate = useRef(null);
-  const [on, setOn] = useState(-1);
-  const step = useRef(0);
+  const root = useRef(null), stage = useRef(null), wash = useRef(null), held = useRef(0);
+  const [on, setOn] = useState(0);
 
   useLayoutEffect(() => {
     if (reduced()) return undefined;
-    const el = root.current, stick = el.querySelector('.hw-rulestick'), bands = [...el.querySelectorAll('.hw-rule')], heads = bands.map((b) => b.querySelector('.hw-title'));
-    let H, S, N, small, now = -1;
+    const el = root.current;
+    const st = ScrollTrigger.create({
+      trigger: el, start: () => `top+=${intro()} top`, end: 'bottom bottom', invalidateOnRefresh: true,
+      onUpdate: (me) => { if (performance.now() > held.current) setOn(Math.min(LAST, Math.floor(me.progress * RULES.length))); },
+    });
+    // the lime of "makes sense" closes in until it is the tile on the stage
+    let box = [0, 0, 0, 0];
     const measure = () => {
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), narrow = window.innerWidth <= 900;
-      H = stick.clientHeight; S = (narrow ? 3.7 : 4.1) * rem; N = (narrow ? 5 : 4.7) * rem; small = narrow ? 1 : 0.46;
-      step.current = (el.offsetHeight - H) / (RULES.length - 1 + HOLD);
+      const a = el.querySelector('.hw-pin').getBoundingClientRect(), b = stage.current.el.getBoundingClientRect(), u = b.width / 720;
+      box = [b.top - a.top + 120 * u, a.right - b.left - 480 * u, a.bottom - b.top - 600 * u, b.left - a.left];
     };
-    const draw = (raw) => {
-      const f = Math.floor(raw), p = Math.min(RULES.length - 1, f + ease(clamp((raw - f - HOLD) / (1 - HOLD))));
-      bands.forEach((b, i) => {
-        const top = i ? N + i * S : 0, low = H - (bands.length - i) * S, t = clamp(p - i + 1);
-        b.style.transform = `translate3d(0,${(i ? low + (top - low) * t : 0).toFixed(1)}px,0)`;
-        const open = clamp(1 - Math.abs(p - i));
-        heads[i].style.transform = `scale(${(small + (1 - small) * open).toFixed(4)})`;
-      });
-      const k = Math.round(p);
-      if (k !== now) { now = k; setOn(k); }
+    const close = (me) => {
+      const p = shut(me.progress);
+      wash.current.style.visibility = p >= 1 ? 'hidden' : 'visible';
+      wash.current.style.clipPath = `inset(${box.map((v) => `${(v * p).toFixed(1)}px`).join(' ')})`;
     };
     measure();
-    const st = ScrollTrigger.create({
-      trigger: el, start: 'top top', end: 'bottom bottom',
-      onRefresh: (me) => { measure(); draw(me.progress * (RULES.length - 1 + HOLD)); },
-      onUpdate: (me) => draw(me.progress * (RULES.length - 1 + HOLD)),
+    const lime = ScrollTrigger.create({
+      trigger: el, start: 'top top', end: () => `+=${intro()}`, invalidateOnRefresh: true,
+      onRefresh: (me) => { measure(); close(me); }, onUpdate: close,
     });
-    draw(st.progress * (RULES.length - 1 + HOLD));
-    return () => st.kill();
+    close(lime);
+    // a hand on the page always wins over a jump that is still under way
+    const free = () => { held.current = 0; };
+    window.addEventListener('wheel', free, { passive: true });
+    window.addEventListener('touchstart', free, { passive: true });
+    return () => { st.kill(); lime.kill(); window.removeEventListener('wheel', free); window.removeEventListener('touchstart', free); };
   }, []);
 
-  // only the open rule's machine runs, and only while it is on screen
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: '-10% 0px' });
-    io.observe(root.current);
-    return () => io.disconnect();
-  }, []);
-  const tls = useRef([]);
-  useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      tls.current = DEMOS.map((d, i) => {
-        if (!d) return null;
-        const svg = root.current.querySelectorAll('.hw-demo')[i], tl = d.run(gsap.utils.selector(svg));
-        return tl.pause(d.done);
-      });
-    }, root);
-    return () => ctx.revert();
-  }, []);
-  useEffect(() => {
-    if (reduced()) return;
-    tls.current.forEach((tl, i) => { if (tl) { if (seen && i === on) tl.play(); else tl.pause(); } });
-  }, [on, seen]);
+  const go = (i) => {
+    const el = root.current, run = el.offsetHeight - el.querySelector('.hw-pin').offsetHeight - intro();
+    held.current = performance.now() + 1700;      // straight there, without playing the rules in between
+    setOn(i);
+    glideTo(el.getBoundingClientRect().top + window.scrollY + intro() + ((i + 0.5) / RULES.length) * run);
+  };
+  const keys = (e) => {
+    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    const i = Math.max(0, Math.min(LAST, on + by)), list = e.currentTarget;
+    go(i);
+    requestAnimationFrame(() => list.querySelectorAll('button')[i].focus({ preventScroll: true }));
+  };
 
-  const go = (i) => glideTo(root.current.getBoundingClientRect().top + window.scrollY + (i + HOLD / 2) * step.current);
+  if (reduced()) {
+    return (
+      <ol className="hw-plain wrap">
+        {RULES.map((r, i) => <li key={r.step}><Stage on={i} still /><div><b>{r.step}</b><h3 className="h2">{r.t}</h3><p className="lead">{r.d}</p></div></li>)}
+      </ol>
+    );
+  }
   return (
     <div ref={root} className="hw-rules">
-      <ol className="hw-rulestick">
-        {RULES.map((r, i) => (
-          <li key={r.step} className={`hw-rule hw-rule--${i}${on === i ? ' is-on' : ''}`}>
-            <h3><button type="button" className="hw-row" aria-current={on === i ? 'step' : undefined} onClick={() => go(i)}>
-              <span className="hw-step">{r.step}</span><span className="hw-title">{r.t}</span>
-            </button></h3>
-            <div className="hw-body">
-              <div className="hw-say">
-                <p>{r.d}</p>
-                {!DEMOS[i] && <Btn onClick={() => gate.current.approve()} tabIndex={on === i || reduced() ? 0 : -1}>Approve</Btn>}
-              </div>
-              <svg className="hw-demo" viewBox="0 0 640 420" aria-hidden="true">{DEMOS[i] ? DEMOS[i].art : <Gate ref={gate} live={seen && on === i} />}</svg>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <div className="hw-pin">
+        <div ref={wash} className="hw-wash" />
+        <Stage ref={stage} on={on} />
+        <div className="hw-side">
+          <ol className="hw-list" onKeyDown={keys}>
+            {RULES.map((r, i) => (
+              <li key={r.t} className={on === i ? 'is-on' : ''}>
+                <h3><button type="button" aria-current={on === i ? 'step' : undefined} onClick={() => go(i)}><span>{r.t}</span></button></h3>
+                <p className="hw-sr">{r.step}. {r.d}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="hw-foot">
+            <div className="hw-now" aria-hidden="true"><b>{RULES[on].step}</b><p>{RULES[on].d}</p></div>
+            {on === 2 && <Btn onClick={() => stage.current.approve()}>Approve</Btn>}
+          </div>
+          <nav className="hw-steps" aria-label="Rules" onKeyDown={keys}>
+            {RULES.map((r, i) => <button key={r.step} type="button" aria-current={on === i ? 'step' : undefined} onClick={() => go(i)}>{r.step}</button>)}
+          </nav>
+        </div>
+      </div>
     </div>
   );
 }

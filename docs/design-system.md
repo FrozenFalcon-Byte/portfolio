@@ -72,4 +72,5 @@ Sentence case everywhere.
 | Heading | `components/Title.jsx` | rises when the curtain opens |
 | Building | `three/building.js` | the name as seven rooms, one per item in `ROOMS`; floor tiles move on a 2.7s beat, quieter around the room being read |
 | Loader | `components/Loader.jsx` | draws the name's plan with one line, then hands over to the hero; `blender/plan.mjs` makes the drawing |
-| Mosaic | `mosaic/` | flat tiles on a hairline grid, moving one slot per beat; used by Skills, the footer and the rule demos |
+| Mosaic | `mosaic/` | flat tiles on a hairline grid, moving one slot per beat; used by Skills and the footer |
+| Rules stage | `mosaic/Stage.jsx`, `mosaic/poses.js` | How I work: one square stage, one colour tile, one machine per rule. All machines share the same nine blocks and seven lines, so one turns into the next without a fade. Drawn on a canvas, only while on screen. Every machine stays inside the square. The lime of the approved headline closes in to become the first tile |
