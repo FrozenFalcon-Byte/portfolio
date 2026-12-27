@@ -62,7 +62,7 @@ export const CHUNKS = [
     id: 'publication',
     title: 'Publication — IEEE ICICIS 2026',
     section: 'Education',
-    text: `Ajinkya is a co-author of "Intrinsic Uncertainty Modeling for Pre-Output Truthfulness Control in Large Language Models", published at ICICIS 2026 (IEEE). The paper is about reading a language model's own uncertainty before it commits to an answer and using that signal to govern truthfulness at generation time, rather than auditing the output afterwards.`,
+    text: `Ajinkya is a co-author of "Intrinsic Uncertainty Modeling for Pre-Output Truthfulness Control in Large Language Models", published at ICICIS 2026 (IEEE). The paper is about reading a language model's own uncertainty before it commits to an answer and using that signal to govern truthfulness at generation time, rather than auditing the output afterwards. Read it on IEEE Xplore: https://ieeexplore.ieee.org/document/11780857`,
   },
   {
     id: 'aimss',

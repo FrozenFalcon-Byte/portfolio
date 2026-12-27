@@ -17,6 +17,7 @@ export function fromApi(list) {
   if (!Array.isArray(list)) return [];
   return list.filter((s) => s && Number.isFinite(s.n) && s.title).map((s) => {
     const place = PAGES[s.section] || { color: 'sage' };
+    if (s.title.startsWith('Publication')) return { n: s.n, title: s.title, note: 'IEEE Xplore', score: s.score, color: 'apricot', href: RECORDS.find((r) => r.link).link.href };
     const project = s.section === 'Work' && PROJECTS.find((p) => s.title.startsWith(p.title));
     return { n: s.n, title: s.title, note: s.section, score: s.score, ...place, ...(project ? { to: `/work/${project.id}` } : null) };
   });

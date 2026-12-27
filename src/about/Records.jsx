@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { gsap, reduced } from '../lib/motion';
 import { RECORDS } from '../content/site';
+import Btn from '../components/Btn';
 
 const INK = '#000', IDLE = 14, FAST = 200;          // degrees a second
 const LOOKS = ['var(--lime)', 'var(--sky)', 'var(--coral)', 'var(--steel)'];
 
 /* Each cover draws its own record. */
 const ART = [
-  // two reporting codebases, one graph
+  // many modules, one graph
   <g key="0" fill="none" stroke={INK} strokeWidth="50">
     <path d="M70 36v44a70 70 0 0 0 70 70h60M330 36v44a70 70 0 0 1-70 70h-60M200 125v119" />
   </g>,
@@ -108,6 +109,7 @@ export default function Records() {
             <h3>{r.head}</h3>
             <p className="rc-by">{r.org}<span>{r.role}</span></p>
             <p>{r.body}</p>
+            {r.link && <Btn href={r.link.href} className="rc-link">{r.link.label}</Btn>}
           </article>
         ))}
       </div>

@@ -71,7 +71,8 @@
 .rc-item h3 { margin-top: 1.9rem; max-width: 15em; font: 500 2.05rem/1.06 var(--sans); letter-spacing: -.035em; text-wrap: balance; }
 .rc-by { display: flex; flex-wrap: wrap; gap: 0 .6rem; margin-top: 1rem; font-weight: 600; }
 .rc-by span { font-weight: 500; color: var(--ink-2); }
-.rc-item > p:last-child { max-width: 33rem; margin-top: .5rem; font-size: 1.08rem; }
+.rc-link { margin-top: 1.4rem; }
+.rc-item > p:last-of-type { max-width: 33rem; margin-top: .5rem; font-size: 1.08rem; }
 @media (max-width: 900px) {
   .rc { padding-bottom: 5rem; }
   .rc-head { flex-direction: column; align-items: flex-start; gap: .6rem; padding-inline: 0; }
