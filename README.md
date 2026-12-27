@@ -1,7 +1,7 @@
 # Portfolio — Ajinkya Chavan
 
-React + Vite. Light by default with a dark toggle, GSAP/ScrollTrigger on a
-single Lenis clock, and a small grounded-answer assistant behind a
+React + Vite, with GSAP/ScrollTrigger on a single Lenis clock, a three.js
+building on the home page, and a small grounded-answer assistant behind a
 serverless function.
 
 ## Run it
@@ -36,12 +36,12 @@ built once per cold start and cached in module scope.
 ## Layout
 
 ```
-api/            serverless function + its corpus
-src/lib/        motion vocabulary (GSAP helpers) and theme
-src/components/ one file per section, styles colocated
-src/pages/      Home and the Emerson case study (/experience/pmo)
+api/              serverless function + its corpus
+src/content/      every word on the site (site.js)
+src/pages/        Home, Work, Industry, About, not found
+src/sections/     the home page's sections
+src/home, three/  the building and its room tour
+src/work, industry, about, ask, mosaic/  parts of each page or section
+src/lib/          motion, scroll, page transition
+docs/design-system.md  colours, type, easing and layout rules
 ```
-
-Colour never appears in a component. Sections carry `data-tone`, which
-swaps the token set (`src/index.css`), so the same markup reads correctly
-on a cream, lilac, acid or ink block, in either theme.
