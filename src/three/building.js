@@ -413,9 +413,9 @@ export function createBuilding(canvas, options = {}) {
     fly: null, focus: null, hover: null, tapUntil: 0,
     pointer: null, par: new Vector2(), parT: new Vector2(), pick: false, frame: 0,
     reduced: false,
-    intro: 1, enter: 1, window: null, clock: 0,
+    intro: 1, enter: 1, window: null, clock: 0, lift: 0,
   };
-  let info = null, keys = null, wordBox = null, tiles = [], flatKey = null;
+  let info = null, keys = null, wordBox = null, tiles = [], flatKey = null, liftKey = null;
   let rooms = [];                          // rooms[1..7]
   const hoverFns = new Set(), pickFns = new Set(), frameFns = new Set();
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -533,7 +533,7 @@ export function createBuilding(canvas, options = {}) {
       rooms[r.index] = {
         info: r, shellG, propG, uDraw, floors, movers, pickable,
         order: (r.center[0] - b.min[0]) / (b.max[0] - b.min[0]),
-        fill: 0, manual: 0, lit: 0, clock: 0,
+        fill: 0, manual: 0, lit: 0, near: 0, clock: 0,
       };
     }
     if (opt.tiles) {
@@ -672,9 +672,9 @@ export function createBuilding(canvas, options = {}) {
     if (r.wall !== undefined) return r.wall;
     if (opt.lowWalls >= 1) return 1;
     const i = r.info.index;
-    const near = S.focus ? (S.focus === i ? 1 : 0) : smooth(clamp(1.25 - Math.abs(S.p - STOPS[i]) / 0.08));
-    return mix(opt.lowWalls, 1, near);
+    return mix(opt.lowWalls, 1, r.near || 0);
   }
+  const nearOf = (i) => (S.focus ? (S.focus === i ? 1 : 0) : smooth(clamp(1.25 - Math.abs(S.p - STOPS[i]) / 0.08)));
   function applyDraw() {
     const d = S.draw;
     for (const r of rooms.slice(1)) {
@@ -739,6 +739,7 @@ export function createBuilding(canvas, options = {}) {
       ...info.rooms.map((r) => fit(box(r), r.camera.azimuth, r.camera.elevation, mix(1.12, 1.1, tall), 'room')),
       fit(word, opt.planAzimuth ?? mix(0, -90, tall), 90, 1.1, 'plan'),
     ];
+    liftKey = opt.insets?.exit ? fit(word, 0, 90, 1.04, 'exit') : keys[8];
     layoutFlat();
   }
 
@@ -771,7 +772,13 @@ export function createBuilding(canvas, options = {}) {
     return out;
   }
 
-  const goal = () => (S.focus ? keys[S.focus] : path(S.p));
+  const goal = () => {
+    const g = S.focus ? keys[S.focus] : path(S.p);
+    if (!S.lift) return g;
+    const out = {};
+    for (const c of CH) out[c] = mix(g[c], liftKey[c], S.lift);
+    return out;
+  };
   function pose() {
     const g = goal();
     if (S.intro < 1) {
@@ -784,7 +791,8 @@ export function createBuilding(canvas, options = {}) {
     for (const c of CH) out[c] = mix(from[c], g[c], e);
     // pull back a little on long hops so the building stays readable
     const hop = Math.hypot(g.x - from.x, g.z - from.z);
-    out.d += Math.sin(Math.PI * e) * Math.min(0.55, hop / 70);
+    // (not on a dive or a climb, which would overshoot)
+    out.d += Math.sin(Math.PI * e) * Math.min(0.55, hop / 70) * clamp(1 - Math.abs(g.d - from.d) / 0.5);
     return out;
   }
 
@@ -867,6 +875,7 @@ export function createBuilding(canvas, options = {}) {
         f.mesh.visible = r.fill > 0;
       }
       // everyone is at work; the room in focus works hardest
+      seek(r, 'near', nearOf(i), 0.16);
       const main = S.hover === i || (here === i && S.hover === null);
       r.quiet = here === i;
       seek(r, 'lit', S.draw < 1 ? 0 : main ? 1 : opt.tiles ? 0.55 : 0, 0.3);
@@ -1013,6 +1022,19 @@ export function createBuilding(canvas, options = {}) {
       const time = duration ?? clamp(0.9 + hop / 60 + Math.abs(to.d - from.d) * 0.25, 0.9, 1.9);
       return new Promise((res) => { S.fly = { from, k: 0, time, done: (ok = true) => res(ok) }; });
     },
+    /** One move from wherever the camera is to a point on the path. setProgress may
+     *  go on moving that point meanwhile. A new call takes over from the old one. */
+    flyTo(p, time = 1.3) {
+      if (!S.ready) return;
+      const from = current || goal();
+      S.fly?.done?.(false);
+      S.focus = null; S.intro = 1;
+      S.p = S.pTarget = clamp(p);
+      S.fly = S.reduced ? null : { from, k: 0, time };
+      S.dirty = true; wake();
+    },
+    /** 0 is the camera path, 1 looks down on the whole plan in the `exit` insets. */
+    setLift(v) { v = clamp(v); if (v === S.lift) return; S.lift = v; S.dirty = true; wake(); },
     /** Hold a room's floor at an amount, on top of hover and autoFill. */
     setFill(index, v) { if (rooms[index]) { rooms[index].manual = clamp(v); wake(); } else ready.then(() => rooms[index] && api.setFill(index, v)); },
     /** The opening. k: 0 looks straight down at the plan, 1 is the normal camera.
