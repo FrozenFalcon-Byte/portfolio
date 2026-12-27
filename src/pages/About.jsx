@@ -1,10 +1,17 @@
-import { ABOUT } from '../content/site';
-import PageHead from '../components/PageHead';
+import Hero from '../about/Hero';
+import Intro from '../about/Intro';
+import Records from '../about/Records';
+import Story from '../about/Story';
+import Badges from '../about/Badges';
+import '../styles/about.css';
 
 export default function About() {
   return (
-    <PageHead title={ABOUT.title.join(' ')} lead={ABOUT.intro[0]}>
-      <ul className="sq-list">{ABOUT.facts.map(([k, v]) => <li key={k}><a>{k}<span>{v}</span></a></li>)}</ul>
-    </PageHead>
+    <>
+      <div className="ab-top"><Hero /><Intro /></div>
+      <Records />
+      <Story />
+      <Badges />
+    </>
   );
 }
